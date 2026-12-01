@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Activity, ArrowDownToLine, ArrowUpFromLine, Award, CalendarDays, ClipboardList, FileText, IdCard, LogOut, UserRound } from 'lucide-react'
+import { Activity, ArrowDownToLine, ArrowUpFromLine, Award, CalendarDays, CheckCircle2, ClipboardList, FileText, IdCard, LogOut, UserRound } from 'lucide-react'
 import { IdCardPage } from './IdCardPage'
 import { CertificatePage } from './CertificatePage'
 import { AttendanceReminder } from './AttendanceReminder'
@@ -63,6 +63,7 @@ export function ParticipantPage({ participant, participantId, onLogout }) {
   const [reason, setReason] = useState('')
   const [evidence, setEvidence] = useState('')
   const [feedback, setFeedback] = useState('')
+  const [successNotice, setSuccessNotice] = useState('')
 
   useEffect(() => {
     const refresh = () => {
@@ -76,6 +77,12 @@ export function ParticipantPage({ participant, participantId, onLogout }) {
       window.removeEventListener('storage', refresh)
     }
   }, [])
+
+  useEffect(() => {
+    if (!successNotice) return undefined
+    const timeoutId = window.setTimeout(() => setSuccessNotice(''), 4500)
+    return () => window.clearTimeout(timeoutId)
+  }, [successNotice])
 
   const identifier = getParticipantIdentifier(participant)
   const myRecords = useMemo(() => records
@@ -147,7 +154,8 @@ export function ParticipantPage({ participant, participantId, onLogout }) {
     setRequests(readLeaveRequests())
     setReason('')
     setEvidence('')
-    setFeedback('Pengajuan terkirim dengan status Menunggu.')
+    setFeedback('')
+    setSuccessNotice('Pengajuan telah dikirim. Status pengajuan: Menunggu.')
   }
 
   const selectTab = (tab) => {
@@ -162,6 +170,15 @@ export function ParticipantPage({ participant, participantId, onLogout }) {
 
   return (
     <div className="min-h-[calc(100vh-6rem)] bg-[#f3f7fa] pb-24">
+      {successNotice && (
+        <div className="fixed left-1/2 top-5 z-50 flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 items-start gap-3 rounded-2xl border border-[#b9ddc7] bg-white/95 px-4 py-3.5 text-[#276344] shadow-[0_16px_40px_rgba(27,65,96,0.18)] backdrop-blur-md" role="status">
+          <CheckCircle2 className="mt-0.5 shrink-0" size={20} />
+          <div className="min-w-0">
+            <p className="text-sm font-extrabold">Pengajuan berhasil dikirim</p>
+            <p className="mt-0.5 text-xs leading-5 text-[#527462]">{successNotice}</p>
+          </div>
+        </div>
+      )}
       <div className="mx-auto max-w-5xl px-4 pb-8 pt-5 sm:px-6 sm:pt-8">
         <section className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#10385d] via-[#174c79] to-[#397da8] p-5 text-white shadow-[0_18px_40px_rgba(27,65,96,0.18)] sm:p-7">
           <div className="absolute -right-10 -top-20 h-56 w-56 rounded-full border-[28px] border-white/[0.07]" />
