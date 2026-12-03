@@ -158,7 +158,6 @@ export function ParticipantsPage({ participants, onBack, onAdd, onSelect, onView
                 ['email', 'Email aktif', 'email'],
                 ['phone', 'Nomor WhatsApp', 'tel'],
                 ['institution', 'Kampus / sekolah', 'text'],
-                ['studentNumber', 'NIM / NISN', 'text'],
                 ['major', 'Jurusan / program studi', 'text'],
                 ['division', 'Divisi magang', 'text'],
                 ['startDate', 'Tanggal mulai', 'date'],

@@ -184,7 +184,10 @@ export function ParticipantPage({ participant, participantId, onLogout }) {
           <div className="absolute -right-10 -top-20 h-56 w-56 rounded-full border-[28px] border-white/[0.07]" />
           <div className="relative z-10 flex items-start justify-between gap-4">
             <div className="flex items-center gap-3">
-              <img alt="Logo Pelindo" className="h-10 w-auto rounded-lg bg-white px-3 py-2 object-contain" src="/pelindo-logo.png" />
+              <picture className="block">
+                <source srcSet="/pelindo-logo.webp" type="image/webp" />
+                <img alt="Logo Pelindo" className="block h-10 w-auto rounded-lg bg-white px-3 py-2 object-contain" height={724} src="/pelindo-logo.png" width={2172} />
+              </picture>
               <span className="rounded-full border border-white/25 px-3 py-1 text-[10px] font-extrabold tracking-[0.15em]">PINTAR</span>
             </div>
             <button className="inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-3 py-2 text-xs font-bold transition hover:bg-white/20" onClick={onLogout} type="button"><LogOut size={14} /> Keluar</button>
@@ -366,7 +369,7 @@ export function ParticipantPage({ participant, participantId, onLogout }) {
             <SectionTitle eyebrow="Akun peserta" title="Profil saya" description="Informasi profil berasal dari data peserta yang terdaftar." />
             <div className="overflow-hidden rounded-2xl border border-[#dce5ec] bg-white shadow-sm">
               <div className="flex items-center gap-4 bg-[#eaf2f8] p-5">
-                {participant.photo ? <img alt={`Foto ${participant.name}`} className="h-16 w-16 rounded-2xl object-cover" src={participant.photo} /> : <span className="grid h-16 w-16 place-items-center rounded-2xl bg-white text-[#2c5e85]"><UserRound size={28} /></span>}
+                {participant.photo ? <img alt={`Foto ${participant.name}`} className="h-16 w-16 rounded-2xl object-cover" height={64} src={participant.photo} width={64} /> : <span className="grid h-16 w-16 place-items-center rounded-2xl bg-white text-[#2c5e85]"><UserRound size={28} /></span>}
                 <div className="min-w-0"><h3 className="break-words text-lg font-extrabold text-[#183b5b]">{participant.name}</h3><p className="text-sm text-[#60788c]">{participant.email || '-'}</p></div>
               </div>
               <dl className="grid gap-px bg-[#edf1f4] sm:grid-cols-2">

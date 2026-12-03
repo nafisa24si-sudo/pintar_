@@ -212,7 +212,9 @@ function ResultCard({ result, onDismiss }) {
             <img
               alt={result.participant.name}
               className="h-14 w-14 rounded-2xl border-2 border-white/30 object-cover"
+              height={56}
               src={result.participant.photo}
+              width={56}
             />
           ) : (
             <div className={`grid h-14 w-14 place-items-center rounded-2xl border-2 border-white/30 text-xl font-extrabold ${isCheckIn ? 'bg-white/20' : 'bg-white/20'}`}>

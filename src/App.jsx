@@ -1,22 +1,27 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, CheckCircle2, ChevronDown, ClipboardCheck, ClipboardList, LogOut, Menu, Users, X } from 'lucide-react'
 import { BrandMark } from './components/BrandMark'
-import { AdminPage } from './components/AdminPage'
-import { AdminLogin } from './components/AdminLogin'
-import { InternshipForm } from './components/InternshipForm'
 import { LandingHome } from './components/LandingHome'
-import { ParticipantsPage } from './components/ParticipantsPage'
-import { ParticipantDetail } from './components/ParticipantDetail'
-import { SuccessState } from './components/SuccessState'
-import { IdCardPage } from './components/IdCardPage'
-import { CertificatePage } from './components/CertificatePage'
-import { CertificateDirectory } from './components/CertificateDirectory'
-import { AttendancePage } from './components/AttendancePage'
 import { isCertificateAvailable } from './components/certificateUtils'
-import { ParticipantLogin } from './components/ParticipantLogin'
-import { ParticipantPage } from './components/ParticipantPage'
 import { getParticipantForSession, participantSessionStorageKey } from './components/participantAuth'
+
+const AdminPage = lazy(() => import('./components/AdminPage').then(({ AdminPage }) => ({ default: AdminPage })))
+const AdminLogin = lazy(() => import('./components/AdminLogin').then(({ AdminLogin }) => ({ default: AdminLogin })))
+const InternshipForm = lazy(() => import('./components/InternshipForm').then(({ InternshipForm }) => ({ default: InternshipForm })))
+const ParticipantsPage = lazy(() => import('./components/ParticipantsPage').then(({ ParticipantsPage }) => ({ default: ParticipantsPage })))
+const ParticipantDetail = lazy(() => import('./components/ParticipantDetail').then(({ ParticipantDetail }) => ({ default: ParticipantDetail })))
+const SuccessState = lazy(() => import('./components/SuccessState').then(({ SuccessState }) => ({ default: SuccessState })))
+const IdCardPage = lazy(() => import('./components/IdCardPage').then(({ IdCardPage }) => ({ default: IdCardPage })))
+const CertificatePage = lazy(() => import('./components/CertificatePage').then(({ CertificatePage }) => ({ default: CertificatePage })))
+const CertificateDirectory = lazy(() => import('./components/CertificateDirectory').then(({ CertificateDirectory }) => ({ default: CertificateDirectory })))
+const AttendancePage = lazy(() => import('./components/AttendancePage').then(({ AttendancePage }) => ({ default: AttendancePage })))
+const ParticipantLogin = lazy(() => import('./components/ParticipantLogin').then(({ ParticipantLogin }) => ({ default: ParticipantLogin })))
+const ParticipantPage = lazy(() => import('./components/ParticipantPage').then(({ ParticipantPage }) => ({ default: ParticipantPage })))
+
+function PageLoadingFallback() {
+  return <div aria-live="polite" className="px-6 py-8 text-sm text-[#757c83]" role="status">Memuat halaman...</div>
+}
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -32,6 +37,10 @@ const homeSections = [
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
+
+function withoutLegacyStudentNumber(participant) {
+  return Object.fromEntries(Object.entries(participant).filter(([key]) => key !== 'studentNumber'))
+}
 
 const generateParticipantCode = (existingParticipants = []) => {
   const currentYear = new Date().getFullYear()
@@ -135,7 +144,8 @@ function App() {
   const [participants, setParticipants] = useState(() => {
     try {
       const saved = window.localStorage.getItem('pintar-participants')
-      return saved ? JSON.parse(saved) : []
+      const parsed = saved ? JSON.parse(saved) : []
+      return Array.isArray(parsed) ? parsed.map(withoutLegacyStudentNumber) : []
     } catch {
       return []
     }
@@ -145,14 +155,7 @@ function App() {
 
   // area and page are always set together
   const [{ area, page }, setRoute] = useState(() => {
-    const session = readParticipantSession()
-    // We need participants already loaded for the resolver
-    let loadedParticipants = []
-    try {
-      const saved = window.localStorage.getItem('pintar-participants')
-      loadedParticipants = saved ? JSON.parse(saved) : []
-    } catch { /* empty */ }
-    return resolveInitialState(loadedParticipants, session)
+    return resolveInitialState(participants, participantSession)
   })
 
   const setPage = (nextPage) => setRoute((prev) => ({ ...prev, page: nextPage }))
@@ -167,12 +170,7 @@ function App() {
     const match = window.location.pathname.match(/^\/id-card\/(.+)$/)
     if (!match) return null
     const code = decodeURIComponent(match[1])
-    let loadedParticipants = []
-    try {
-      const saved = window.localStorage.getItem('pintar-participants')
-      loadedParticipants = saved ? JSON.parse(saved) : []
-    } catch { /* empty */ }
-    return loadedParticipants.find((p) => p.participantCode === code) || { participantCode: code, notFound: true }
+    return participants.find((p) => p.participantCode === code) || { participantCode: code, notFound: true }
   })
   const [certificateReturnPage, setCertificateReturnPage] = useState('detail')
   const [certificateAutoPrint, setCertificateAutoPrint] = useState(false)
@@ -293,7 +291,7 @@ function App() {
   const handleSubmit = (participant) => {
     const generatedCode = generateParticipantCode(participants)
     const saved = {
-      ...participant,
+      ...withoutLegacyStudentNumber(participant),
       id: crypto.randomUUID(),
       participantCode: generatedCode,
       photoBackground: participant.photoBackground || 'biru',
@@ -310,8 +308,9 @@ function App() {
   }
 
   const updateParticipant = (updated) => {
-    setParticipants((cur) => cur.map((p) => (p.id === updated.id ? updated : p)))
-    setSelectedParticipant(updated)
+    const participant = withoutLegacyStudentNumber(updated)
+    setParticipants((cur) => cur.map((p) => (p.id === participant.id ? participant : p)))
+    setSelectedParticipant(participant)
   }
 
   const openCertificate = (participant, returnPage, autoPrint = false) => {
@@ -423,9 +422,21 @@ function App() {
 
   // ── Render helpers ────────────────────────────────────────────────────────
   const headerBase = `sticky top-4 z-20 mx-4 flex w-[calc(100%-2rem)] items-center justify-between rounded-full border px-4 py-3 transition-all duration-300 sm:top-5 sm:mx-6 sm:w-[calc(100%-3rem)] sm:px-6 lg:mx-10 lg:w-[calc(100%-5rem)] lg:px-8`
-  const headerScroll = isScrolled
-    ? 'border-[#d2d8de] bg-white/95 shadow-[0_12px_30px_rgba(36,51,45,0.1)] backdrop-blur-md'
-    : 'border-[#dfe3e6] bg-white/90 shadow-[0_8px_24px_rgba(36,51,45,0.06)] backdrop-blur-md'
+  const isLandingPage = page === 'welcome'
+  const landingHeaderBase = 'sticky top-3 z-20 mx-auto flex w-[calc(100%-2rem)] max-w-7xl items-center justify-between rounded-full border px-4 py-2.5 transition-all duration-300 sm:top-4 sm:w-[calc(100%-3rem)] sm:px-6 lg:px-10'
+  const headerScroll = isLandingPage
+    ? isScrolled
+      ? 'border-white/35 bg-white/50 shadow-[0_8px_24px_rgba(14,42,66,0.08)] backdrop-blur-xl backdrop-saturate-150'
+      : 'border-white/25 bg-white/35 shadow-[0_6px_20px_rgba(14,42,66,0.06)] backdrop-blur-xl backdrop-saturate-150'
+    : isScrolled
+      ? 'border-[#d2d8de] bg-white/95 shadow-[0_12px_30px_rgba(36,51,45,0.1)] backdrop-blur-md'
+      : 'border-[#dfe3e6] bg-white/90 shadow-[0_8px_24px_rgba(36,51,45,0.06)] backdrop-blur-md'
+  const menuSurface = isLandingPage
+    ? 'border-white/35 bg-white/45 shadow-[0_16px_38px_rgba(14,42,66,0.12)] backdrop-blur-xl backdrop-saturate-150'
+    : 'border-[#dbdfe3] bg-white shadow-[0_18px_35px_rgba(36,51,45,0.1)]'
+  const dropdownSurface = isLandingPage
+    ? 'border-white/35 bg-white/65 shadow-[0_22px_55px_rgba(14,42,66,0.14)] backdrop-blur-xl backdrop-saturate-150'
+    : 'border-[#dbdfe3] bg-white/95 shadow-[0_22px_55px_rgba(36,51,45,0.14)] backdrop-blur-md'
 
   // ---------------------------------------------------------------------------
   // ── ATTENDANCE AREA ─────────────────────────────────────────────────────────
@@ -451,6 +462,7 @@ function App() {
           </header>
         )}
 
+        <Suspense fallback={<PageLoadingFallback />}>
         {(page === 'attendance-login' || !attendanceAuthenticated) && (
           <AdminLogin
             accentFrom="#0f3d5c"
@@ -472,8 +484,9 @@ function App() {
             <AttendancePage participants={participants} />
           </section>
         )}
+        </Suspense>
 
-        {page !== 'attendance-login' && attendanceAuthenticated && <footer className="mx-auto flex w-full max-w-7xl justify-between border-t border-[#dbdfe3] px-6 py-5 text-xs text-[#838a91] lg:px-10">
+        {page !== 'attendance-login' && attendanceAuthenticated && <footer className="mx-auto flex w-full max-w-7xl justify-between border-t border-[#dbdfe3] px-6 py-5 text-xs text-[#626c75] lg:px-10">
           <span>© 2024 Pelindo Internship</span>
           <span>Data kamu kami jaga.</span>
         </footer>}
@@ -505,6 +518,7 @@ function App() {
           </header>
         )}
 
+        <Suspense fallback={<PageLoadingFallback />}>
         {(page === 'admin-login' || !adminAuthenticated) && (
           <AdminLogin
             onBack={() => {
@@ -559,8 +573,9 @@ function App() {
             onBack={() => setPage(certificateReturnPage)}
           />
         )}
+        </Suspense>
 
-        {page !== 'admin-login' && adminAuthenticated && <footer className="mx-auto flex w-full max-w-7xl justify-between border-t border-[#dbdfe3] px-6 py-5 text-xs text-[#838a91] lg:px-10">
+        {page !== 'admin-login' && adminAuthenticated && <footer className="mx-auto flex w-full max-w-7xl justify-between border-t border-[#dbdfe3] px-6 py-5 text-xs text-[#626c75] lg:px-10">
           <span>© 2024 Pelindo Internship</span>
           <span>Data kamu kami jaga.</span>
         </footer>}
@@ -574,7 +589,7 @@ function App() {
   return (
     <main className="min-h-screen overflow-hidden bg-[#f3f4f6] text-[#222c35]">
       {page !== 'participant-login' && (
-      <header className={`${headerBase} ${headerScroll}`}>
+      <header className={`${isLandingPage ? landingHeaderBase : headerBase} ${headerScroll}`}>
         <BrandMark />
         <button
           aria-label={mobileMenuOpen ? 'Tutup menu' : 'Buka menu'}
@@ -585,7 +600,7 @@ function App() {
           {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
         </button>
 
-        <div className={`${mobileMenuOpen ? 'absolute left-4 right-4 top-[calc(100%-4px)] flex' : 'hidden'} flex-col gap-1 rounded-2xl border border-[#dbdfe3] bg-white p-2 shadow-[0_18px_35px_rgba(36,51,45,0.1)] sm:static sm:flex sm:flex-row sm:items-center sm:gap-4 sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none`}>
+        <div className={`${mobileMenuOpen ? 'absolute left-4 right-4 top-[calc(100%-4px)] flex' : 'hidden'} flex-col gap-1 rounded-2xl border p-2 sm:static sm:flex sm:flex-row sm:items-center sm:gap-4 sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none sm:backdrop-blur-none ${menuSurface}`}>
 
           {/* Beranda with section dropdown */}
           <div className="relative" ref={homeMenuRef}>
@@ -614,7 +629,7 @@ function App() {
                 <motion.div
                   animate={{ opacity: 1, y: 0 }}
                   aria-label="Navigasi beranda"
-                  className="absolute left-0 top-[calc(100%+10px)] z-30 w-[min(350px,calc(100vw-2rem))] rounded-[24px] border border-[#dbdfe3] bg-white/95 p-2 shadow-[0_22px_55px_rgba(36,51,45,0.14)] backdrop-blur-md sm:left-1/2 sm:-translate-x-1/2"
+                  className={`absolute left-0 top-[calc(100%+10px)] z-30 w-[min(350px,calc(100vw-2rem))] rounded-[24px] border p-2 sm:left-1/2 sm:-translate-x-1/2 ${dropdownSurface}`}
                   exit={{ opacity: 0, y: -8 }}
                   initial={{ opacity: 0, y: -8 }}
                   transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
@@ -639,7 +654,7 @@ function App() {
           {/* Peserta login/portal */}
           <button
             aria-label="Masuk sebagai peserta"
-            className="inline-flex items-center gap-2 rounded-xl border border-[#dce4eb] bg-white px-4 py-2 text-xs font-bold text-[#2f5a84] shadow-sm transition hover:border-[#b8ccdd] hover:bg-[#eaf2f8] sm:text-center"
+            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold shadow-sm transition sm:text-center ${isLandingPage ? 'border border-[#16466b] bg-[#16466b] text-white hover:bg-[#103b5b]' : 'border border-[#dce4eb] bg-white text-[#2f5a84] hover:border-[#b8ccdd] hover:bg-[#eaf2f8]'}`}
             onClick={() => { setMobileMenuOpen(false); setHomeDropdownOpen(false); openParticipantLogin() }}
             type="button"
           >
@@ -650,6 +665,7 @@ function App() {
       )}
 
       {/* ── Page content ── */}
+      <Suspense fallback={<PageLoadingFallback />}>
       {page === 'welcome' && <LandingHome onStart={() => setPage('form')} participants={participants} />}
 
       {page === 'participant-login' && (
@@ -749,8 +765,9 @@ function App() {
           onPrint={(p) => openCertificate(p, 'certificates', true)}
         />
       )}
+      </Suspense>
 
-      {page !== 'participant-login' && <footer className="mx-auto flex w-full max-w-7xl justify-between border-t border-[#dbdfe3] px-6 py-5 text-xs text-[#838a91] lg:px-10" id="kontak">
+      {page !== 'participant-login' && <footer className="mx-auto flex w-full max-w-7xl justify-between border-t border-[#dbdfe3] px-6 py-5 text-xs text-[#626c75] lg:px-10" id="kontak">
         <span>© 2024 Pelindo Internship</span>
         <span>Data kamu kami jaga.</span>
       </footer>}

@@ -1,8 +1,7 @@
 import { AnimatePresence, motion, useInView } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
-import { ArrowRight, BriefcaseBusiness, Building2, CalendarDays, ImageOff, Sparkles, Users } from 'lucide-react'
+import { ArrowRight, BriefcaseBusiness, Building2, CalendarDays, ImageOff, Users } from 'lucide-react'
 import { QrPanel } from './QrPanel'
-import harborBackground from '../assets/pelindo-port-background.png'
 
 const internshipRules = [
   { title: 'Kehadiran dan kedisiplinan', content: 'Peserta magang wajib hadir sesuai jadwal dan mengikuti ketentuan waktu kerja yang berlaku di lingkungan unit kerja.' },
@@ -52,7 +51,17 @@ function CountUp({ value }) {
 }
 
 function DataEmptyState({ label }) {
-  return <div className="flex min-h-28 flex-col items-center justify-center rounded-xl border border-dashed border-[#d2d8dd] bg-[#f9fbfc] px-5 text-center"><ImageOff className="text-[#aaafb3]" size={20} /><p className="mt-2 text-sm text-[#838a91]">Belum ada {label} tersimpan.</p></div>
+  return <div className="flex min-h-28 flex-col items-center justify-center rounded-xl border border-dashed border-[#d2d8dd] bg-[#f9fbfc] px-5 text-center"><ImageOff className="text-[#aaafb3]" size={20} /><p className="mt-2 text-sm text-[#626c75]">Belum ada {label} tersimpan.</p></div>
+}
+
+function ProcessSteps({ className = '' }) {
+  return (
+    <div className={`grid max-w-md grid-cols-3 gap-4 border-t border-[#d8dfe4] pt-4 text-sm ${className}`}>
+      <div><strong className="block text-lg font-bold text-[#222c35]">01</strong><span className="text-[#697985]">Scan QR</span></div>
+      <div><strong className="block text-lg font-bold text-[#222c35]">02</strong><span className="text-[#697985]">Isi data</span></div>
+      <div><strong className="block text-lg font-bold text-[#222c35]">03</strong><span className="text-[#697985]">Tersimpan</span></div>
+    </div>
+  )
 }
 
 function formatPeriod(startDate, endDate) {
@@ -82,23 +91,36 @@ export function LandingHome({ participants, onStart }) {
 
   return (
     <>
-      <section className="relative isolate w-full overflow-hidden">
-        <img alt="" aria-hidden="true" className="absolute inset-0 z-0 h-full w-full object-cover object-center" src={harborBackground} />
-        <div aria-hidden="true" className="absolute inset-0 z-0 bg-gradient-to-r from-white/75 via-white/40 to-white/15" />
-        <div className="relative z-10 mx-auto grid w-full max-w-7xl gap-12 px-6 pb-16 pt-8 lg:grid-cols-[minmax(0,0.88fr)_minmax(420px,1.12fr)] lg:items-center lg:px-10 lg:pb-24 lg:pt-16">
-          <div className="max-w-xl">
-          <motion.div animate={{ opacity: 1, y: 0 }} className="mb-8 inline-flex items-center gap-2 rounded-full border border-[#d7dde2] bg-white/70 px-3 py-2 text-xs font-bold uppercase tracking-[0.14em] text-[#556d84] shadow-sm" initial={{ opacity: 0, y: 14 }} transition={{ duration: 0.55 }}><Sparkles size={15} strokeWidth={2.5} /> Langkah pertama kamu</motion.div>
-          <motion.h1 animate={{ opacity: 1, y: 0 }} className="max-w-lg text-3xl font-extrabold leading-[0.98] tracking-[-0.06em] text-[#1f2830] sm:text-5xl" initial={{ opacity: 0, y: 22 }} transition={{ delay: 0.12, duration: 0.65 }}>Selamat datang di <span className="text-[#315e8b]">Pelindo.</span></motion.h1>
-          <motion.p animate={{ opacity: 1, y: 0 }} className="mt-7 max-w-md text-lg leading-8 text-[#556e86]" initial={{ opacity: 0, y: 18 }} transition={{ delay: 0.24, duration: 0.6 }}>Lengkapi data diri kamu untuk memulai pengalaman magang yang lebih terarah dan terhubung.</motion.p>
-          <motion.div animate={{ opacity: 1, y: 0 }} className="mt-10 flex flex-wrap items-center gap-5" initial={{ opacity: 0, y: 16 }} transition={{ delay: 0.36, duration: 0.6 }}>
-            <button className="group inline-flex items-center gap-3 rounded-xl bg-[#222c35] px-5 py-3.5 text-sm font-bold text-white shadow-[0_12px_24px_rgba(36,51,45,0.18)] transition hover:-translate-y-0.5 hover:bg-[#303e4c] hover:shadow-[0_16px_28px_rgba(36,51,45,0.22)]" onClick={onStart} type="button">Mulai pendataan <ArrowRight className="transition-transform group-hover:translate-x-1" size={17} /></button>
-            <span className="text-sm font-medium text-[#828991]">Hanya perlu 2 menit</span>
-          </motion.div>
-          <motion.div animate={{ opacity: 1 }} className="mt-14 grid max-w-md grid-cols-3 gap-4 border-t border-[#dbdfe3] pt-5 text-sm" initial={{ opacity: 0 }} transition={{ delay: 0.5, duration: 0.6 }}>
-            <div><strong className="block text-xl text-[#222c35]">01</strong><span className="text-[#7a828a]">Scan QR</span></div><div><strong className="block text-xl text-[#222c35]">02</strong><span className="text-[#7a828a]">Isi data</span></div><div><strong className="block text-xl text-[#222c35]">03</strong><span className="text-[#7a828a]">Tersimpan</span></div>
-          </motion.div>
+      <section className="w-full bg-[#f4f6f7]">
+        <div className="mx-auto grid w-full max-w-7xl gap-0 px-4 pb-12 pt-7 sm:px-8 sm:pb-16 sm:pt-9 lg:px-10 lg:pt-10">
+          <div className="relative isolate grid gap-0 lg:min-h-[600px] lg:overflow-hidden lg:rounded-[2rem] lg:border lg:border-white/60 lg:bg-[#e5edf2] lg:shadow-[0_24px_64px_rgba(21,48,70,0.12)] xl:min-h-[640px]">
+            <div className="order-2 relative aspect-[3/2] overflow-hidden rounded-[1.5rem] border border-white/70 bg-[#dce5eb] shadow-[0_18px_44px_rgba(21,48,70,0.12)] sm:rounded-[1.75rem] lg:absolute lg:inset-0 lg:order-none lg:aspect-auto lg:rounded-none lg:border-0 lg:shadow-none">
+              <img alt="" aria-hidden="true" className="h-full w-full object-cover lg:object-[center_54%]" fetchPriority="high" height={768} loading="eager" src="/pelindo-port-background.webp" width={1152} />
+              <div aria-hidden="true" className="absolute inset-0 lg:bg-gradient-to-r lg:from-[#f4f6f7]/95 lg:via-[#f4f6f7]/78 lg:via-45% lg:to-transparent" />
+              <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#102f47]/20 to-transparent lg:hidden" />
+            </div>
+
+            <div className="order-1 relative z-10 pb-7 lg:absolute lg:left-10 lg:top-12 lg:order-none lg:max-w-[54%] lg:pb-0 xl:left-14 xl:top-16">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#315e8b]">Langkah pertama kamu</p>
+            <motion.h1 animate={{ opacity: 1, y: 0 }} className="mt-4 max-w-[13ch] text-[clamp(2.5rem,5.2vw,4.25rem)] font-extrabold leading-[1.04] tracking-[-0.055em] text-[#1f2830]" initial={{ opacity: 0, y: 18 }} transition={{ duration: 0.55 }}>
+              Selamat datang di <span className="text-[#315e8b]">Pelindo.</span>
+            </motion.h1>
+            <motion.p animate={{ opacity: 1, y: 0 }} className="mt-4 max-w-md text-base leading-7 text-[#435b6e] sm:text-lg sm:leading-8" initial={{ opacity: 0, y: 14 }} transition={{ delay: 0.12, duration: 0.5 }}>
+              Lengkapi data diri kamu untuk memulai pengalaman magang yang lebih terarah dan terhubung.
+            </motion.p>
+            <motion.div animate={{ opacity: 1, y: 0 }} className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3" initial={{ opacity: 0, y: 12 }} transition={{ delay: 0.22, duration: 0.5 }}>
+              <button className="group inline-flex items-center gap-3 rounded-xl bg-[#16466b] px-5 py-3 text-sm font-bold text-white shadow-[0_8px_20px_rgba(16,54,82,0.14)] transition hover:-translate-y-0.5 hover:bg-[#103b5b]" onClick={onStart} type="button">
+                Mulai pendataan <ArrowRight className="transition-transform group-hover:translate-x-1" size={17} />
+              </button>
+              <span className="text-sm font-medium text-[#697985]">Hanya perlu 2 menit</span>
+            </motion.div>
+            </div>
+
+            <div className="order-3 relative z-10 mx-auto -mt-6 w-full max-w-[280px] sm:max-w-[300px] lg:absolute lg:right-8 lg:top-10 lg:order-none lg:mt-0 lg:w-[min(300px,31%)] lg:max-w-none xl:right-12 xl:top-12">
+              <QrPanel />
+            </div>
+            <ProcessSteps className="order-4 mx-2 mt-7 grid sm:mx-8 lg:absolute lg:bottom-7 lg:left-10 lg:order-none lg:mx-0 lg:mt-0 lg:rounded-xl lg:bg-white/80 lg:px-4 lg:pb-4 lg:backdrop-blur-lg xl:left-14" />
           </div>
-          <motion.div initial={{ opacity: 0, x: 36 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2, duration: 0.75, ease: [0.22, 1, 0.36, 1] }} whileHover={{ y: -5 }}><QrPanel /></motion.div>
         </div>
       </section>
 
@@ -107,7 +129,7 @@ export function LandingHome({ participants, onStart }) {
       </Reveal>
 
       <Reveal className="mx-auto w-full max-w-7xl px-6 pb-20 lg:px-10" id="statistik">
-        <div className="mb-7 flex items-end justify-between gap-5"><div><p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-[#2f5a84]">Data saat ini</p><h2 className="text-3xl font-extrabold tracking-[-0.05em] text-[#1f2830] sm:text-4xl">Ringkasan pendataan</h2></div><span className="text-xs font-semibold text-[#838a91]">Terhubung dengan data peserta</span></div>
+        <div className="mb-7 flex items-end justify-between gap-5"><div><p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-[#2f5a84]">Data saat ini</p><h2 className="text-3xl font-extrabold tracking-[-0.05em] text-[#1f2830] sm:text-4xl">Ringkasan pendataan</h2></div><span className="text-xs font-semibold text-[#626c75]">Terhubung dengan data peserta</span></div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{stats.map(({ label, value, icon: Icon }) => <motion.div className="rounded-2xl border border-[#dbdfe3] bg-white p-5 shadow-[0_12px_30px_rgba(36,51,45,0.04)]" key={label} whileHover={{ y: -4, boxShadow: '0 18px 32px rgba(36,51,45,0.09)' }}><div className="mb-8 flex items-center justify-between"><span className="text-sm font-bold text-[#556d84]">{label}</span><Icon className="text-[#2f5a84]" size={20} /></div><strong className="block text-4xl font-extrabold tracking-[-0.05em] text-[#222c35]"><CountUp value={value} /></strong></motion.div>)}</div>
       </Reveal>
 

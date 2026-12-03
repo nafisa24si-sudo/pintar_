@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ArrowRight, BriefcaseBusiness, Building2, CalendarDays, GraduationCap, ImagePlus, Mail, Phone, UserRound } from 'lucide-react'
 
-const initialData = { name: '', email: '', phone: '', institution: '', education: 'Perguruan tinggi', studentNumber: '', major: '', division: '', startDate: '', endDate: '', photo: '', photoBackground: 'biru' }
+const initialData = { name: '', email: '', phone: '', institution: '', education: 'Perguruan tinggi', major: '', division: '', startDate: '', endDate: '', photo: '', photoBackground: 'biru' }
 
 function Field({ icon: Icon, label, name, value, onChange, placeholder, type = 'text', required = true }) {
   return (
@@ -48,7 +48,6 @@ export function InternshipForm({ onSubmit }) {
             <select className="w-full bg-transparent px-3 py-3.5 text-sm text-[#222c35] outline-none" name="education" onChange={update} value={data.education}><option>Perguruan tinggi</option><option>SMA / SMK</option><option>Sederajat lainnya</option></select>
           </span>
         </label>
-          <Field icon={GraduationCap} label="NIM / NISN" name="studentNumber" onChange={update} placeholder="Masukkan NIM atau NISN" value={data.studentNumber} />
           <Field icon={BriefcaseBusiness} label="Jurusan / program studi" name="major" onChange={update} placeholder="Contoh: Desain Komunikasi Visual" value={data.major} />
         <Field icon={BriefcaseBusiness} label="Divisi magang" name="division" onChange={update} placeholder="Contoh: Digital Marketing" value={data.division} />
         <Field icon={CalendarDays} label="Tanggal mulai magang" name="startDate" onChange={update} placeholder="dd/mm/yyyy" type="date" value={data.startDate} />
@@ -72,7 +71,7 @@ export function InternshipForm({ onSubmit }) {
           {data.photo && (
             <div className="mt-4 overflow-hidden rounded-2xl border border-[#dde1e5] bg-[#f8f9fa] p-3">
               <p className="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-[#2f5a84]">Preview foto</p>
-              <img alt="Preview pas foto peserta" className="h-40 w-32 rounded-xl object-cover shadow-sm" src={data.photo} />
+              <img alt="Preview pas foto peserta" className="h-40 w-32 rounded-xl object-cover shadow-sm" height={160} src={data.photo} width={128} />
             </div>
           )}
         </div>

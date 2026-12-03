@@ -1,10 +1,25 @@
 <!doctype html>
-<html lang="en">
+<html lang="id">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="icon" type="image/png" sizes="96x32" href="/favicon-96x32.png" />
+    <script>
+      if (window.location.pathname === '/' && new URLSearchParams(window.location.search).get('daftar') !== 'magang') {
+        const heroPreload = document.createElement('link')
+        heroPreload.rel = 'preload'
+        heroPreload.as = 'image'
+        heroPreload.href = '/pelindo-port-background.webp'
+        heroPreload.type = 'image/webp'
+        heroPreload.setAttribute('fetchpriority', 'high')
+        document.head.appendChild(heroPreload)
+      }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Pelindo Internship</title>
+    <meta name="description" content="Sistem informasi pendataan dan administrasi peserta magang pada PT Pelindo Regional 1 Dumai." />
+    <title>PINTAR | Pendataan Peserta Magang Pelindo</title>
   </head>
   <body>
     <div id="root"></div>

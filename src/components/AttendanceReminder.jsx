@@ -182,7 +182,7 @@ export function AttendanceReminder({ participant = null }) {
           try {
             const notification = new window.Notification(reminder.title, {
               body: reminder.body,
-              icon: '/pelindo-logo.png',
+              icon: '/pelindo-logo.webp',
               tag: `pintar-attendance-${eventKey}`,
             })
             notification.onclick = () => window.focus()
@@ -214,7 +214,7 @@ export function AttendanceReminder({ participant = null }) {
         try {
           const notification = new window.Notification(reminder.title, {
             body: reminder.body,
-            icon: '/pelindo-logo.png',
+            icon: '/pelindo-logo.webp',
             tag: `pintar-attendance-${eventKey}`,
           })
           notification.onclick = () => window.focus()

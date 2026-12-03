@@ -324,12 +324,11 @@ export function AdminPage({ participants, onBack, onOpenParticipants, onUpdatePa
             name: year === 'Tidak diketahui' ? 'Tanpa Tahun' : year,
             rows: [
               [`Data Peserta Magang Tahun ${yearLabel}`],
-              ['Nama Lengkap', 'Asal Sekolah / Kampus', 'Jenjang Pendidikan', 'NIM / NISN', 'Jurusan / Program Studi', 'Divisi Magang', 'Email', 'Nomor Telepon', 'Tanggal Mulai', 'Tanggal Akhir', 'Kode Peserta'],
+              ['Nama Lengkap', 'Asal Sekolah / Kampus', 'Jenjang Pendidikan', 'Jurusan / Program Studi', 'Divisi Magang', 'Email', 'Nomor Telepon', 'Tanggal Mulai', 'Tanggal Akhir', 'Kode Peserta'],
               ...yearlyParticipants.map((participant) => [
                 participant.name || '',
                 participant.institution || '',
                 participant.education || '',
-                participant.studentNumber || '',
                 participant.major || '',
                 participant.division || '',
                 participant.email || '',
@@ -339,7 +338,7 @@ export function AdminPage({ participants, onBack, onOpenParticipants, onUpdatePa
                 participant.participantCode || '',
               ]),
             ],
-            columnWidths: [28, 32, 22, 20, 32, 24, 32, 20, 18, 18, 22],
+            columnWidths: [28, 32, 22, 32, 24, 32, 20, 18, 18, 22],
           }
         }),
       ]
@@ -656,7 +655,7 @@ export function AdminPage({ participants, onBack, onOpenParticipants, onUpdatePa
                     return (
                       <div className="flex flex-col gap-3 rounded-2xl border border-[#eceef0] bg-[#f9fbfc] p-3 sm:flex-row sm:items-center" key={participant.id}>
                         <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl bg-[#dfe8f1] text-sm font-extrabold text-[#34485b]">
-                          {participant.photo ? <img alt={participant.name || 'Foto peserta'} className="h-full w-full object-cover" src={participant.photo} /> : (participant.name || 'P').charAt(0).toUpperCase()}
+                          {participant.photo ? <img alt={participant.name || 'Foto peserta'} className="h-full w-full object-cover" height={48} loading="lazy" src={participant.photo} width={48} /> : (participant.name || 'P').charAt(0).toUpperCase()}
                         </div>
 
                         <div className="min-w-0 flex-1">
@@ -1377,12 +1376,12 @@ export function AdminPage({ participants, onBack, onOpenParticipants, onUpdatePa
               <div className="grid gap-4 p-5 sm:grid-cols-2">
                 {[
                   ['name', 'Nama lengkap', 'text'], ['email', 'Email aktif', 'email'], ['phone', 'Nomor WhatsApp', 'tel'], ['institution', 'Kampus / sekolah', 'text'],
-                  ['studentNumber', 'NIM / NISN', 'text'], ['major', 'Jurusan / program studi', 'text'], ['division', 'Divisi magang', 'text'],
+                  ['major', 'Jurusan / program studi', 'text'], ['division', 'Divisi magang', 'text'],
                   ['startDate', 'Tanggal mulai', 'date'], ['endDate', 'Tanggal akhir', 'date'],
                 ].map(([name, label, type]) => (
                   <label className="block" key={name}>
                     <span className="mb-2 block text-sm font-bold text-[#384858]">{label}</span>
-                    <input className="w-full rounded-xl border border-[#dde1e5] bg-[#f9fbfc] px-3 py-3 text-sm text-[#222c35] outline-none transition focus:border-[#4f7dab] focus:bg-white focus:ring-4 focus:ring-[#659fd8]/20" name={name} onChange={updateEditField} required={name !== 'studentNumber'} type={type} value={editData[name] || ''} />
+                    <input className="w-full rounded-xl border border-[#dde1e5] bg-[#f9fbfc] px-3 py-3 text-sm text-[#222c35] outline-none transition focus:border-[#4f7dab] focus:bg-white focus:ring-4 focus:ring-[#659fd8]/20" name={name} onChange={updateEditField} required type={type} value={editData[name] || ''} />
                   </label>
                 ))}
                 <label className="block sm:col-span-2">

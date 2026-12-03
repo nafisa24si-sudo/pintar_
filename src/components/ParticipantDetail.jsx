@@ -1,4 +1,4 @@
-import { ArrowLeft, Award, BriefcaseBusiness, Building2, CalendarDays, ExternalLink, GraduationCap, Hash, Mail, Phone, UserRound } from 'lucide-react'
+import { ArrowLeft, Award, BriefcaseBusiness, Building2, CalendarDays, ExternalLink, GraduationCap, Mail, Phone, UserRound } from 'lucide-react'
 import { isCertificateAvailable } from './certificateUtils'
 
 function DetailItem({ icon: Icon, label, value }) {
@@ -43,8 +43,6 @@ export function ParticipantDetail({ participant, onBack, onViewCertificate }) {
           </div>
           <DetailItem icon={Building2} label="Kampus / sekolah" value={participant.institution} />
           <DetailItem icon={GraduationCap} label="Jenjang pendidikan" value={participant.education} />
-                    <DetailItem icon={GraduationCap} label="Jenjang pendidikan" value={participant.education} />
-                    <DetailItem icon={Hash} label="NIM / NISN" value={participant.studentNumber} />
           <DetailItem icon={BriefcaseBusiness} label="Jurusan / program studi" value={participant.major} />
           <DetailItem icon={BriefcaseBusiness} label="Divisi magang" value={participant.division} />
           <DetailItem icon={CalendarDays} label="Tanggal mulai magang" value={participant.startDate} />

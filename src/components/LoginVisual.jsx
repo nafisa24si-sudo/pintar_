@@ -61,7 +61,10 @@ export function LoginVisual({
 
         <div className="login-form-panel">
           <div className="login-form-brand">
-            <img alt="Logo Pelindo" src="/pelindo-logo.png" />
+            <picture className="block">
+              <source srcSet="/pelindo-logo.webp" type="image/webp" />
+              <img alt="Logo Pelindo" height={724} src="/pelindo-logo.png" width={2172} />
+            </picture>
             <span>PINTAR</span>
           </div>
           <div className="login-form-heading">

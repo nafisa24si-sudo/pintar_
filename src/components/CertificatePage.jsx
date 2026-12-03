@@ -45,14 +45,19 @@ export function CertificatePage({ participant, onBack, autoPrint = false, instit
 
               <header className="absolute inset-x-[7%] top-[6%] z-[1] grid grid-cols-[1fr_1.8fr_1fr] items-start gap-5 bg-transparent text-center">
                 <div className="flex h-24 items-start justify-start pt-1">
-                  {campusLogo ? <img alt={`Logo ${participant.institution || 'institusi peserta'}`} className="max-h-24 max-w-28 object-contain" src={campusLogo} /> : <span className="max-w-28 text-left text-xs text-[#757c83]">Logo institusi belum tersedia</span>}
+                  {campusLogo ? <img alt={`Logo ${participant.institution || 'institusi peserta'}`} className="max-h-24 max-w-28 object-contain" height={96} src={campusLogo} style={{ objectPosition: 'left top' }} width={112} /> : <span className="max-w-28 text-left text-xs text-[#757c83]">Logo institusi belum tersedia</span>}
                 </div>
                 <div className="pt-1">
                   <h1 className="text-[54px] font-bold uppercase leading-none tracking-[0.04em] text-[#0b2c5b]">SERTIFIKAT</h1>
                   <p className="mt-3 text-[12px] uppercase tracking-[0.24em] text-[#102b55]">Nomor: {participant.certificateNumber || participant.certificate_number || 'Nomor sertifikat belum tersedia'}</p>
                 </div>
                 <div className="flex h-24 items-start justify-end pt-2">
-                  {pelindoLogo ? <img alt="Logo resmi PT Pelindo Regional 1 Dumai" className="max-h-20 max-w-48 object-contain" src={pelindoLogo} /> : <span className="max-w-40 text-right text-xs text-[#757c83]">Logo resmi Pelindo belum tersedia</span>}
+                  {pelindoLogo ? (
+                    <picture className="block">
+                      {pelindoLogo === '/pelindo-logo.png' && <source srcSet="/pelindo-logo.webp" type="image/webp" />}
+                      <img alt="Logo resmi PT Pelindo Regional 1 Dumai" className="max-h-20 max-w-48 object-contain" height={724} src={pelindoLogo} style={{ objectPosition: 'right top' }} width={2172} />
+                    </picture>
+                  ) : <span className="max-w-40 text-right text-xs text-[#757c83]">Logo resmi Pelindo belum tersedia</span>}
                 </div>
               </header>
 

@@ -18,8 +18,14 @@ export function IdCardFrame({ participant }) {
 
         <header className="absolute left-5 right-5 top-5 z-20 flex h-[48px] items-center justify-center rounded-[15px] bg-white px-3.5 shadow-[0_8px_24px_rgba(4,31,62,0.20)]">
           <div className="flex items-center gap-2">
-            <img alt="Danantara" className="h-6 w-[84px] object-contain" src="/danantara-logo.png" />
-            <img alt="Pelindo" className="h-6 w-[84px] object-contain" src="/pelindo-logo.png" />
+            <picture className="block">
+              <source srcSet="/danantara-logo.webp" type="image/webp" />
+              <img alt="Danantara" className="block h-6 w-[84px] object-contain" height={724} src="/danantara-logo.png" width={2172} />
+            </picture>
+            <picture className="block">
+              <source srcSet="/pelindo-logo.webp" type="image/webp" />
+              <img alt="Pelindo" className="block h-6 w-[84px] object-contain" height={724} src="/pelindo-logo.png" width={2172} />
+            </picture>
           </div>
         </header>
 
@@ -32,7 +38,7 @@ export function IdCardFrame({ participant }) {
               </div>
             </div>
           ) : (
-            <img alt={participant.name || 'Pas foto peserta'} className="h-full w-full object-cover object-center" src={photoSrc} />
+            <img alt={participant.name || 'Pas foto peserta'} className="h-full w-full object-cover object-center" height={230} src={photoSrc} width={264} />
           )}
           <div className="absolute inset-0 bg-[linear-gradient(to_bottom,transparent_48%,rgba(3,24,50,.10)_65%,rgba(3,18,39,.88)_100%)]" />
           <div className="absolute bottom-5 left-4 right-4 text-center">
@@ -70,8 +76,14 @@ function IdCardBack({ participant }) {
         <header className="relative z-10 px-5 pt-5">
           <div className="flex h-[48px] items-center justify-center rounded-[15px] bg-white px-3.5 shadow-[0_8px_24px_rgba(4,31,62,0.20)]">
             <div className="flex items-center gap-2">
-              <img alt="Danantara" className="h-6 w-[84px] object-contain" src="/danantara-logo.png" />
-              <img alt="Pelindo" className="h-6 w-[84px] object-contain" src="/pelindo-logo.png" />
+              <picture className="block">
+                <source srcSet="/danantara-logo.webp" type="image/webp" />
+                <img alt="Danantara" className="block h-6 w-[84px] object-contain" height={724} src="/danantara-logo.png" width={2172} />
+              </picture>
+              <picture className="block">
+                <source srcSet="/pelindo-logo.webp" type="image/webp" />
+                <img alt="Pelindo" className="block h-6 w-[84px] object-contain" height={724} src="/pelindo-logo.png" width={2172} />
+              </picture>
             </div>
           </div>
         </header>
