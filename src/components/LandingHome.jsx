@@ -1,7 +1,9 @@
-import { AnimatePresence, motion, useInView } from 'motion/react'
+import { AnimatePresence, motion, useInView, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
-import { ArrowRight, BriefcaseBusiness, Building2, CalendarDays, ImageOff, Users } from 'lucide-react'
+import { ArrowRight, Building2, CalendarDays, ImageOff, Users } from 'lucide-react'
 import { QrPanel } from './QrPanel'
+
+const heroSlides = ['/pelindo-port-background.webp']
 
 const internshipRules = [
   { title: 'Kehadiran dan kedisiplinan', content: 'Peserta magang wajib hadir sesuai jadwal dan mengikuti ketentuan waktu kerja yang berlaku di lingkungan unit kerja.' },
@@ -17,15 +19,19 @@ const internshipRules = [
 ]
 
 const revealVariants = {
-  hidden: { opacity: 0, y: 28 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] } },
+  hidden: { opacity: 0, y: 24 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } },
 }
 
 function Reveal({ children, className = '', id }) {
   const ref = useRef(null)
-  const isInView = useInView(ref, { once: true, amount: 0.18 })
+  const reduceMotion = useReducedMotion()
+  const isInView = useInView(ref, { once: true, amount: 0.15 })
+  const variants = reduceMotion
+    ? { hidden: { opacity: 1, y: 0 }, visible: { opacity: 1, y: 0 } }
+    : revealVariants
 
-  return <motion.div animate={isInView ? 'visible' : 'hidden'} className={className} id={id} initial="hidden" ref={ref} variants={revealVariants}>{children}</motion.div>
+  return <motion.section animate={isInView ? 'visible' : 'hidden'} className={className} id={id} initial="hidden" ref={ref} variants={variants}>{children}</motion.section>
 }
 
 function CountUp({ value }) {
@@ -47,131 +53,133 @@ function CountUp({ value }) {
     return () => cancelAnimationFrame(frameId)
   }, [isInView, value])
 
-  return <span ref={ref}>{count}</span>
-}
-
-function DataEmptyState({ label }) {
-  return <div className="flex min-h-28 flex-col items-center justify-center rounded-xl border border-dashed border-[#d2d8dd] bg-[#f9fbfc] px-5 text-center"><ImageOff className="text-[#aaafb3]" size={20} /><p className="mt-2 text-sm text-[#626c75]">Belum ada {label} tersimpan.</p></div>
-}
-
-function ProcessSteps({ className = '' }) {
-  return (
-    <div className={`grid max-w-md grid-cols-3 gap-4 border-t border-[#d8dfe4] pt-4 text-sm ${className}`}>
-      <div><strong className="block text-lg font-bold text-[#222c35]">01</strong><span className="text-[#697985]">Scan QR</span></div>
-      <div><strong className="block text-lg font-bold text-[#222c35]">02</strong><span className="text-[#697985]">Isi data</span></div>
-      <div><strong className="block text-lg font-bold text-[#222c35]">03</strong><span className="text-[#697985]">Tersimpan</span></div>
-    </div>
-  )
+  return <span ref={ref}>{count.toLocaleString('id-ID')}</span>
 }
 
 function formatPeriod(startDate, endDate) {
-  if (!startDate && !endDate) return 'Periode belum diisi'
-
   const formatDate = (value) => {
     if (!value) return '-'
     const date = new Date(`${value}T12:00:00`)
-    if (Number.isNaN(date.getTime())) return value
-    return date.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })
+    return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })
   }
-
-  return `${formatDate(startDate)} - ${formatDate(endDate)}`
+  return `${formatDate(startDate)} – ${formatDate(endDate)}`
 }
 
-export function LandingHome({ participants, onStart }) {
+function initials(name = '') {
+  return name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase()).join('') || '?'
+}
+
+function DataEmptyState({ label }) {
+  return <div className="flex min-h-28 flex-col items-center justify-center rounded-xl border border-dashed border-[#d2d8dd] bg-[#f9fbfc] px-5 text-center"><ImageOff className="text-[#8a969f]" size={20} /><p className="mt-2 text-sm text-[#626c75]">Belum ada {label} tersimpan.</p></div>
+}
+
+export function LandingHome({ participants = [], onStart, onPortal, onAdmin }) {
+  const heroRef = useRef(null)
+  const reduceMotion = useReducedMotion()
+  const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] })
+  const parallaxY = useTransform(scrollYProgress, (progress) => reduceMotion ? 0 : progress * 90)
   const [openRule, setOpenRule] = useState(0)
-  const divisions = [...new Set(participants.map((participant) => participant.division).filter(Boolean))]
+  const [heroCycle, setHeroCycle] = useState(0)
+  const [divisionFilter, setDivisionFilter] = useState('Semua')
+  const activeHeroSlide = heroCycle % heroSlides.length
+  const divisions = [...new Set(participants.map((participant) => participant.division).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'id'))
   const institutions = [...new Set(participants.map((participant) => participant.institution).filter(Boolean))]
   const periods = [...new Set(participants.filter((participant) => participant.startDate && participant.endDate).map((participant) => `${participant.startDate} - ${participant.endDate}`))]
+  const periodGroups = participants.reduce((groups, participant) => {
+    if (!participant.startDate && !participant.endDate) return groups
+    const key = `${participant.startDate || ''} - ${participant.endDate || ''}`
+    groups[key] ||= { startDate: participant.startDate, endDate: participant.endDate, participants: [] }
+    groups[key].participants.push(participant)
+    return groups
+  }, {})
+  const sortedPeriods = Object.values(periodGroups).sort((a, b) => (a.startDate || '').localeCompare(b.startDate || ''))
+  const shownParticipants = participants.filter((participant) => divisionFilter === 'Semua' || participant.division === divisionFilter).slice(0, 6)
+  const recentParticipants = [...participants].slice(-4).reverse()
   const stats = [
-    { label: 'Peserta magang', value: participants.length, icon: Users },
-    { label: 'Divisi', value: divisions.length, icon: BriefcaseBusiness },
-    { label: 'Periode', value: periods.length, icon: CalendarDays },
-    { label: 'Institusi', value: institutions.length, icon: Building2 },
+    { label: 'Peserta terdata', value: participants.length, icon: Users },
+    { label: 'Bagian & divisi', value: divisions.length, icon: Building2 },
+    { label: 'Institusi mitra', value: institutions.length, icon: Building2 },
+    { label: 'Periode magang', value: periods.length, icon: CalendarDays },
   ]
 
+  useEffect(() => {
+    if (heroSlides.length < 1 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined
+    const slideTimer = window.setInterval(() => setHeroCycle((current) => current + 1), 5000)
+    return () => window.clearInterval(slideTimer)
+  }, [])
+
   return (
-    <>
-      <section className="w-full bg-[#f4f6f7]">
-        <div className="mx-auto grid w-full max-w-7xl gap-0 px-4 pb-12 pt-7 sm:px-8 sm:pb-16 sm:pt-9 lg:px-10 lg:pt-10">
-          <div className="relative isolate grid gap-0 lg:min-h-[600px] lg:overflow-hidden lg:rounded-[2rem] lg:border lg:border-white/60 lg:bg-[#e5edf2] lg:shadow-[0_24px_64px_rgba(21,48,70,0.12)] xl:min-h-[640px]">
-            <div className="order-2 relative aspect-[3/2] overflow-hidden rounded-[1.5rem] border border-white/70 bg-[#dce5eb] shadow-[0_18px_44px_rgba(21,48,70,0.12)] sm:rounded-[1.75rem] lg:absolute lg:inset-0 lg:order-none lg:aspect-auto lg:rounded-none lg:border-0 lg:shadow-none">
-              <img alt="" aria-hidden="true" className="h-full w-full object-cover lg:object-[center_54%]" fetchPriority="high" height={768} loading="eager" src="/pelindo-port-background.webp" width={1152} />
-              <div aria-hidden="true" className="absolute inset-0 lg:bg-gradient-to-r lg:from-[#f4f6f7]/95 lg:via-[#f4f6f7]/78 lg:via-45% lg:to-transparent" />
-              <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#102f47]/20 to-transparent lg:hidden" />
-            </div>
+    <div>
+      <section className="relative isolate min-h-[100svh] w-full overflow-hidden bg-[#12384f]" id="beranda" ref={heroRef}>
+        <div aria-hidden="true" className="absolute inset-0 overflow-hidden">
+          <AnimatePresence initial={false}>
+            <motion.img alt="" animate={{ opacity: 1 }} className="absolute inset-x-0 -top-[14%] h-[128%] w-full object-cover object-[center_68%]" exit={{ opacity: 0 }} fetchPriority="high" height={768} initial={{ opacity: 1 }} key={heroCycle} loading="eager" src={heroSlides[activeHeroSlide]} style={{ y: parallaxY, scale: reduceMotion ? 1 : 1.06 }} transition={{ duration: 0.9, ease: 'easeInOut' }} width={1152} />
+          </AnimatePresence>
+          <div className="absolute inset-0 bg-gradient-to-b from-[#0b253b]/65 via-[#0b253b]/28 to-[#071c2c]/80" />
+          <div className="absolute inset-0 bg-[#16466b]/10" />
+        </div>
 
-            <div className="order-1 relative z-10 pb-7 lg:absolute lg:left-10 lg:top-12 lg:order-none lg:max-w-[54%] lg:pb-0 xl:left-14 xl:top-16">
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#315e8b]">Langkah pertama kamu</p>
-            <motion.h1 animate={{ opacity: 1, y: 0 }} className="mt-4 max-w-[13ch] text-[clamp(2.5rem,5.2vw,4.25rem)] font-extrabold leading-[1.04] tracking-[-0.055em] text-[#1f2830]" initial={{ opacity: 0, y: 18 }} transition={{ duration: 0.55 }}>
-              Selamat datang di <span className="text-[#315e8b]">Pelindo.</span>
+        <div className="relative z-10 mx-auto flex min-h-[100svh] w-full max-w-7xl flex-col items-center justify-center gap-9 px-4 pb-12 pt-28 sm:px-8 sm:pt-32 lg:px-10">
+          <header className="mx-auto flex w-full max-w-[1400px] flex-col items-center px-1 text-center sm:px-6">
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/85 sm:text-xs">Pelindo Internship &amp; Talent Administration Resource</p>
+            <motion.h1 animate={{ opacity: 1, y: 0 }} className="mt-5 max-w-[1400px] text-balance font-serif text-[clamp(3.2rem,7vw,7rem)] font-medium leading-[0.94] tracking-[-0.055em] text-white" initial={reduceMotion ? false : { opacity: 0, y: 14 }} transition={{ duration: reduceMotion ? 0 : 0.42 }}>
+              Pendataan peserta<br className="hidden sm:block" /> magang, lebih tertata.
             </motion.h1>
-            <motion.p animate={{ opacity: 1, y: 0 }} className="mt-4 max-w-md text-base leading-7 text-[#435b6e] sm:text-lg sm:leading-8" initial={{ opacity: 0, y: 14 }} transition={{ delay: 0.12, duration: 0.5 }}>
-              Lengkapi data diri kamu untuk memulai pengalaman magang yang lebih terarah dan terhubung.
+            <motion.p animate={{ opacity: 1, y: 0 }} className="mt-5 max-w-2xl text-sm leading-6 text-white/90 sm:text-base sm:leading-7" initial={reduceMotion ? false : { opacity: 0, y: 10 }} transition={{ delay: reduceMotion ? 0 : 0.08, duration: reduceMotion ? 0 : 0.38 }}>
+              Pencatatan peserta yang telah ditetapkan, penerbitan ID Card, dan pemantauan kehadiran dalam satu layanan.
             </motion.p>
-            <motion.div animate={{ opacity: 1, y: 0 }} className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3" initial={{ opacity: 0, y: 12 }} transition={{ delay: 0.22, duration: 0.5 }}>
-              <button className="group inline-flex items-center gap-3 rounded-xl bg-[#16466b] px-5 py-3 text-sm font-bold text-white shadow-[0_8px_20px_rgba(16,54,82,0.14)] transition hover:-translate-y-0.5 hover:bg-[#103b5b]" onClick={onStart} type="button">
-                Mulai pendataan <ArrowRight className="transition-transform group-hover:translate-x-1" size={17} />
-              </button>
-              <span className="text-sm font-medium text-[#697985]">Hanya perlu 2 menit</span>
-            </motion.div>
-            </div>
-
-            <div className="order-3 relative z-10 mx-auto -mt-6 w-full max-w-[280px] sm:max-w-[300px] lg:absolute lg:right-8 lg:top-10 lg:order-none lg:mt-0 lg:w-[min(300px,31%)] lg:max-w-none xl:right-12 xl:top-12">
-              <QrPanel />
-            </div>
-            <ProcessSteps className="order-4 mx-2 mt-7 grid sm:mx-8 lg:absolute lg:bottom-7 lg:left-10 lg:order-none lg:mx-0 lg:mt-0 lg:rounded-xl lg:bg-white/80 lg:px-4 lg:pb-4 lg:backdrop-blur-lg xl:left-14" />
-          </div>
+          </header>
+          <p className="absolute bottom-5 left-1/2 -translate-x-1/2 text-center text-[10px] font-semibold uppercase tracking-[0.16em] text-white/75 sm:bottom-7 sm:text-xs">Gulir untuk melihat informasi peserta</p>
         </div>
       </section>
 
-      <Reveal className="mx-auto w-full max-w-7xl px-6 pb-10 lg:px-10" id="peserta-terdata">
-        <div className="mb-7"><p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-[#2f5a84]">Peserta magang</p><h2 className="text-3xl font-extrabold tracking-[-0.05em] text-[#1f2830] sm:text-4xl">Peserta yang sudah terdata</h2></div>{participants.length ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{participants.slice(0, 6).map((participant) => <motion.div className="rounded-2xl border border-[#dbdfe3] bg-white p-5 shadow-[0_12px_30px_rgba(36,51,45,0.04)]" key={participant.id} whileHover={{ y: -4 }}><div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-[#cedff0] font-extrabold text-[#305880]">{participant.name.charAt(0).toUpperCase()}</span><div><h3 className="font-extrabold text-[#303e4c]">{participant.name}</h3><p className="text-xs text-[#838a91]">{participant.institution || 'Institusi belum diisi'}</p></div></div><p className="mt-5 text-sm text-[#556e86]">{participant.major || 'Program studi belum diisi'}</p><p className="mt-1 text-xs font-bold text-[#2f5a84]">{participant.division || 'Divisi belum diisi'}</p><p className="mt-3 border-t border-[#eceef0] pt-3 text-xs font-semibold text-[#838a91]"><span className="font-bold uppercase tracking-[0.1em] text-[#9aa0a6]">Periode:</span> {formatPeriod(participant.startDate, participant.endDate)}</p></motion.div>)}</div> : <DataEmptyState label="peserta" />}
-      </Reveal>
-
-      <Reveal className="mx-auto w-full max-w-7xl px-6 pb-20 lg:px-10" id="statistik">
-        <div className="mb-7 flex items-end justify-between gap-5"><div><p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-[#2f5a84]">Data saat ini</p><h2 className="text-3xl font-extrabold tracking-[-0.05em] text-[#1f2830] sm:text-4xl">Ringkasan pendataan</h2></div><span className="text-xs font-semibold text-[#626c75]">Terhubung dengan data peserta</span></div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{stats.map(({ label, value, icon: Icon }) => <motion.div className="rounded-2xl border border-[#dbdfe3] bg-white p-5 shadow-[0_12px_30px_rgba(36,51,45,0.04)]" key={label} whileHover={{ y: -4, boxShadow: '0 18px 32px rgba(36,51,45,0.09)' }}><div className="mb-8 flex items-center justify-between"><span className="text-sm font-bold text-[#556d84]">{label}</span><Icon className="text-[#2f5a84]" size={20} /></div><strong className="block text-4xl font-extrabold tracking-[-0.05em] text-[#222c35]"><CountUp value={value} /></strong></motion.div>)}</div>
-      </Reveal>
-
-      <Reveal className="mx-auto w-full max-w-7xl px-6 pb-20 lg:px-10" id="informasi">
-        <section className="grid gap-8 rounded-[2rem] border border-[#dbdfe3] bg-[#f9fbfc] p-6 shadow-[0_18px_45px_rgba(36,51,45,0.06)] sm:p-8 lg:grid-cols-[0.72fr_1.28fr] lg:gap-12 lg:p-10">
-          <div className="flex flex-col justify-between">
-            <div>
-              <p className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-[#2f5a84]">Informasi peserta</p>
-              <h2 className="max-w-sm text-3xl font-extrabold leading-tight tracking-[-0.05em] text-[#1f2830] sm:text-4xl">Informasi &amp; Aturan Magang</h2>
-              <p className="mt-4 max-w-sm text-base leading-7 text-[#556e86]">Perhatikan beberapa ketentuan berikut selama mengikuti kegiatan magang.</p>
-            </div>
-            <div className="mt-8 rounded-2xl border border-[#b0c7de] bg-[#dbe7f3] p-4 text-sm text-[#24425f] lg:mt-12">
-              <p className="font-extrabold">Catatan</p>
-              <p className="mt-2 leading-6">Ketentuan dapat disesuaikan dengan kebijakan dan arahan yang berlaku di lingkungan PT Pelindo Regional 1 Dumai.</p>
-            </div>
-          </div>
-
-          <div className="divide-y divide-[#e2e5e9] overflow-hidden rounded-2xl border border-[#dde1e5] bg-white">
-            {internshipRules.map((rule, index) => {
-              const isOpen = openRule === index
-
-              return (
-                <div className="transition-colors hover:bg-[#f8fafc]" key={rule.title}>
-                  <button aria-expanded={isOpen} className="flex w-full items-center gap-4 px-4 py-4 text-left sm:px-5" onClick={() => setOpenRule(isOpen ? null : index)} type="button">
-                    <span className="w-8 shrink-0 font-mono text-xs font-medium text-[#84919d]">{String(index + 1).padStart(2, '0')}</span>
-                    <span className="flex-1 text-sm font-extrabold text-[#303e4c] sm:text-base">{rule.title}</span>
-                    <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full border text-lg font-medium leading-none transition-all duration-300 ${isOpen ? 'rotate-0 border-[#5c8ab7] bg-[#d6e4f2] text-[#2d4f70]' : 'border-[#dbdfe3] text-[#2f5a84]'}`}>{isOpen ? '−' : '+'}</span>
-                  </button>
-                  <AnimatePresence initial={false}>
-                    {isOpen && (
-                      <motion.div animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} initial={{ height: 0, opacity: 0 }} transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}>
-                        <p className="px-4 pb-5 pl-16 text-sm leading-6 text-[#556e86] sm:px-5 sm:pl-[4.75rem]">{rule.content}</p>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+      <Reveal className="mx-auto w-full max-w-7xl scroll-mt-24 px-4 py-12 sm:px-8 sm:py-16 lg:px-10" id="akses-cepat">
+        <div className="mx-auto grid w-full max-w-5xl gap-3 sm:gap-4 md:grid-cols-[0.82fr_1.18fr] md:items-stretch">
+            <div className="flex flex-col justify-between gap-5 rounded-2xl border border-white/45 bg-white/82 p-5 shadow-[0_12px_34px_rgba(4,21,34,0.16)] backdrop-blur-lg sm:p-6">
+              <div>
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#315e8b]">Peserta terdata</p>
+                  <span className="text-xs font-semibold text-[#526779]">Data aktual</span>
                 </div>
-              )
-            })}
-          </div>
-        </section>
+                <p className="mt-2 text-2xl font-extrabold tracking-[-0.04em] text-[#222c35]">{participants.length.toLocaleString('id-ID')} <span className="text-base font-semibold tracking-normal text-[#526779]">peserta</span></p>
+              </div>
+              <div className="flex items-center gap-2.5">
+                {recentParticipants.length ? recentParticipants.map((participant) => (
+                  participant.photo
+                    ? <img alt="" className="h-10 w-10 rounded-full border-2 border-white object-cover shadow-sm" key={participant.id} src={participant.photo} />
+                    : <span className="grid h-10 w-10 place-items-center rounded-full border-2 border-white bg-[#e8f1ff] text-xs font-extrabold text-[#16466b] shadow-sm" key={participant.id} title={participant.name}>{initials(participant.name)}</span>
+                )) : <p className="text-sm text-[#626c75]">Data peserta akan tampil di sini.</p>}
+              </div>
+              <div className="grid grid-cols-2 gap-2 border-t border-[#dfe3e7]/90 pt-4">
+                <button className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-[#dfe3e7] px-3 text-xs font-bold text-[#16466b] transition hover:bg-[#f3f7fa]" onClick={onPortal} type="button">Portal Peserta <ArrowRight size={14} /></button>
+                <button className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-[#dfe3e7] px-3 text-xs font-bold text-[#16466b] transition hover:bg-[#f3f7fa]" onClick={onPortal} type="button">ID Card &amp; absensi <ArrowRight size={14} /></button>
+              </div>
+            </div>
+            <QrPanel onStart={onStart} />
+        </div>
       </Reveal>
 
-    </>
+      <Reveal className="mx-auto w-full max-w-7xl scroll-mt-24 px-4 pb-12 sm:px-8 lg:px-10" id="statistik">
+        <div className="mb-7 flex flex-wrap items-end justify-between gap-4"><div><p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-[#315e8b]">Data saat ini</p><h2 className="text-3xl font-extrabold tracking-[-0.05em] text-[#222c35] sm:text-4xl">Ringkasan pendataan</h2></div><span className="text-xs font-semibold text-[#626c75]">Berdasarkan data peserta tersimpan</span></div>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{stats.map(({ label, value, icon: Icon }) => <div className="rounded-xl border border-[#dfe3e7] bg-white p-5" key={label}><div className="mb-7 flex items-center justify-between"><span className="text-sm font-bold text-[#526779]">{label}</span><Icon className="text-[#315e8b]" size={19} /></div><strong className="block text-4xl font-extrabold tracking-[-0.05em] text-[#222c35]"><CountUp value={value} /></strong></div>)}</div>
+      </Reveal>
+
+      <Reveal className="mx-auto w-full max-w-7xl scroll-mt-24 px-4 pb-12 sm:px-8 lg:px-10" id="peserta-terdata">
+        <div className="mb-7 flex flex-wrap items-end justify-between gap-5"><div><p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-[#315e8b]">Peserta magang</p><h2 className="text-3xl font-extrabold tracking-[-0.05em] text-[#222c35] sm:text-4xl">Peserta yang sudah terdata</h2></div><div aria-label="Filter bagian" className="flex max-w-full gap-2 overflow-x-auto pb-1">{['Semua', ...divisions].map((division) => <button aria-pressed={divisionFilter === division} className={`shrink-0 rounded-full border px-4 py-2 text-xs font-bold transition ${divisionFilter === division ? 'border-[#16466b] bg-[#16466b] text-white' : 'border-[#dfe3e7] bg-white text-[#526779] hover:border-[#b4c7d7]'}`} key={division} onClick={() => setDivisionFilter(division)} type="button">{division}</button>)}</div></div>
+        {shownParticipants.length ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{shownParticipants.map((participant) => <article className="rounded-2xl border border-[#dfe3e7] bg-white p-5" key={participant.id}><div className="flex items-center gap-3">{participant.photo ? <img alt={`Foto ${participant.name}`} className="h-11 w-11 rounded-full border border-[#dfe3e7] object-cover" loading="lazy" src={participant.photo} /> : <span className="grid h-11 w-11 place-items-center rounded-full bg-[#e8f1ff] text-sm font-extrabold text-[#16466b]">{initials(participant.name)}</span>}<div className="min-w-0"><h3 className="truncate font-extrabold text-[#222c35]">{participant.name}</h3><p className="truncate text-xs text-[#626c75]">{participant.institution || 'Institusi belum diisi'}</p></div></div><p className="mt-5 text-sm text-[#526779]">{participant.major || 'Program studi belum diisi'}</p><p className="mt-1 text-xs font-bold text-[#315e8b]">{participant.division || 'Bagian belum diisi'}</p><p className="mt-3 border-t border-[#eceef0] pt-3 text-xs font-semibold text-[#626c75]">{formatPeriod(participant.startDate, participant.endDate)}</p></article>)}</div> : <DataEmptyState label="peserta" />}
+      </Reveal>
+
+      <Reveal className="mx-auto w-full max-w-7xl scroll-mt-24 px-4 pb-12 sm:px-8 lg:px-10" id="periode">
+        <div className="mb-7"><p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-[#315e8b]">Masa magang</p><h2 className="text-3xl font-extrabold tracking-[-0.05em] text-[#222c35] sm:text-4xl">Periode yang tercatat</h2></div>
+        {sortedPeriods.length ? <div className="divide-y divide-[#e2e5e9] rounded-2xl border border-[#dfe3e7] bg-white px-5">{sortedPeriods.map((period) => <details className="group py-4" key={`${period.startDate}-${period.endDate}`}><summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-[#303e4c]"><span>{formatPeriod(period.startDate, period.endDate)}</span><span className="text-xs font-semibold text-[#626c75]">{period.participants.length} peserta <span className="pl-2 text-[#315e8b] group-open:hidden">+</span><span className="hidden pl-2 text-[#315e8b] group-open:inline">−</span></span></summary><p className="pt-3 text-sm leading-6 text-[#526779]">{period.participants.map((participant) => participant.name).join(', ')}</p></details>)}</div> : <DataEmptyState label="periode magang" />}
+      </Reveal>
+
+      <Reveal className="mx-auto w-full max-w-7xl scroll-mt-24 px-4 pb-20 sm:px-8 lg:px-10" id="informasi">
+        <div className="grid gap-8 rounded-[2rem] border border-[#dfe3e7] bg-[#f9fbfc] p-6 sm:p-8 lg:grid-cols-[0.72fr_1.28fr] lg:gap-12 lg:p-10">
+          <div className="flex flex-col justify-between"><div><p className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-[#315e8b]">Informasi peserta</p><h2 className="max-w-sm text-3xl font-extrabold leading-tight tracking-[-0.05em] text-[#222c35] sm:text-4xl">Informasi &amp; Aturan Magang</h2><p className="mt-4 max-w-sm text-base leading-7 text-[#526779]">Perhatikan beberapa ketentuan berikut selama mengikuti kegiatan magang.</p></div><div className="mt-8 rounded-xl border border-[#dfe3e7] bg-white p-4 text-sm text-[#526779] lg:mt-12"><p className="font-extrabold text-[#222c35]">Catatan</p><p className="mt-2 leading-6">Ketentuan dapat disesuaikan dengan kebijakan dan arahan yang berlaku di lingkungan PT Pelindo Regional 1 Dumai.</p></div><div className="mt-4 flex flex-wrap gap-3"><button className="min-h-10 rounded-full bg-[#16466b] px-4 text-xs font-bold text-white transition hover:bg-[#103b5b]" onClick={onPortal} type="button">Portal Peserta</button><button className="min-h-10 rounded-full border border-[#dfe3e7] bg-white px-4 text-xs font-bold text-[#16466b] transition hover:bg-[#f3f7fa]" onClick={onAdmin} type="button">Admin</button></div></div>
+          <div className="divide-y divide-[#e2e5e9] overflow-hidden rounded-2xl border border-[#dfe3e7] bg-white">{internshipRules.map((rule, index) => { const isOpen = openRule === index; return <div className="transition-colors hover:bg-[#f8fafc]" key={rule.title}><button aria-expanded={isOpen} className="flex w-full items-center gap-4 px-4 py-4 text-left sm:px-5" onClick={() => setOpenRule(isOpen ? null : index)} type="button"><span className="w-8 shrink-0 font-mono text-xs text-[#84919d]">{String(index + 1).padStart(2, '0')}</span><span className="flex-1 text-sm font-extrabold text-[#303e4c] sm:text-base">{rule.title}</span><span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full border text-lg font-medium leading-none ${isOpen ? 'border-[#b4c7d7] bg-[#e8f1ff] text-[#16466b]' : 'border-[#dfe3e7] text-[#315e8b]'}`}>{isOpen ? '−' : '+'}</span></button><AnimatePresence initial={false}>{isOpen && <motion.div animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} initial={{ height: 0, opacity: 0 }} transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}><p className="px-4 pb-5 pl-16 text-sm leading-6 text-[#526779] sm:px-5 sm:pl-[4.75rem]">{rule.content}</p></motion.div>}</AnimatePresence></div> })}</div>
+        </div>
+      </Reveal>
+    </div>
   )
 }

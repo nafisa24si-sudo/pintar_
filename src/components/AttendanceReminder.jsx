@@ -49,7 +49,7 @@ function playReminderChime(audioContext) {
   })
 }
 
-export function AttendanceReminder({ participant = null }) {
+export function AttendanceReminder({ participant = null, compact = false }) {
   const [initialState] = useState(() => getInitialReminderState(participant))
   const [enabled, setEnabled] = useState(initialState.enabled)
   const [soundReady, setSoundReady] = useState(false)
@@ -243,6 +243,46 @@ export function AttendanceReminder({ participant = null }) {
       document.removeEventListener('visibilitychange', checkReminder)
     }
   }, [enabled, participant])
+
+  if (compact) {
+    return (
+      <div className="flex items-center gap-1">
+        {enabled ? (
+          <button
+            aria-label="Matikan pengingat absensi"
+            className="grid h-10 w-10 place-items-center rounded-full text-[#2f5a84] transition hover:bg-[#e8f1f8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4f7dab]"
+            onClick={disableReminder}
+            title="Pengingat absensi aktif"
+            type="button"
+          >
+            <BellRing aria-hidden="true" size={18} />
+          </button>
+        ) : (
+          <button
+            aria-label="Aktifkan pengingat absensi"
+            className="grid h-10 w-10 place-items-center rounded-full text-[#556d84] transition hover:bg-[#e8f1f8] hover:text-[#222c35] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4f7dab]"
+            onClick={enableReminder}
+            title="Aktifkan pengingat absensi"
+            type="button"
+          >
+            <BellOff aria-hidden="true" size={18} />
+          </button>
+        )}
+        {enabled && !soundReady && (
+          <button
+            aria-label="Aktifkan bunyi pengingat"
+            className="grid h-10 w-10 place-items-center rounded-full text-[#556d84] transition hover:bg-[#e8f1f8] hover:text-[#222c35] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4f7dab]"
+            onClick={enableSound}
+            title="Aktifkan bunyi pengingat"
+            type="button"
+          >
+            <Volume2 aria-hidden="true" size={18} />
+          </button>
+        )}
+        <span className="sr-only" role="status">{message}</span>
+      </div>
+    )
+  }
 
   return (
     <div className="sm:max-w-56">

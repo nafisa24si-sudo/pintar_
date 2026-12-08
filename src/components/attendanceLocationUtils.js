@@ -24,3 +24,47 @@ export function getDistanceFromAttendanceOffice(latitude, longitude) {
 export function isWithinAttendanceOffice(latitude, longitude) {
   return getDistanceFromAttendanceOffice(latitude, longitude) <= ATTENDANCE_OFFICE.radiusMeters
 }
+
+export async function getCurrentAttendanceDistance() {
+  if (!globalThis.isSecureContext || !globalThis.navigator?.geolocation) {
+    return { ok: false, reason: 'secure-context-required' }
+  }
+
+  let position
+  try {
+    position = await new Promise((resolve, reject) => {
+      globalThis.navigator.geolocation.getCurrentPosition(resolve, reject, {
+        enableHighAccuracy: true,
+        maximumAge: 0,
+        timeout: 20_000,
+      })
+    })
+  } catch (error) {
+    const reason = error?.code === 1
+      ? 'permission-denied'
+      : error?.code === 2
+        ? 'location-unavailable'
+        : error?.code === 3
+          ? 'location-timeout'
+          : 'location-error'
+    return { ok: false, reason }
+  }
+
+  return {
+    ok: true,
+    distanceMeters: getDistanceFromAttendanceOffice(
+      position.coords.latitude,
+      position.coords.longitude,
+    ),
+  }
+}
+
+export function getAttendanceLocationErrorMessage(reason) {
+  return ({
+    'secure-context-required': 'Pemeriksaan lokasi memerlukan koneksi aman (HTTPS atau localhost).',
+    'permission-denied': 'Izin lokasi ditolak. Aktifkan akses lokasi di browser.',
+    'location-unavailable': 'Lokasi tidak tersedia. Aktifkan GPS dan coba lagi.',
+    'location-timeout': 'Pemeriksaan lokasi terlalu lama. Coba lagi.',
+    'location-error': 'Lokasi gagal diperiksa.',
+  })[reason] || 'Lokasi gagal diperiksa.'
+}

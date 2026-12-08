@@ -1,0 +1,344 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aktivasi Akun Peserta — PINTAR Pelindo</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#16466b',
+        'on-primary': '#ffffff',
+        'primary-hover': '#103b5b',
+        'secondary': '#315e8b',
+        'on-secondary': '#ffffff',
+        'primary-container': '#e8f1ff',
+        'on-primary-container': '#16466b',
+        'surface': '#f3f4f6',
+        'on-surface': '#222c35',
+        'surface-container-low': '#f9fbfc',
+        'on-surface-container-low': '#222c35',
+        'surface-container': '#ffffff',
+        'on-surface-container': '#222c35',
+        'surface-container-high': '#eceef0',
+        'on-surface-variant': '#435b6e',
+        'muted': '#526779',
+        'outline': '#dfe3e7',
+        'outline-variant': '#eceef0',
+        'focus-ring': '#4f7dab',
+        'status-present': '#166534',
+        'status-present-bg': '#dcfce7',
+        'status-leave': '#1e40af',
+        'status-leave-bg': '#dbeafe',
+        'status-absent': '#991b1b',
+        'status-absent-bg': '#fee2e2',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Manrope"', 'sans-serif'],
+        'headline': ['"Manrope"', 'sans-serif'],
+        'title': ['"Manrope"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['45px', { lineHeight: '52px', letterSpacing: '-0.9px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['34px', { lineHeight: '42px', letterSpacing: '-0.6px', fontWeight: '800' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '800' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'title-lg': ['22px', { lineHeight: '28px', fontWeight: '700' }],
+        'title-md': ['19px', { lineHeight: '25px', fontWeight: '700' }],
+        'body-lg': ['17px', { lineHeight: '28px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '25px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '21px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '15px', letterSpacing: '0.3px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '280ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+  <div class="relative min-h-[1024px] flex flex-col justify-between overflow-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Soft Atmospheric Maritime Backdrop -->
+    <div class="absolute inset-0 pointer-events-none" aria-hidden="true">
+      <img src="https://lh3.googleusercontent.com/aida/ALJJyrD5XGRC-jOzLfkZPbAJ2ExDithhbsZTan5yaH8hR8hD5iMZVUWWq9yVJJUDz2MDptSJ0NSiH3EK4vQeNO-gdjvbBjXzy6crvqaSDwPoomdTlp1EoeC6U0iiehoxvqoSYfOvq2WGzI0XrU_5N8HJFxmfrollX3XF7DaumZbhcMZcYfcc_53n6TTx6BZ-qUrf2iwIy_CrkGPDUMcyUsqtKAQBLpNVtizTQNOGvQiF6kiKCsZgnyvDx-e00YJLpg" alt class="w-full h-full object-cover object-center opacity-20">
+      <div class="absolute inset-0 bg-gradient-to-b from-surface/90 via-surface/80 to-surface/95"></div>
+    </div>
+
+    <!-- Top Brand & Navigation Strip -->
+    <header class="relative z-10 max-w-6xl w-full mx-auto px-md sm:px-lg lg:px-xl pt-lg pb-md flex items-center justify-between gap-md">
+      <a href="../landing-home/LandingHome.html" class="inline-flex items-center gap-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded-sm">
+        <div class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined" aria-hidden="true">directions_boat</span>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-headline text-title-md text-on-surface leading-none" data-design-text-token="title-md">PINTAR</span>
+          <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Pelindo Regional 1 Dumai</span>
+        </div>
+      </a>
+
+      <div class="flex items-center gap-md">
+        <span class="hidden sm:inline font-label text-label-sm text-muted" data-design-text-token="label-sm">Aktivasi Akun  /  Portal Magang</span>
+        <a href="../landing-home/LandingHome.html" class="inline-flex items-center gap-xs rounded-full bg-surface-container/90 text-on-surface border border-outline px-md py-xs font-label text-label-md hover:bg-surface-container-low transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" data-design-text-token="label-md">
+          <span class="material-symbols-outlined text-on-surface" aria-hidden="true">arrow_back</span>
+          <span>Kembali</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Two-Card Split Stage (Swapped: Register Form LEFT, Maritime Poster RIGHT) -->
+    <main class="relative z-10 max-w-6xl w-full mx-auto px-md sm:px-lg lg:px-xl py-md lg:py-lg flex-1 flex items-center">
+      <div id="auth-stage" class="w-full grid grid-cols-1 lg:grid-cols-12 gap-lg items-stretch">
+
+        <!-- White Auth Form Card (Left in Register, Right in Login) -->
+        <section id="form-card" aria-label="Formulir aktivasi akun peserta" class="lg:col-span-6 lg:order-1 relative overflow-hidden rounded-lg bg-surface-container border border-outline shadow-sm min-h-[340px] lg:min-h-[640px] p-lg sm:p-xl lg:p-2xl flex flex-col justify-center transition-opacity transition-transform duration-surface-enter opacity-100 translate-x-0">
+          <div class="hidden sm:block absolute -top-16 -right-16 w-48 h-48 rounded-full bg-primary-container/50 pointer-events-none" aria-hidden="true"></div>
+
+          <!-- REGISTER PANEL (Visible by default) -->
+          <div id="register-panel" class="relative z-10 w-full max-w-md mx-auto flex flex-col gap-lg">
+            <div class="flex flex-col gap-sm">
+              <div class="w-10 h-10 rounded bg-primary text-on-primary flex items-center justify-center">
+                <span class="material-symbols-outlined" aria-hidden="true">person_add</span>
+              </div>
+              <h1 class="font-headline text-headline-lg-mobile lg:text-headline-md text-on-surface pt-xs" data-design-text-token="headline-md">
+                Aktivasi Akun <span class="text-primary">Peserta Magang</span>
+              </h1>
+              <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+                Lengkapi data akun peserta yang telah ditetapkan untuk mengakses portal &amp; ID Card.
+              </p>
+            </div>
+
+            <form id="register-form" class="flex flex-col gap-md" novalidate>
+              <div class="relative flex items-center">
+                <span class="material-symbols-outlined text-muted absolute left-4 pointer-events-none" aria-hidden="true">badge</span>
+                <input id="reg-name" type="text" required placeholder="Nama lengkap peserta" class="w-full rounded-full bg-surface-container-low text-on-surface placeholder:text-muted border border-outline pl-12 pr-md py-md font-body text-body-md focus:border-focus-ring focus:ring-2 focus:ring-focus-ring/20 focus:bg-surface-container transition-colors duration-state-change">
+              </div>
+
+              <div class="relative flex items-center">
+                <span class="material-symbols-outlined text-muted absolute left-4 pointer-events-none" aria-hidden="true">school</span>
+                <input id="reg-inst" type="text" required placeholder="Universitas / politeknik asal" class="w-full rounded-full bg-surface-container-low text-on-surface placeholder:text-muted border border-outline pl-12 pr-md py-md font-body text-body-md focus:border-focus-ring focus:ring-2 focus:ring-focus-ring/20 focus:bg-surface-container transition-colors duration-state-change">
+              </div>
+
+              <div class="relative flex items-center">
+                <span class="material-symbols-outlined text-muted absolute left-4 pointer-events-none" aria-hidden="true">mail</span>
+                <input id="reg-email" type="email" required placeholder="nama@email.com" class="w-full rounded-full bg-surface-container-low text-on-surface placeholder:text-muted border border-outline pl-12 pr-md py-md font-body text-body-md focus:border-focus-ring focus:ring-2 focus:ring-focus-ring/20 focus:bg-surface-container transition-colors duration-state-change">
+              </div>
+
+              <div class="relative flex items-center">
+                <span class="material-symbols-outlined text-muted absolute left-4 pointer-events-none" aria-hidden="true">lock</span>
+                <input id="reg-password" type="password" required minlength="8" placeholder="Buat kata sandi (min. 8 karakter)" class="w-full rounded-full bg-surface-container-low text-on-surface placeholder:text-muted border border-outline pl-12 pr-md py-md font-body text-body-md focus:border-focus-ring focus:ring-2 focus:ring-focus-ring/20 focus:bg-surface-container transition-colors duration-state-change">
+              </div>
+
+              <p id="register-feedback" class="hidden font-body text-body-sm text-status-present bg-status-present-bg rounded px-md py-sm" role="status"></p>
+
+              <!-- COMPONENT: button-pill -->
+              <button data-component-id="button-pill" data-component-type="button" data-component-variant="pill" type="submit" class="w-full inline-flex items-center justify-center gap-sm rounded-full bg-primary text-on-primary px-lg py-md font-label text-label-lg transition-transform transition-colors duration-state-change ease-state-change hover:bg-primary-hover hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring mt-xs">
+                <span data-design-text-token="label-lg">Buat Akun Peserta</span>
+                <span class="material-symbols-outlined text-on-primary" aria-hidden="true">arrow_forward</span>
+              </button>
+            </form>
+
+            <div class="flex items-center gap-md">
+              <div class="flex-1 h-px bg-outline-variant"></div>
+              <span class="font-body text-body-sm text-muted" data-design-text-token="body-sm">sudah punya akun?</span>
+              <div class="flex-1 h-px bg-outline-variant"></div>
+            </div>
+
+            <button id="switch-to-login" type="button" class="w-full inline-flex items-center justify-center gap-sm rounded-full bg-surface-container text-on-surface border border-outline px-lg py-md font-label text-label-md hover:bg-surface-container-low transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
+              <span class="material-symbols-outlined text-primary" aria-hidden="true">login</span>
+              <span data-design-text-token="label-md">Masuk ke Portal Peserta</span>
+            </button>
+          </div>
+
+          <!-- LOGIN PANEL (Hidden by default on Register screen, reveals on swap) -->
+          <div id="login-panel" class="hidden relative z-10 w-full max-w-md mx-auto flex flex-col gap-lg">
+            <div class="flex flex-col gap-sm">
+              <div class="w-10 h-10 rounded bg-primary text-on-primary flex items-center justify-center">
+                <span class="material-symbols-outlined" aria-hidden="true">directions_boat</span>
+              </div>
+              <div class="flex flex-col gap-xs pt-xs">
+                <h2 class="font-headline text-headline-lg-mobile lg:text-headline-md text-on-surface" data-design-text-token="headline-md">
+                  Selamat datang kembali,
+                </h2>
+                <p class="font-headline text-headline-lg-mobile lg:text-headline-md text-primary" data-design-text-token="headline-md">
+                  Portal Peserta Magang.
+                </p>
+              </div>
+              <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+                Masuk dengan email dan kata sandi akun peserta Anda.
+              </p>
+            </div>
+
+            <form id="login-form" class="flex flex-col gap-md" novalidate>
+              <div class="relative flex items-center">
+                <span class="material-symbols-outlined text-muted absolute left-4 pointer-events-none" aria-hidden="true">mail</span>
+                <input id="login-email" type="email" required placeholder="nama@email.com" class="w-full rounded-full bg-surface-container-low text-on-surface placeholder:text-muted border border-outline pl-12 pr-md py-md font-body text-body-md focus:border-focus-ring focus:ring-2 focus:ring-focus-ring/20 focus:bg-surface-container transition-colors duration-state-change">
+              </div>
+
+              <div class="relative flex items-center">
+                <span class="material-symbols-outlined text-muted absolute left-4 pointer-events-none" aria-hidden="true">lock</span>
+                <input id="login-password" type="password" required minlength="8" placeholder="Kata sandi (minimal 8 karakter)" class="w-full rounded-full bg-surface-container-low text-on-surface placeholder:text-muted border border-outline pl-12 pr-md py-md font-body text-body-md focus:border-focus-ring focus:ring-2 focus:ring-focus-ring/20 focus:bg-surface-container transition-colors duration-state-change">
+              </div>
+
+              <button type="submit" class="w-full inline-flex items-center justify-center gap-sm rounded-full bg-primary text-on-primary px-lg py-md font-label text-label-lg transition-transform transition-colors duration-state-change ease-state-change hover:bg-primary-hover hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
+                <span data-design-text-token="label-lg">Masuk</span>
+                <span class="material-symbols-outlined text-on-primary" aria-hidden="true">arrow_forward</span>
+              </button>
+            </form>
+
+            <button id="switch-to-register" type="button" class="w-full inline-flex items-center justify-center gap-sm rounded-full bg-surface-container text-on-surface border border-outline px-lg py-md font-label text-label-md hover:bg-surface-container-low transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
+              <span class="material-symbols-outlined text-primary" aria-hidden="true">person_add</span>
+              <span data-design-text-token="label-md">Buat Akun Peserta</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Visual Editorial Poster Card (Right in Register, Left in Login) -->
+        <section id="poster-card" aria-label="Informasi aktivasi peserta" class="lg:col-span-6 lg:order-2 relative overflow-hidden rounded-lg border border-outline shadow-sm min-h-[340px] lg:min-h-[640px] flex flex-col justify-between p-lg sm:p-xl transition-opacity transition-transform duration-surface-enter opacity-100 translate-x-0">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrD6uweSaXhSeYVF02XLwvXlrv_JkIdDLj8wS93K5sHRyDGjOfTe-tnMZB3Q_Qc89EPcqHfwBycoB_QiozYvX_WCROdR3iMbgrn2IIt68wlagAycucGtEA2RlbYI2xiJYOtgLnMS0J8Uxzmsl92JpOnciGf3KbYbnNeEvxMpbLY7OHQA63nsmaSE5rI5TCcHyMKGFfyW75mZi6ymIB9tJvBNxbRJlRHdS74x-2ffSICNHwMj0Fm9f6YKIRW7-io4" alt="Pelabuhan logistik maritim Pelindo" class="absolute inset-0 w-full h-full object-cover object-center">
+          <div class="absolute inset-0 bg-gradient-to-b from-primary/85 via-primary/60 to-primary/90"></div>
+
+          <div class="relative z-10 flex items-center gap-md">
+            <div class="flex items-center -space-x-2">
+              <div class="w-9 h-9 rounded-full bg-surface-container text-primary border-2 border-primary flex items-center justify-center font-label text-label-sm">NT</div>
+              <div class="w-9 h-9 rounded-full bg-primary-container text-on-primary-container border-2 border-primary flex items-center justify-center font-label text-label-sm">NK</div>
+              <div class="w-9 h-9 rounded-full bg-surface-container text-primary border-2 border-primary flex items-center justify-center font-label text-label-sm">RP</div>
+            </div>
+            <span class="rounded-full bg-surface-container/90 text-on-surface px-md py-xs font-label text-label-sm tabular-nums" data-design-text-token="label-sm">128+</span>
+            <div class="flex flex-col">
+              <span class="font-label text-label-md text-on-primary" data-design-text-token="label-md">Peserta Terdata</span>
+              <span class="font-body text-body-sm text-primary-container" data-design-text-token="body-sm">Periode berjalan</span>
+            </div>
+          </div>
+
+          <div class="relative z-10 flex flex-col gap-md max-w-md pt-xl">
+            <h2 id="poster-heading" class="font-display text-display-lg-mobile lg:text-display-lg text-on-primary text-balance" data-design-text-token="display-lg">
+              Mulai perjalanan magang Anda di Pelindo.
+            </h2>
+            <p id="poster-copy" class="font-body text-body-md text-primary-container text-pretty" data-design-text-token="body-md">
+              Aktifkan akun peserta untuk melengkapi data magang, mengunduh ID Card digital, dan mencatat kehadiran harian.
+            </p>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var posterCard = document.getElementById('poster-card');
+      var formCard = document.getElementById('form-card');
+      var loginPanel = document.getElementById('login-panel');
+      var registerPanel = document.getElementById('register-panel');
+      var posterHeading = document.getElementById('poster-heading');
+      var posterCopy = document.getElementById('poster-copy');
+      var toRegisterBtn = document.getElementById('switch-to-register');
+      var toLoginBtn = document.getElementById('switch-to-login');
+
+      function swapAuthMode(mode) {
+        if (!posterCard || !formCard || !loginPanel || !registerPanel) return;
+
+        posterCard.classList.remove('opacity-100', 'translate-x-0');
+        formCard.classList.remove('opacity-100', 'translate-x-0');
+        posterCard.classList.add('opacity-0', mode === 'register' ? 'translate-x-4' : '-translate-x-4');
+        formCard.classList.add('opacity-0', mode === 'register' ? '-translate-x-4' : 'translate-x-4');
+
+        setTimeout(function () {
+          if (mode === 'register') {
+            formCard.classList.remove('lg:order-2');
+            formCard.classList.add('lg:order-1');
+            posterCard.classList.remove('lg:order-1');
+            posterCard.classList.add('lg:order-2');
+
+            loginPanel.classList.add('hidden');
+            registerPanel.classList.remove('hidden');
+
+            if (posterHeading) posterHeading.textContent = 'Mulai perjalanan magang Anda di Pelindo.';
+            if (posterCopy) posterCopy.textContent = 'Aktifkan akun peserta untuk melengkapi data magang, mengunduh ID Card digital, dan mencatat kehadiran harian.';
+          } else {
+            posterCard.classList.remove('lg:order-2');
+            posterCard.classList.add('lg:order-1');
+            formCard.classList.remove('lg:order-1');
+            formCard.classList.add('lg:order-2');
+
+            registerPanel.classList.add('hidden');
+            loginPanel.classList.remove('hidden');
+
+            if (posterHeading) posterHeading.textContent = 'Pendataan peserta magang lebih terhubung.';
+            if (posterCopy) posterCopy.textContent = 'Masuk menggunakan akun peserta yang telah ditetapkan untuk mengakses profil magang, ID Card digital, dan rekap kehadiran harian.';
+          }
+
+          posterCard.classList.remove('opacity-0', 'translate-x-4', '-translate-x-4');
+          formCard.classList.remove('opacity-0', 'translate-x-4', '-translate-x-4');
+          posterCard.classList.add('opacity-100', 'translate-x-0');
+          formCard.classList.add('opacity-100', 'translate-x-0');
+        }, 220);
+      }
+
+      if (toRegisterBtn) toRegisterBtn.addEventListener('click', function () { swapAuthMode('register'); });
+      if (toLoginBtn) toLoginBtn.addEventListener('click', function () { swapAuthMode('login'); });
+
+      var registerForm = document.getElementById('register-form');
+      var regFeedback = document.getElementById('register-feedback');
+      if (registerForm && regFeedback) {
+        registerForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var name = document.getElementById('reg-name').value.trim();
+          if (!name) {
+            regFeedback.textContent = 'Lengkapi nama peserta dan email terlebih dahulu.';
+            regFeedback.className = 'font-body text-body-sm text-status-absent bg-status-absent-bg rounded px-md py-sm';
+            return;
+          }
+          regFeedback.textContent = 'Akun peserta untuk ' + name + ' siap diaktifkan.';
+          regFeedback.className = 'font-body text-body-sm text-status-present bg-status-present-bg rounded px-md py-sm';
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

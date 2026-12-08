@@ -9,6 +9,8 @@ export function LoginVisual({
   onBack,
   children,
   mode = 'login',
+  flow = 'login',
+  participants = [],
 }) {
   const VisualIcon = mode === 'attendance'
     ? ClipboardCheck
@@ -17,7 +19,7 @@ export function LoginVisual({
       : UserRound
 
   return (
-    <section className="login-screen">
+    <section className={`login-screen ${mode === 'participant' ? `login-screen--participant login-screen--participant-${flow}` : ''}`}>
       <div className="login-card">
         <aside
           className="login-visual"
@@ -27,9 +29,21 @@ export function LoginVisual({
             <ArrowLeft size={16} /> Kembali
           </button>
 
+          {mode === 'participant' && <div className="login-participant-proof" aria-label={`${participants.length} peserta terdata`}>
+            <div className="login-participant-avatars" aria-hidden="true">
+              {[...participants].slice(-3).reverse().map((participant) => participant.photo
+                ? <img alt="" key={participant.id} src={participant.photo} />
+                : <span key={participant.id}>{(participant.name || 'P').trim().split(/\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase()).join('')}</span>)}
+            </div>
+            <strong>{participants.length.toLocaleString('id-ID')}</strong>
+            <span>Peserta terdata</span>
+          </div>}
+
           <div className="login-visual-copy">
             <span className="login-visual-eyebrow"><Sparkles size={14} /> PINTAR Pelindo</span>
-            <h2>Pendataan peserta magang lebih mudah dan terhubung.</h2>
+            <h2>{mode === 'participant'
+              ? flow === 'activate' ? 'Aktifkan akun peserta yang telah terdata.' : 'Akses informasi magang dalam satu portal.'
+              : 'Pendataan peserta magang lebih mudah dan terhubung.'}</h2>
             <p>{description}</p>
           </div>
 
@@ -61,16 +75,17 @@ export function LoginVisual({
 
         <div className="login-form-panel">
           <div className="login-form-brand">
-            <picture className="block">
-              <source srcSet="/pelindo-logo.webp" type="image/webp" />
-              <img alt="Logo Pelindo" height={724} src="/pelindo-logo.png" width={2172} />
-            </picture>
+            <img alt="Logo Pelindo Regional 1 Dumai" height={108} src="/pelindo-logo.webp" width={324} />
             <span>PINTAR</span>
           </div>
           <div className="login-form-heading">
             <p>{eyebrow}</p>
             <h1>{title}</h1>
-            <span>Masuk dengan akun yang sudah terdaftar.</span>
+          <span>{flow === 'activate'
+            ? 'Gunakan email yang sudah tercatat pada data peserta.'
+            : flow === 'register'
+              ? 'Akun lebih dahulu, lengkapi data peserta setelahnya.'
+              : 'Masuk dengan akun peserta yang sudah dibuat.'}</span>
           </div>
           {children}
         </div>

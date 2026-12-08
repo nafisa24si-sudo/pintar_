@@ -3,20 +3,20 @@ import { ArrowRight, BriefcaseBusiness, Building2, CalendarDays, GraduationCap, 
 
 const initialData = { name: '', email: '', phone: '', institution: '', education: 'Perguruan tinggi', major: '', division: '', startDate: '', endDate: '', photo: '', photoBackground: 'biru' }
 
-function Field({ icon: Icon, label, name, value, onChange, placeholder, type = 'text', required = true }) {
+function Field({ icon: Icon, label, name, value, onChange, placeholder, type = 'text', required = true, readOnly = false }) {
   return (
     <label className="block">
       <span className="mb-2 block text-sm font-bold text-[#384858]">{label}{required && <b className="ml-1 text-[#4376a9]">*</b>}</span>
       <span className="flex items-center rounded-xl border border-[#dde1e5] bg-[#f9fbfc] transition focus-within:border-[#4f7dab] focus-within:bg-white focus-within:ring-4 focus-within:ring-[#659fd8]/20">
         <Icon className="ml-3.5 shrink-0 text-[#9aa0a6]" size={18} />
-        <input className="min-w-0 w-full bg-transparent px-3 py-3.5 text-sm text-[#222c35] outline-none placeholder:text-[#aaafb4]" name={name} onChange={onChange} placeholder={placeholder} required={required} type={type} value={value} />
+        <input className="min-w-0 w-full bg-transparent px-3 py-3.5 text-sm text-[#222c35] outline-none placeholder:text-[#aaafb4] read-only:text-[#667785]" name={name} onChange={onChange} placeholder={placeholder} readOnly={readOnly} required={required} type={type} value={value} />
       </span>
     </label>
   )
 }
 
-export function InternshipForm({ onSubmit }) {
-  const [data, setData] = useState(initialData)
+export function InternshipForm({ onSubmit, initialEmail = '' }) {
+  const [data, setData] = useState(() => ({ ...initialData, email: initialEmail }))
   const update = (event) => setData({ ...data, [event.target.name]: event.target.value })
 
   const handlePhotoChange = (event) => {
@@ -38,7 +38,7 @@ export function InternshipForm({ onSubmit }) {
     <form className="rounded-2xl border border-[#dfe3e7] bg-white p-5 shadow-[0_18px_50px_rgba(51,70,58,0.06)] sm:p-8" onSubmit={(event) => { event.preventDefault(); onSubmit(data) }}>
       <div className="grid gap-5 sm:grid-cols-2">
         <Field icon={UserRound} label="Nama lengkap" name="name" onChange={update} placeholder="Contoh: Naya Putri" value={data.name} />
-        <Field icon={Mail} label="Email aktif" name="email" onChange={update} placeholder="nama@email.com" type="email" value={data.email} />
+        <Field icon={Mail} label="Email akun peserta" name="email" onChange={update} placeholder="nama@email.com" readOnly required={false} type="email" value={data.email} />
         <Field icon={Phone} label="Nomor WhatsApp" name="phone" onChange={update} placeholder="08xxxxxxxxxx" type="tel" value={data.phone} />
         <Field icon={Building2} label="Kampus / sekolah" name="institution" onChange={update} placeholder="Nama institusi" value={data.institution} />
         <label className="block">

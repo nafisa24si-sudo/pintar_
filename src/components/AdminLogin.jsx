@@ -1,6 +1,7 @@
-import { LogIn } from 'lucide-react'
+import { Eye, EyeOff, LogIn } from 'lucide-react'
 import { useState } from 'react'
 import { LoginVisual } from './LoginVisual'
+import { showToast } from './toastEvents'
 
 /**
  * Login form dipakai di area Admin dan area Absensi.
@@ -27,16 +28,18 @@ export function AdminLogin({
 }) {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
 
   const handleSubmit = (event) => {
     event.preventDefault()
-    if (username === 'admin' && password === 'pintar123') {
+    if (username.trim().toLowerCase() === 'admin' && password === 'pintar123') {
       setError('')
       onLogin()
       return
     }
     setError('Username atau password tidak sesuai.')
+    showToast('Username atau password tidak sesuai.', 'error')
   }
 
   return (
@@ -55,9 +58,9 @@ export function AdminLogin({
             Username
             <input
               autoComplete="username"
-              className="mt-2 w-full rounded-xl border border-[#d8e0e7] bg-[#f9fbfc] px-4 py-3 text-sm text-[#20354a] outline-none transition focus:border-[#4f7dab] focus:bg-white focus:ring-4 focus:ring-[#659fd8]/20"
+              className="mt-2 w-full rounded-full border border-[#dfe3e7] bg-[#f9fbfc] px-5 py-3.5 text-sm text-[#222c35] outline-none transition-colors duration-150 focus:border-[#4f7dab] focus:bg-white focus:ring-2 focus:ring-[#4f7dab]/20"
               onChange={(e) => setUsername(e.target.value)}
-              placeholder="Masukkan username"
+              placeholder="admin"
               required
               type="text"
               value={username}
@@ -65,21 +68,28 @@ export function AdminLogin({
           </label>
           <label className="block text-sm font-bold text-[#344a5f]">
             Password
-            <input
-              autoComplete="current-password"
-              className="mt-2 w-full rounded-xl border border-[#d8e0e7] bg-[#f9fbfc] px-4 py-3 text-sm text-[#20354a] outline-none transition focus:border-[#4f7dab] focus:bg-white focus:ring-4 focus:ring-[#659fd8]/20"
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Masukkan password"
-              required
-              type="password"
-              value={password}
-            />
+            <span className="relative block">
+              <input
+                autoComplete="current-password"
+                className="mt-2 w-full rounded-full border border-[#dfe3e7] bg-[#f9fbfc] px-5 py-3.5 pr-12 text-sm text-[#222c35] outline-none transition-colors duration-150 focus:border-[#4f7dab] focus:bg-white focus:ring-2 focus:ring-[#4f7dab]/20"
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Kata sandi admin"
+                required
+                type={showPassword ? 'text' : 'password'}
+                value={password}
+              />
+              <button aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'} className="absolute right-2 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full text-[#526779] hover:bg-[#e8f1f8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4f7dab]" onClick={() => setShowPassword((shown) => !shown)} type="button">
+                {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+              </button>
+            </span>
           </label>
         </div>
 
         {error && (
           <p className="login-error" role="alert">{error}</p>
         )}
+
+        {eyebrow === 'Area Admin' && <p className="rounded-xl border border-[#dfe3e7] bg-[#f9fbfc] px-4 py-3 text-xs leading-5 text-[#526779]" role="note">Login admin saat ini memakai kredensial demo lokal; autentikasi belum terhubung ke server.</p>}
 
         <button className="login-submit" type="submit">
           <LogIn size={17} /> {submitLabel}

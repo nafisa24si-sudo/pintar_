@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
-import { Award, Printer, Search } from 'lucide-react'
+import { ArrowLeft, Award, Printer, Search } from 'lucide-react'
 import { formatCertificateDate, isCertificateAvailable } from './certificateUtils'
 
-export function CertificateDirectory({ participants, onPreview, onPrint, isAdmin = false }) {
+export function CertificateDirectory({ participants, onPreview, onPrint, onBack, isAdmin = false }) {
   const [searchQuery, setSearchQuery] = useState('')
   const [institutionFilter, setInstitutionFilter] = useState('Semua institusi')
   const [divisionFilter, setDivisionFilter] = useState('Semua bagian')
@@ -23,6 +23,7 @@ export function CertificateDirectory({ participants, onPreview, onPrint, isAdmin
 
   return (
     <section className="page-shell max-w-7xl space-y-6">
+      {onBack && <button className="inline-flex items-center gap-2 text-sm font-bold text-[#526779] transition hover:text-[#16466b]" onClick={onBack} type="button"><ArrowLeft size={16} /> Kembali</button>}
       <div>
         <div className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#2d4f70]"><Award size={15} /> Dokumen peserta</div>
         <h1 className="text-3xl font-extrabold text-[#222c35]">{isAdmin ? 'Kelola Sertifikat' : 'Sertifikat Magang'}</h1>

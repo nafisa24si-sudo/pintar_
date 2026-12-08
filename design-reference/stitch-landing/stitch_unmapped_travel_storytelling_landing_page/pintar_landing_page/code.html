@@ -1,0 +1,947 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PINTAR — Pelindo Internship &amp; Talent Administration Resource</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#16466b',
+        'on-primary': '#ffffff',
+        'primary-hover': '#103b5b',
+        'secondary': '#315e8b',
+        'on-secondary': '#ffffff',
+        'primary-container': '#e8f1ff',
+        'on-primary-container': '#16466b',
+        'surface': '#f3f4f6',
+        'on-surface': '#222c35',
+        'surface-container-low': '#f9fbfc',
+        'on-surface-container-low': '#222c35',
+        'surface-container': '#ffffff',
+        'on-surface-container': '#222c35',
+        'surface-container-high': '#eceef0',
+        'on-surface-variant': '#435b6e',
+        'muted': '#526779',
+        'outline': '#dfe3e7',
+        'outline-variant': '#eceef0',
+        'focus-ring': '#4f7dab',
+        'status-present': '#166534',
+        'status-present-bg': '#dcfce7',
+        'status-leave': '#1e40af',
+        'status-leave-bg': '#dbeafe',
+        'status-absent': '#991b1b',
+        'status-absent-bg': '#fee2e2',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Manrope"', 'sans-serif'],
+        'headline': ['"Manrope"', 'sans-serif'],
+        'title': ['"Manrope"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['45px', { lineHeight: '52px', letterSpacing: '-0.9px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['34px', { lineHeight: '42px', letterSpacing: '-0.6px', fontWeight: '800' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '800' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'title-lg': ['22px', { lineHeight: '28px', fontWeight: '700' }],
+        'title-md': ['19px', { lineHeight: '25px', fontWeight: '700' }],
+        'body-lg': ['17px', { lineHeight: '28px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '25px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '21px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '15px', letterSpacing: '0.3px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '280ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Navigation (Centered pill nav matching template + PINTAR Maritime tokens) -->
+    <header class="sticky top-0 z-40 border-b border-outline/80 bg-surface-container/85 backdrop-blur-md">
+      <div class="max-w-7xl mx-auto px-lg lg:px-xl h-20 flex items-center justify-between gap-lg">
+        <a href="#beranda" class="flex items-center gap-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded-sm">
+          <div class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined" aria-hidden="true">directions_boat</span>
+          </div>
+          <span class="font-headline text-title-md text-on-surface leading-none" data-design-text-token="title-md">PINTAR</span>
+        </a>
+
+        <nav aria-label="Navigasi utama" class="hidden lg:flex items-center gap-xs rounded-full bg-surface-container-low border border-outline/80 p-xs">
+          <a href="#beranda" class="rounded-full bg-on-surface text-surface-container px-md py-xs font-label text-label-md transition-colors duration-state-change" data-design-text-token="label-md">Beranda</a>
+          <a href="#peserta" class="rounded-full px-md py-xs font-label text-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-state-change" data-design-text-token="label-md">Peserta</a>
+          <a href="#panduan" class="rounded-full px-md py-xs font-label text-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-state-change" data-design-text-token="label-md">Aturan</a>
+          <a href="#absensi" class="rounded-full px-md py-xs font-label text-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-state-change" data-design-text-token="label-md">Absensi</a>
+        </nav>
+
+        <div class="hidden lg:flex items-center gap-md">
+          <a href="#portal-peserta" class="font-label text-label-md text-on-surface-variant hover:text-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded-sm px-sm py-xs" data-design-text-token="label-md">
+            Portal Peserta
+          </a>
+          <!-- COMPONENT: button-primary -->
+          <a href="#pendataan" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-sm rounded-full bg-on-surface text-surface-container px-lg py-sm font-label text-label-md transition-transform transition-colors duration-state-change ease-state-change hover:bg-primary hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
+            <span data-design-text-token="label-md">Mulai Pendataan</span>
+          </a>
+        </div>
+
+        <!-- Mobile Menu Toggle -->
+        <!-- COMPONENT: button-icon -->
+        <button id="mobile-menu-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Buka menu navigasi" aria-expanded="false" class="lg:hidden inline-flex items-center justify-center rounded bg-surface-container text-on-surface border border-outline p-sm transition-colors duration-state-change ease-state-change hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
+          <span class="material-symbols-outlined text-on-surface" aria-hidden="true">menu</span>
+        </button>
+      </div>
+
+      <!-- Mobile Dropdown Menu -->
+      <div id="mobile-menu" class="hidden lg:hidden border-t border-outline bg-surface-container px-lg py-md">
+        <nav aria-label="Navigasi mobile" class="flex flex-col gap-md">
+          <a href="#beranda" class="font-label text-label-lg text-on-surface py-xs" data-design-text-token="label-lg">Beranda</a>
+          <a href="#peserta" class="font-label text-label-lg text-on-surface-variant py-xs" data-design-text-token="label-lg">Peserta Terdata</a>
+          <a href="#panduan" class="font-label text-label-lg text-on-surface-variant py-xs" data-design-text-token="label-lg">Aturan Magang</a>
+          <a href="#absensi" class="font-label text-label-lg text-on-surface-variant py-xs" data-design-text-token="label-lg">Absensi</a>
+          <div class="flex flex-col gap-sm pt-sm border-t border-outline-variant">
+            <a href="#portal-peserta" class="inline-flex items-center justify-center rounded bg-surface-container text-on-surface border border-outline px-lg py-md font-label text-label-lg" data-design-text-token="label-lg">Portal Peserta</a>
+            <a href="#pendataan" class="inline-flex items-center justify-center rounded bg-primary text-on-primary px-lg py-md font-label text-label-lg" data-design-text-token="label-lg">Mulai Pendataan</a>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <!-- Centered Editorial Hero with 5-Second Auto-Sliding Port Background & Floating Glass Cards -->
+      <section id="beranda" class="max-w-7xl mx-auto px-md sm:px-lg lg:px-xl pt-lg lg:pt-xl pb-xl">
+        <div class="relative overflow-hidden rounded-lg lg:rounded-xl border border-outline bg-surface-container shadow-sm min-h-[620px] flex flex-col justify-between">
+          <!-- Auto-Sliding Full-Bleed Background Images (5-second interval) -->
+          <div id="hero-slideshow" class="hidden md:block absolute inset-0" aria-hidden="true">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrD5XGRC-jOzLfkZPbAJ2ExDithhbsZTan5yaH8hR8hD5iMZVUWWq9yVJJUDz2MDptSJ0NSiH3EK4vQeNO-gdjvbBjXzy6crvqaSDwPoomdTlp1EoeC6U0iiehoxvqoSYfOvq2WGzI0XrU_5N8HJFxmfrollX3XF7DaumZbhcMZcYfcc_53n6TTx6BZ-qUrf2iwIy_CrkGPDUMcyUsqtKAQBLpNVtizTQNOGvQiF6kiKCsZgnyvDx-e00YJLpg" alt class="hero-slide absolute inset-0 w-full h-full object-cover object-center opacity-100 transition-opacity duration-700">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBmRz3ZyvsAtIZGfyuiM7U02iY8L43NO7MBAEs_u2P7xcKIbFbWpodhv8WuBchsICNrQVzH2N2XQa2nzmTXY3VISc0Ooe6b5ZnU3g9ZLF01qJ4V7FGZe_Hq9dtyXselADdeA_EAN09xiYwcK_yFDu1JhjG3Tj-BPX1TWThCVrf4N2POzAwNU-xw1nWy23dEw6JMtQ3XtdWU0Iw1kbRPpxIdUSaBz4-yEf5iRN4amTRsR4wxSrHQzyWyWW-0MZw" alt class="hero-slide absolute inset-0 w-full h-full object-cover object-center opacity-0 transition-opacity duration-700">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrD6uweSaXhSeYVF02XLwvXlrv_JkIdDLj8wS93K5sHRyDGjOfTe-tnMZB3Q_Qc89EPcqHfwBycoB_QiozYvX_WCROdR3iMbgrn2IIt68wlagAycucGtEA2RlbYI2xiJYOtgLnMS0J8Uxzmsl92JpOnciGf3KbYbnNeEvxMpbLY7OHQA63nsmaSE5rI5TCcHyMKGFfyW75mZi6ymIB9tJvBNxbRJlRHdS74x-2ffSICNHwMj0Fm9f6YKIRW7-io4" alt class="hero-slide absolute inset-0 w-full h-full object-cover object-center opacity-0 transition-opacity duration-700">
+            <div class="absolute inset-0 bg-gradient-to-b from-surface-container/95 via-surface-container/65 to-surface-container/25"></div>
+          </div>
+
+          <!-- Hero Content -->
+          <div class="relative z-10 flex flex-col items-center gap-xl p-lg sm:p-xl lg:p-2xl">
+            <!-- Centered Editorial Headline -->
+            <div class="flex flex-col items-center text-center gap-md max-w-2xl pt-sm">
+              <div class="inline-flex items-center gap-xs text-primary">
+                <span class="material-symbols-outlined text-primary" aria-hidden="true">anchor</span>
+                <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">
+                  Pelindo Internship &amp; Talent Administration Resource
+                </span>
+              </div>
+              <h1 class="font-display text-display-lg-mobile lg:text-display-lg text-on-surface text-balance" data-design-text-token="display-lg">
+                Pendataan peserta magang, tertib dan terpusat.
+              </h1>
+              <p class="font-body text-body-md text-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-md">
+                Pencatatan data peserta yang telah ditetapkan, penerbitan ID Card digital, dan pemantauan kehadiran harian Pelindo.
+              </p>
+            </div>
+
+            <!-- Mobile 3:2 Port Slideshow -->
+            <div class="md:hidden relative w-full overflow-hidden rounded-md border border-outline aspect-[3/2]">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrD5XGRC-jOzLfkZPbAJ2ExDithhbsZTan5yaH8hR8hD5iMZVUWWq9yVJJUDz2MDptSJ0NSiH3EK4vQeNO-gdjvbBjXzy6crvqaSDwPoomdTlp1EoeC6U0iiehoxvqoSYfOvq2WGzI0XrU_5N8HJFxmfrollX3XF7DaumZbhcMZcYfcc_53n6TTx6BZ-qUrf2iwIy_CrkGPDUMcyUsqtKAQBLpNVtizTQNOGvQiF6kiKCsZgnyvDx-e00YJLpg" alt="Aktivitas kapal kontainer dan crane di pelabuhan Pelindo" class="hero-slide-mobile absolute inset-0 w-full h-full object-cover object-center opacity-100 transition-opacity duration-700">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBmRz3ZyvsAtIZGfyuiM7U02iY8L43NO7MBAEs_u2P7xcKIbFbWpodhv8WuBchsICNrQVzH2N2XQa2nzmTXY3VISc0Ooe6b5ZnU3g9ZLF01qJ4V7FGZe_Hq9dtyXselADdeA_EAN09xiYwcK_yFDu1JhjG3Tj-BPX1TWThCVrf4N2POzAwNU-xw1nWy23dEw6JMtQ3XtdWU0Iw1kbRPpxIdUSaBz4-yEf5iRN4amTRsR4wxSrHQzyWyWW-0MZw" alt="Terminal petikemas Pelindo pada sore hari" class="hero-slide-mobile absolute inset-0 w-full h-full object-cover object-center opacity-0 transition-opacity duration-700">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrD6uweSaXhSeYVF02XLwvXlrv_JkIdDLj8wS93K5sHRyDGjOfTe-tnMZB3Q_Qc89EPcqHfwBycoB_QiozYvX_WCROdR3iMbgrn2IIt68wlagAycucGtEA2RlbYI2xiJYOtgLnMS0J8Uxzmsl92JpOnciGf3KbYbnNeEvxMpbLY7OHQA63nsmaSE5rI5TCcHyMKGFfyW75mZi6ymIB9tJvBNxbRJlRHdS74x-2ffSICNHwMj0Fm9f6YKIRW7-io4" alt="Pelabuhan logistik maritim Pelindo" class="hero-slide-mobile absolute inset-0 w-full h-full object-cover object-center opacity-0 transition-opacity duration-700">
+            </div>
+
+            <!-- Centered Two-Column Floating Frosted Glass Cards -->
+            <div class="w-full max-w-3xl grid grid-cols-1 md:grid-cols-12 gap-md items-stretch">
+              <!-- Left Stacked Glass Cards -->
+              <div class="md:col-span-5 flex flex-col gap-md">
+                <!-- Card A: Peserta Terdata Terbaru + Auto-Slide Nama Aktif (5 detik fade-in) -->
+                <div class="rounded-md bg-surface-container/85 backdrop-blur-md border border-surface-container p-lg shadow-sm flex flex-col gap-md">
+                  <div class="flex items-center justify-between gap-sm">
+                    <span class="font-title text-label-lg text-on-surface" data-design-text-token="label-lg">Peserta Terdata</span>
+                    <span class="font-label text-label-sm text-primary tabular-nums" data-design-text-token="label-sm">128 Aktif</span>
+                  </div>
+                  <div class="flex items-center gap-sm">
+                    <a href="#pendataan" aria-label="Mulai pendataan peserta baru" class="w-11 h-11 rounded-full bg-on-surface text-surface-container flex items-center justify-center shrink-0 hover:bg-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
+                      <span class="material-symbols-outlined" aria-hidden="true">add</span>
+                    </a>
+                    <div data-intern-avatar="0" class="intern-avatar w-11 h-11 rounded-full bg-primary text-on-primary ring-2 ring-focus-ring flex items-center justify-center font-label text-label-md shrink-0 transition-colors duration-state-change" title="Nafisa Tahera">NT</div>
+                    <div data-intern-avatar="1" class="intern-avatar w-11 h-11 rounded-full bg-primary-container text-on-primary-container border border-outline flex items-center justify-center font-label text-label-md shrink-0 transition-colors duration-state-change" title="Nadia Kusuma">NK</div>
+                    <div data-intern-avatar="2" class="intern-avatar w-11 h-11 rounded-full bg-surface-container-high text-on-surface border border-outline flex items-center justify-center font-label text-label-md shrink-0 transition-colors duration-state-change" title="Raka Pratama Putra">RP</div>
+                    <div data-intern-avatar="3" class="intern-avatar w-11 h-11 rounded-full bg-surface-container-high text-on-surface border border-outline flex items-center justify-center font-label text-label-md shrink-0 transition-colors duration-state-change" title="Siti Rahmawati">SR</div>
+                  </div>
+                  <div id="intern-spotlight" class="pt-xs border-t border-outline-variant transition-opacity duration-500 opacity-100">
+                    <p id="intern-spotlight-name" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Nafisa Tahera</p>
+                    <p id="intern-spotlight-meta" class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Operasi Terminal • Des 2026 – Mar 2027</p>
+                  </div>
+                </div>
+
+                <!-- Card B: Akses Cepat Portal & Absensi (matching Quick swap row) -->
+                <div class="rounded-md bg-surface-container/85 backdrop-blur-md border border-surface-container p-lg shadow-sm flex items-center justify-between gap-md">
+                  <div class="flex items-center gap-sm">
+                    <div class="w-10 h-10 rounded-full bg-on-surface text-surface-container flex items-center justify-center shrink-0">
+                      <span class="material-symbols-outlined" aria-hidden="true">badge</span>
+                    </div>
+                    <div class="flex flex-col">
+                      <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">ID Card &amp; Absensi</span>
+                      <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Semester I 2026</span>
+                    </div>
+                  </div>
+                  <a href="#portal-peserta" aria-label="Buka portal peserta" class="w-9 h-9 rounded-full bg-surface-container border border-outline text-on-surface flex items-center justify-center hover:bg-primary hover:text-on-primary transition-colors duration-state-change shrink-0">
+                    <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+                  </a>
+                </div>
+              </div>
+
+              <!-- Right Tall Glass Card: QR Pendataan & Langkah (matching You spend card) -->
+              <div class="md:col-span-7 rounded-md bg-surface-container/85 backdrop-blur-md border border-surface-container p-lg shadow-sm flex flex-col justify-between gap-md">
+                <div class="flex items-start justify-between gap-md">
+                  <div class="flex flex-col gap-xs">
+                    <span class="font-label text-label-sm text-primary" data-design-text-token="label-sm">Pindai atau Mulai Langsung</span>
+                    <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Formulir &amp; QR Pendataan</h2>
+                  </div>
+                  <span class="material-symbols-outlined text-primary" aria-hidden="true">qr_code_scanner</span>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-center gap-lg">
+                  <!-- Crisp Black-on-White QR Area -->
+                  <div class="bg-surface-container rounded p-sm border border-outline shrink-0">
+                    <svg viewBox="0 0 120 120" class="w-28 h-28 text-on-surface" role="img" aria-label="Kode QR formulir pendataan peserta magang PINTAR">
+                      <rect width="120" height="120" fill="#ffffff"></rect>
+                      <rect x="8" y="8" width="32" height="32" fill="none" stroke="#000000" stroke-width="4"></rect>
+                      <rect x="16" y="16" width="16" height="16" fill="#000000"></rect>
+                      <rect x="80" y="8" width="32" height="32" fill="none" stroke="#000000" stroke-width="4"></rect>
+                      <rect x="88" y="16" width="16" height="16" fill="#000000"></rect>
+                      <rect x="8" y="80" width="32" height="32" fill="none" stroke="#000000" stroke-width="4"></rect>
+                      <rect x="16" y="88" width="16" height="16" fill="#000000"></rect>
+                      <rect x="48" y="10" width="6" height="6" fill="#000000"></rect>
+                      <rect x="60" y="10" width="12" height="6" fill="#000000"></rect>
+                      <rect x="48" y="22" width="12" height="6" fill="#000000"></rect>
+                      <rect x="66" y="22" width="6" height="12" fill="#000000"></rect>
+                      <rect x="48" y="34" width="6" height="6" fill="#000000"></rect>
+                      <rect x="10" y="48" width="12" height="6" fill="#000000"></rect>
+                      <rect x="28" y="48" width="12" height="6" fill="#000000"></rect>
+                      <rect x="48" y="48" width="18" height="18" fill="#000000"></rect>
+                      <rect x="54" y="54" width="6" height="6" fill="#ffffff"></rect>
+                      <rect x="74" y="48" width="12" height="6" fill="#000000"></rect>
+                      <rect x="94" y="48" width="16" height="6" fill="#000000"></rect>
+                      <rect x="10" y="62" width="6" height="10" fill="#000000"></rect>
+                      <rect x="22" y="62" width="16" height="6" fill="#000000"></rect>
+                      <rect x="74" y="60" width="6" height="12" fill="#000000"></rect>
+                      <rect x="88" y="60" width="12" height="12" fill="#000000"></rect>
+                      <rect x="104" y="62" width="6" height="10" fill="#000000"></rect>
+                      <rect x="48" y="74" width="6" height="12" fill="#000000"></rect>
+                      <rect x="60" y="74" width="14" height="6" fill="#000000"></rect>
+                      <rect x="80" y="80" width="12" height="12" fill="#000000"></rect>
+                      <rect x="98" y="80" width="12" height="6" fill="#000000"></rect>
+                      <rect x="48" y="92" width="18" height="6" fill="#000000"></rect>
+                      <rect x="72" y="92" width="6" height="18" fill="#000000"></rect>
+                      <rect x="86" y="98" width="12" height="12" fill="#000000"></rect>
+                      <rect x="104" y="92" width="6" height="18" fill="#000000"></rect>
+                      <rect x="48" y="104" width="12" height="6" fill="#000000"></rect>
+                    </svg>
+                  </div>
+
+                  <div class="flex flex-col gap-sm flex-1">
+                    <ol class="flex flex-col gap-xs font-body text-body-sm text-on-surface-variant">
+                      <li>1. Isi data diri &amp; divisi penempatan</li>
+                      <li>2. Unggah pas foto resmi peserta</li>
+                      <li>3. Dapatkan ID Card &amp; QR absensi</li>
+                    </ol>
+                    <div class="pt-xs">
+                      <!-- COMPONENT: button-with-icon -->
+                      <a href="#pendataan" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-sm rounded bg-primary text-on-primary px-lg py-sm font-label text-label-md transition-transform transition-colors duration-state-change ease-state-change hover:bg-primary-hover hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
+                        <span data-design-text-token="label-md">Mulai Pendataan</span>
+                        <span class="material-symbols-outlined text-on-primary" aria-hidden="true">arrow_forward</span>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Subtle Slide Indicator Dots -->
+            <div class="flex items-center gap-sm pt-xs" role="group" aria-label="Navigasi foto latar pelabuhan">
+              <button type="button" data-slide-dot="0" aria-label="Foto pelabuhan 1" class="hero-dot w-6 h-2 rounded-full bg-primary transition-colors duration-state-change"></button>
+              <button type="button" data-slide-dot="1" aria-label="Foto pelabuhan 2" class="hero-dot w-2 h-2 rounded-full bg-surface-container/80 border border-outline transition-colors duration-state-change"></button>
+              <button type="button" data-slide-dot="2" aria-label="Foto pelabuhan 3" class="hero-dot w-2 h-2 rounded-full bg-surface-container/80 border border-outline transition-colors duration-state-change"></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Ringkasan Statistik Periode Berjalan -->
+      <section aria-label="Statistik peserta magang" class="max-w-7xl mx-auto px-md sm:px-lg lg:px-xl py-xl">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-md lg:gap-lg items-stretch">
+          <div class="rounded-md bg-surface-container border border-outline p-lg flex flex-col gap-xs h-full">
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Peserta Terdata</span>
+            <span class="font-display text-headline-lg-mobile lg:text-headline-lg text-primary tabular-nums" data-design-text-token="headline-lg">128</span>
+            <span class="font-body text-body-sm text-muted" data-design-text-token="body-sm">Periode Semester I 2026</span>
+          </div>
+
+          <div class="rounded-md bg-surface-container border border-outline p-lg flex flex-col gap-xs h-full">
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Bagian &amp; Divisi</span>
+            <span class="font-display text-headline-lg-mobile lg:text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">14</span>
+            <span class="font-body text-body-sm text-muted" data-design-text-token="body-sm">Unit operasional &amp; korporat</span>
+          </div>
+
+          <div class="rounded-md bg-surface-container border border-outline p-lg flex flex-col gap-xs h-full">
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Institusi Mitra</span>
+            <span class="font-display text-headline-lg-mobile lg:text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">22</span>
+            <span class="font-body text-body-sm text-muted" data-design-text-token="body-sm">Universitas &amp; politeknik</span>
+          </div>
+
+          <div class="rounded-md bg-surface-container border border-outline p-lg flex flex-col gap-xs h-full">
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Kehadiran Rata-rata</span>
+            <span class="font-display text-headline-lg-mobile lg:text-headline-lg text-status-present tabular-nums" data-design-text-token="headline-lg">96,4%</span>
+            <span class="font-body text-body-sm text-muted" data-design-text-token="body-sm">Tercatat melalui QR ID Card</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Direktori Peserta Terdata -->
+      <section id="peserta" class="max-w-7xl mx-auto px-md sm:px-lg lg:px-xl py-xl lg:py-section">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-lg mb-xl">
+          <div class="flex flex-col gap-sm max-w-2xl">
+            <span class="font-label text-label-md text-primary" data-design-text-token="label-md">Direktori Administrasi</span>
+            <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">
+              Peserta magang terdata periode berjalan
+            </h2>
+            <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+              Daftar ringkas peserta yang telah melengkapi pendataan administrasi dan aktif pada masing-masing divisi penempatan.
+            </p>
+          </div>
+
+          <!-- Filter Chips -->
+          <div class="flex flex-wrap items-center gap-sm" role="group" aria-label="Filter divisi peserta">
+            <button type="button" data-filter="all" class="filter-btn rounded-full bg-primary text-on-primary px-md py-sm font-label text-label-md transition-colors duration-state-change">Semua</button>
+            <button type="button" data-filter="Operasi Terminal" class="filter-btn rounded-full bg-surface-container text-on-surface-variant border border-outline px-md py-sm font-label text-label-md hover:bg-surface-container-low transition-colors duration-state-change">Operasi Terminal</button>
+            <button type="button" data-filter="Teknologi Informasi" class="filter-btn rounded-full bg-surface-container text-on-surface-variant border border-outline px-md py-sm font-label text-label-md hover:bg-surface-container-low transition-colors duration-state-change">Teknologi Informasi</button>
+            <button type="button" data-filter="Keuangan &amp; SDM" class="filter-btn rounded-full bg-surface-container text-on-surface-variant border border-outline px-md py-sm font-label text-label-md hover:bg-surface-container-low transition-colors duration-state-change">Keuangan &amp; SDM</button>
+          </div>
+        </div>
+
+        <div id="participant-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-lg items-stretch transition-opacity duration-500 opacity-100">
+          <!-- Card 1 -->
+          <!-- COMPONENT: card-elevated -->
+          <article data-division="Operasi Terminal" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="participant-card rounded-md bg-surface-container text-on-surface-container border border-outline p-lg shadow-sm flex flex-col justify-between gap-md h-full">
+            <header class="flex items-start justify-between gap-md">
+              <div class="flex flex-col gap-xs">
+                <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Nadia Kusuma</h3>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Institut Teknologi Sepuluh Nopember</p>
+              </div>
+              <!-- COMPONENT: badge-success -->
+              <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center rounded-full bg-status-present-bg text-status-present px-md py-xs font-label text-label-sm shrink-0">
+                <span data-design-text-token="label-sm">Aktif</span>
+              </span>
+            </header>
+            <div class="flex flex-col gap-xs border-t border-outline-variant pt-md">
+              <p class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Operasi Terminal &amp; Logistik</p>
+              <p class="font-body text-body-sm text-muted tabular-nums" data-design-text-token="body-sm">Periode: 02 Feb – 31 Jul 2026</p>
+            </div>
+          </article>
+
+          <!-- Card 2 -->
+          <!-- COMPONENT: card-elevated -->
+          <article data-division="Teknologi Informasi" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="participant-card rounded-md bg-surface-container text-on-surface-container border border-outline p-lg shadow-sm flex flex-col justify-between gap-md h-full">
+            <header class="flex items-start justify-between gap-md">
+              <div class="flex flex-col gap-xs">
+                <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Raka Pratama Putra</h3>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Universitas Airlangga</p>
+              </div>
+              <!-- COMPONENT: badge-success -->
+              <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center rounded-full bg-status-present-bg text-status-present px-md py-xs font-label text-label-sm shrink-0">
+                <span data-design-text-token="label-sm">Aktif</span>
+              </span>
+            </header>
+            <div class="flex flex-col gap-xs border-t border-outline-variant pt-md">
+              <p class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Teknologi Informasi Pelabuhan</p>
+              <p class="font-body text-body-sm text-muted tabular-nums" data-design-text-token="body-sm">Periode: 02 Feb – 31 Jul 2026</p>
+            </div>
+          </article>
+
+          <!-- Card 3 -->
+          <!-- COMPONENT: card-elevated -->
+          <article data-division="Keuangan &amp; SDM" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="participant-card rounded-md bg-surface-container text-on-surface-container border border-outline p-lg shadow-sm flex flex-col justify-between gap-md h-full">
+            <header class="flex items-start justify-between gap-md">
+              <div class="flex flex-col gap-xs">
+                <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Siti Rahmawati</h3>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Universitas Brawijaya</p>
+              </div>
+              <!-- COMPONENT: badge-status -->
+              <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center rounded-full bg-status-leave-bg text-status-leave px-md py-xs font-label text-label-sm shrink-0">
+                <span data-design-text-token="label-sm">Izin</span>
+              </span>
+            </header>
+            <div class="flex flex-col gap-xs border-t border-outline-variant pt-md">
+              <p class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Keuangan &amp; Administrasi SDM</p>
+              <p class="font-body text-body-sm text-muted tabular-nums" data-design-text-token="body-sm">Periode: 15 Jan – 15 Jun 2026</p>
+            </div>
+          </article>
+
+          <!-- Card 4 -->
+          <!-- COMPONENT: card-elevated -->
+          <article data-division="Operasi Terminal" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="participant-card rounded-md bg-surface-container text-on-surface-container border border-outline p-lg shadow-sm flex flex-col justify-between gap-md h-full">
+            <header class="flex items-start justify-between gap-md">
+              <div class="flex flex-col gap-xs">
+                <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Bagas Mahendra</h3>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Politeknik Perkapalan Negeri Surabaya</p>
+              </div>
+              <!-- COMPONENT: badge-success -->
+              <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center rounded-full bg-status-present-bg text-status-present px-md py-xs font-label text-label-sm shrink-0">
+                <span data-design-text-token="label-sm">Aktif</span>
+              </span>
+            </header>
+            <div class="flex flex-col gap-xs border-t border-outline-variant pt-md">
+              <p class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Operasi Terminal &amp; Logistik</p>
+              <p class="font-body text-body-sm text-muted tabular-nums" data-design-text-token="body-sm">Periode: 02 Feb – 31 Jul 2026</p>
+            </div>
+          </article>
+
+          <!-- Card 5 -->
+          <!-- COMPONENT: card-elevated -->
+          <article data-division="Teknologi Informasi" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="participant-card rounded-md bg-surface-container text-on-surface-container border border-outline p-lg shadow-sm flex flex-col justify-between gap-md h-full">
+            <header class="flex items-start justify-between gap-md">
+              <div class="flex flex-col gap-xs">
+                <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Aulia Putri Maharani</h3>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Universitas Diponegoro</p>
+              </div>
+              <!-- COMPONENT: badge-success -->
+              <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center rounded-full bg-status-present-bg text-status-present px-md py-xs font-label text-label-sm shrink-0">
+                <span data-design-text-token="label-sm">Aktif</span>
+              </span>
+            </header>
+            <div class="flex flex-col gap-xs border-t border-outline-variant pt-md">
+              <p class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Teknologi Informasi Pelabuhan</p>
+              <p class="font-body text-body-sm text-muted tabular-nums" data-design-text-token="body-sm">Periode: 01 Mar – 31 Agu 2026</p>
+            </div>
+          </article>
+
+          <!-- Card 6 -->
+          <!-- COMPONENT: card-elevated -->
+          <article data-division="Keuangan &amp; SDM" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="participant-card rounded-md bg-surface-container text-on-surface-container border border-outline p-lg shadow-sm flex flex-col justify-between gap-md h-full">
+            <header class="flex items-start justify-between gap-md">
+              <div class="flex flex-col gap-xs">
+                <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Dimas Wijaya</h3>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Universitas Padjadjaran</p>
+              </div>
+              <!-- COMPONENT: badge-success -->
+              <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center rounded-full bg-status-present-bg text-status-present px-md py-xs font-label text-label-sm shrink-0">
+                <span data-design-text-token="label-sm">Aktif</span>
+              </span>
+            </header>
+            <div class="flex flex-col gap-xs border-t border-outline-variant pt-md">
+              <p class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Keuangan &amp; Administrasi SDM</p>
+              <p class="font-body text-body-sm text-muted tabular-nums" data-design-text-token="body-sm">Periode: 02 Feb – 31 Jul 2026</p>
+            </div>
+          </article>
+        </div>
+
+        <!-- Indikator Slide Otomatis Peserta Periode Berjalan (5 detik) -->
+        <div class="flex items-center justify-between gap-md mt-lg">
+          <span id="participant-slide-label" class="font-body text-body-sm text-muted" data-design-text-token="body-sm">Menampilkan kelompok 1 dari 2 • Berganti otomatis setiap 5 detik</span>
+          <div class="flex items-center gap-xs" role="group" aria-label="Halaman peserta terdata">
+            <button type="button" data-p-dot="0" aria-label="Kelompok peserta 1" class="p-slide-dot w-6 h-2 rounded-full bg-primary transition-colors duration-state-change"></button>
+            <button type="button" data-p-dot="1" aria-label="Kelompok peserta 2" class="p-slide-dot w-2 h-2 rounded-full bg-outline transition-colors duration-state-change"></button>
+          </div>
+        </div>
+
+        <!-- Informasi Jadwal & Kuota Magang per Bulan (Expandable Dropdown Cards) -->
+        <div class="mt-2xl rounded-md bg-surface-container border border-outline p-lg lg:p-xl shadow-sm flex flex-col gap-lg">
+          <div class="flex flex-col gap-xs">
+            <span class="font-label text-label-md text-primary" data-design-text-token="label-md">Pemantauan Periode Bulanan</span>
+            <h3 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Jadwal &amp; Kuota Peserta Aktif per Bulan</h3>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+              Klik baris bulan atau panah di kanan untuk melihat daftar peserta yang aktif pada bulan tersebut. Peserta yang telah menyelesaikan durasi magangnya otomatis tidak tampil pada bulan berikutnya.
+            </p>
+          </div>
+
+          <!-- Capacity Banner -->
+          <div class="rounded bg-primary-container/60 border border-outline px-lg py-md flex items-center gap-md">
+            <span class="material-symbols-outlined text-primary shrink-0" aria-hidden="true">groups</span>
+            <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">
+              Kapasitas penempatan peserta magang adalah <strong class="font-bold text-primary">15 peserta</strong> per periode bulan berjalan.
+            </p>
+          </div>
+
+          <!-- Expandable Month List (populated & interactive via script) -->
+          <div id="monthly-accordion-list" class="flex flex-col gap-md">
+            <!-- Month 1 (Default Expanded: Desember 2026) -->
+            <div class="month-item rounded-md border border-outline bg-surface-container transition-colors duration-state-change hover:border-secondary">
+              <button type="button" aria-expanded="true" class="month-toggle w-full p-lg flex flex-col md:flex-row md:items-center justify-between gap-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded-md">
+                <span class="font-title text-title-md text-on-surface md:w-44 shrink-0" data-design-text-token="title-md">Desember 2026</span>
+                <div class="flex-1 w-full bg-surface-container-high rounded-full h-2.5 overflow-hidden">
+                  <div class="bg-primary h-full rounded-full" style="width: 27%"></div>
+                </div>
+                <div class="flex items-center justify-between md:justify-end gap-lg shrink-0">
+                  <span class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">Terisi: <strong class="text-on-surface">4</strong>  •  Tersedia: <strong class="text-on-surface">11</strong></span>
+                  <span class="w-8 h-8 rounded bg-surface-container-low border border-outline flex items-center justify-center text-on-surface-variant">
+                    <span class="material-symbols-outlined transition-transform duration-state-change rotate-180" aria-hidden="true">expand_more</span>
+                  </span>
+                </div>
+              </button>
+              <div class="month-panel border-t border-outline-variant bg-surface-container-low px-lg py-md">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+                  <div class="flex flex-col">
+                    <span class="font-label text-label-md text-on-surface">Nafisa Tahera (Universitas Indonesia)</span>
+                    <span class="font-body text-body-sm text-muted">Operasi Terminal • Des 2026 – Mar 2027 (4 bulan)</span>
+                  </div>
+                  <div class="flex flex-col">
+                    <span class="font-label text-label-md text-on-surface">Nadia Kusuma (ITS Surabaya)</span>
+                    <span class="font-body text-body-sm text-muted">Operasi Terminal • Okt 2026 – Mar 2027 (6 bulan)</span>
+                  </div>
+                  <div class="flex flex-col">
+                    <span class="font-label text-label-md text-on-surface">Raka Pratama Putra (Universitas Airlangga)</span>
+                    <span class="font-body text-body-sm text-muted">Teknologi Informasi • Nov 2026 – Apr 2027 (6 bulan)</span>
+                  </div>
+                  <div class="flex flex-col">
+                    <span class="font-label text-label-md text-on-surface">Siti Rahmawati (Universitas Brawijaya)</span>
+                    <span class="font-body text-body-sm text-muted">Keuangan &amp; SDM • Des 2026 – Feb 2027 (3 bulan)</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Informasi & Aturan Magang (Editorial 2-Column Split) -->
+      <section id="panduan" class="max-w-7xl mx-auto px-md sm:px-lg lg:px-xl py-xl lg:py-section">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-xl items-start">
+          <!-- Left Editorial Feature -->
+          <div class="lg:col-span-5 flex flex-col gap-lg">
+            <div class="overflow-hidden rounded-md border border-outline aspect-[4/3]">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrD3rtrFpiaj0umuomfZgRgVryYxUqLUCDCF395JRqbVOGxIHZKBZxc5Sxb-FlSTZkr-770BlEfXiwtqQPTTF71U3qJ_MGHouMHSgLU1zemR0ntmYXoeb5xVzcXFNMg-LCpYeQq2UBtj2CtLe5whV8As-9-faflVqViUekJnRPU1Y6TRGugd_iZSh8ILHUk0V6UbxuVPLtQCJ95DITvBmh4MNlvbd0tloMPSburJgBMaXjojI55ZVO_vq2kMS2pb5g" alt="Peserta magang dan mentor berdiskusi di ruang kendali operasi pelabuhan Pelindo" class="w-full h-full object-cover object-center">
+            </div>
+            <div class="flex flex-col gap-sm">
+              <span class="font-label text-label-md text-primary" data-design-text-token="label-md">Informasi &amp; Tata Tertib</span>
+              <h2 class="font-headline text-headline-md text-on-surface text-balance" data-design-text-token="headline-md">
+                Pedoman administrasi dan kehadiran selama periode magang
+              </h2>
+              <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+                Seluruh peserta yang telah ditetapkan wajib mematuhi alur pendataan, pencatatan kehadiran harian, serta ketentuan keselamatan kerja di area pelabuhan.
+              </p>
+            </div>
+          </div>
+
+          <!-- Right Accordion Rules -->
+          <div class="lg:col-span-7 flex flex-col gap-lg">
+            <!-- COMPONENT: accordion-group -->
+            <div data-component-id="accordion-group" data-component-type="accordion" data-component-variant="group" class="rounded-md bg-surface-container border border-outline divide-y divide-outline-variant">
+              <details class="group p-lg" open>
+                <summary class="flex items-center justify-between gap-md cursor-pointer list-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded-sm">
+                  <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Ketentuan Pendataan Peserta</span>
+                  <span class="material-symbols-outlined text-on-surface-variant transition-transform duration-state-change group-open:rotate-180" aria-hidden="true">expand_more</span>
+                </summary>
+                <div class="pt-md">
+                  <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+                    Pendataan dilakukan satu kali oleh peserta magang yang telah menerima penetapan periode dari unit SDM Pelindo. Pastikan nama lengkap, institusi asal, program studi, dan tanggal mulai–akhir sesuai surat penetapan.
+                  </p>
+                </div>
+              </details>
+
+              <details class="group p-lg">
+                <summary class="flex items-center justify-between gap-md cursor-pointer list-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded-sm">
+                  <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Pencatatan Kehadiran &amp; ID Card</span>
+                  <span class="material-symbols-outlined text-on-surface-variant transition-transform duration-state-change group-open:rotate-180" aria-hidden="true">expand_more</span>
+                </summary>
+                <div class="pt-md">
+                  <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+                    Setiap peserta terdata memperoleh kode QR pada ID Card digital untuk pemindaian kehadiran masuk dan pulang melalui area absensi harian.
+                  </p>
+                </div>
+              </details>
+
+              <details class="group p-lg">
+                <summary class="flex items-center justify-between gap-md cursor-pointer list-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded-sm">
+                  <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Jam Kerja &amp; Etika Lingkungan Pelabuhan</span>
+                  <span class="material-symbols-outlined text-on-surface-variant transition-transform duration-state-change group-open:rotate-180" aria-hidden="true">expand_more</span>
+                </summary>
+                <div class="pt-md">
+                  <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+                    Jam operasional mengikuti jadwal unit penempatan (Senin–Jumat, 08.00–17.00 WIB). Peserta wajib mengenakan pakaian kerja rapi serta mematuhi standar HSSE saat berada di area terminal.
+                  </p>
+                </div>
+              </details>
+
+              <details class="group p-lg">
+                <summary class="flex items-center justify-between gap-md cursor-pointer list-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded-sm">
+                  <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Penerbitan Sertifikat Selesai Magang</span>
+                  <span class="material-symbols-outlined text-on-surface-variant transition-transform duration-state-change group-open:rotate-180" aria-hidden="true">expand_more</span>
+                </summary>
+                <div class="pt-md">
+                  <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+                    Sertifikat diterbitkan oleh admin unit SDM setelah periode magang berakhir dan rekap kehadiran peserta terverifikasi lengkap.
+                  </p>
+                </div>
+              </details>
+            </div>
+
+            <!-- Quick Portal Access Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+              <!-- COMPONENT: card-interactive -->
+              <a href="#portal-peserta" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="rounded-md bg-surface-container text-on-surface-container border border-outline p-lg shadow-sm flex flex-col gap-sm transition-colors duration-state-change hover:border-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
+                <header class="flex items-center justify-between gap-md">
+                  <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Portal Peserta</h3>
+                  <span class="material-symbols-outlined text-primary" aria-hidden="true">arrow_outward</span>
+                </header>
+                <div>
+                  <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Lihat profil, cetak ID Card, dan pantau rekap kehadiran Anda.</p>
+                </div>
+              </a>
+
+              <!-- COMPONENT: card-interactive -->
+              <a href="#admin" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="rounded-md bg-surface-container text-on-surface-container border border-outline p-lg shadow-sm flex flex-col gap-sm transition-colors duration-state-change hover:border-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
+                <header class="flex items-center justify-between gap-md">
+                  <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Dashboard Admin</h3>
+                  <span class="material-symbols-outlined text-primary" aria-hidden="true">arrow_outward</span>
+                </header>
+                <div>
+                  <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Kelola data peserta, sertifikat, ID Card, dan rekap absensi.</p>
+                </div>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Corporate Maritime Footer -->
+    <footer class="border-t border-outline bg-surface-container mt-auto">
+      <div class="max-w-7xl mx-auto px-md sm:px-lg lg:px-xl py-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-lg">
+        <div class="flex flex-col gap-xs">
+          <span class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">PINTAR — Pelindo</span>
+          <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+            Pelindo Internship &amp; Talent Administration Resource. Sistem pendataan dan administrasi peserta magang.
+          </p>
+        </div>
+
+        <nav aria-label="Tautan kaki halaman" class="flex flex-wrap items-center gap-lg">
+          <a href="#pendataan" class="font-label text-label-md text-on-surface-variant hover:text-primary" data-design-text-token="label-md">Form Pendataan</a>
+          <a href="#portal-peserta" class="font-label text-label-md text-on-surface-variant hover:text-primary" data-design-text-token="label-md">Login Peserta</a>
+          <a href="#admin" class="font-label text-label-md text-on-surface-variant hover:text-primary" data-design-text-token="label-md">Login Admin</a>
+          <a href="#absensi" class="font-label text-label-md text-on-surface-variant hover:text-primary" data-design-text-token="label-md">Area Absensi</a>
+        </nav>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var menuBtn = document.getElementById('mobile-menu-btn');
+      var mobileMenu = document.getElementById('mobile-menu');
+      if (menuBtn && mobileMenu) {
+        menuBtn.addEventListener('click', function () {
+          var isHidden = mobileMenu.classList.toggle('hidden');
+          menuBtn.setAttribute('aria-expanded', String(!isHidden));
+        });
+      }
+
+      // Auto-sliding hero background photos every 5 seconds (5000 ms).
+      // To add more photos later, append <img> elements with class "hero-slide" (desktop)
+      // and "hero-slide-mobile" (mobile) plus a matching indicator dot.
+      var HERO_SLIDE_INTERVAL = 5000;
+      var desktopSlides = document.querySelectorAll('.hero-slide');
+      var mobileSlides = document.querySelectorAll('.hero-slide-mobile');
+      var dots = document.querySelectorAll('.hero-dot');
+      var currentSlide = 0;
+
+      function showSlide(index) {
+        var total = desktopSlides.length;
+        if (!total) return;
+        currentSlide = ((index % total) + total) % total;
+
+        desktopSlides.forEach(function (img, i) {
+          img.classList.toggle('opacity-100', i === currentSlide);
+          img.classList.toggle('opacity-0', i !== currentSlide);
+        });
+        mobileSlides.forEach(function (img, i) {
+          img.classList.toggle('opacity-100', i === currentSlide);
+          img.classList.toggle('opacity-0', i !== currentSlide);
+        });
+        dots.forEach(function (dot, i) {
+          if (i === currentSlide) {
+            dot.className = 'hero-dot w-6 h-2 rounded-full bg-primary transition-colors duration-state-change';
+          } else {
+            dot.className = 'hero-dot w-2 h-2 rounded-full bg-surface-container/80 border border-outline transition-colors duration-state-change';
+          }
+        });
+      }
+
+      if (desktopSlides.length > 1) {
+        var prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var slideTimer = null;
+        if (!prefersReducedMotion) {
+          slideTimer = setInterval(function () {
+            showSlide(currentSlide + 1);
+          }, HERO_SLIDE_INTERVAL);
+        }
+
+        dots.forEach(function (dot) {
+          dot.addEventListener('click', function () {
+            var idx = parseInt(dot.getAttribute('data-slide-dot'), 10);
+            showSlide(idx);
+            if (slideTimer) {
+              clearInterval(slideTimer);
+              slideTimer = setInterval(function () {
+                showSlide(currentSlide + 1);
+              }, HERO_SLIDE_INTERVAL);
+            }
+          });
+        });
+      }
+
+      // 2. Auto-sliding active intern name every 5 seconds with fade-in animation
+      var ACTIVE_INTERNS = [
+        { name: 'Nafisa Tahera', meta: 'Operasi Terminal • Des 2026 – Mar 2027' },
+        { name: 'Nadia Kusuma', meta: 'Operasi Terminal • Okt 2026 – Mar 2027' },
+        { name: 'Raka Pratama Putra', meta: 'Teknologi Informasi • Nov 2026 – Apr 2027' },
+        { name: 'Siti Rahmawati', meta: 'Keuangan & SDM • Des 2026 – Feb 2027' }
+      ];
+      var spotlightEl = document.getElementById('intern-spotlight');
+      var spotlightName = document.getElementById('intern-spotlight-name');
+      var spotlightMeta = document.getElementById('intern-spotlight-meta');
+      var internAvatars = document.querySelectorAll('.intern-avatar');
+      var currentIntern = 0;
+
+      function showIntern(idx) {
+        if (!spotlightEl || !spotlightName || !spotlightMeta) return;
+        currentIntern = idx % ACTIVE_INTERNS.length;
+        var item = ACTIVE_INTERNS[currentIntern];
+
+        spotlightEl.classList.remove('opacity-100');
+        spotlightEl.classList.add('opacity-0');
+        setTimeout(function () {
+          spotlightName.textContent = item.name;
+          spotlightMeta.textContent = item.meta;
+          spotlightEl.classList.remove('opacity-0');
+          spotlightEl.classList.add('opacity-100');
+        }, 200);
+
+        internAvatars.forEach(function (av, i) {
+          if (i === currentIntern) {
+            av.className = 'intern-avatar w-11 h-11 rounded-full bg-primary text-on-primary ring-2 ring-focus-ring flex items-center justify-center font-label text-label-md shrink-0';
+          } else {
+            av.className = 'intern-avatar w-11 h-11 rounded-full bg-primary-container text-on-primary-container border border-outline flex items-center justify-center font-label text-label-md shrink-0';
+          }
+        });
+      }
+
+      if (spotlightEl) {
+        var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!reducedMotion) {
+          setInterval(function () {
+            showIntern(currentIntern + 1);
+          }, HERO_SLIDE_INTERVAL);
+        }
+      }
+
+      // 3. Expandable Monthly Quota & Schedule Cards (BMKG-style interaction, PINTAR Corporate Maritime style)
+      var MAX_CAPACITY = 15;
+      var MONTHS_LIST = [
+        { ym: '2026-12', label: 'Desember 2026' },
+        { ym: '2027-01', label: 'Januari 2027' },
+        { ym: '2027-02', label: 'Februari 2027' },
+        { ym: '2027-03', label: 'Maret 2027' },
+        { ym: '2027-04', label: 'April 2027' },
+        { ym: '2027-05', label: 'Mei 2027' }
+      ];
+
+      var MONTHLY_PARTICIPANTS = [
+        { name: 'Nafisa Tahera', institution: 'Universitas Indonesia', division: 'Operasi Terminal & Logistik', start: '2026-12', duration: 4, label: 'Des 2026 – Mar 2027 (4 bulan)' },
+        { name: 'Nadia Kusuma', institution: 'Institut Teknologi Sepuluh Nopember', division: 'Operasi Terminal & Logistik', start: '2026-10', duration: 6, label: 'Okt 2026 – Mar 2027 (6 bulan)' },
+        { name: 'Raka Pratama Putra', institution: 'Universitas Airlangga', division: 'Teknologi Informasi Pelabuhan', start: '2026-11', duration: 6, label: 'Nov 2026 – Apr 2027 (6 bulan)' },
+        { name: 'Siti Rahmawati', institution: 'Universitas Brawijaya', division: 'Keuangan & Administrasi SDM', start: '2026-12', duration: 3, label: 'Des 2026 – Feb 2027 (3 bulan)' },
+        { name: 'Bagas Mahendra', institution: 'Politeknik Perkapalan Negeri Surabaya', division: 'Operasi Terminal & Logistik', start: '2027-01', duration: 5, label: 'Jan 2027 – Mei 2027 (5 bulan)' },
+        { name: 'Aulia Putri Maharani', institution: 'Universitas Diponegoro', division: 'Teknologi Informasi Pelabuhan', start: '2027-02', duration: 4, label: 'Feb 2027 – Mei 2027 (4 bulan)' },
+        { name: 'Dimas Wijaya', institution: 'Universitas Padjadjaran', division: 'Keuangan & Administrasi SDM', start: '2027-03', duration: 3, label: 'Mar 2027 – Mei 2027 (3 bulan)' }
+      ];
+
+      function monthToIndex(ym) {
+        var parts = ym.split('-');
+        return parseInt(parts[0], 10) * 12 + (parseInt(parts[1], 10) - 1);
+      }
+
+      var accordionList = document.getElementById('monthly-accordion-list');
+      if (accordionList) {
+        accordionList.innerHTML = '';
+        MONTHS_LIST.forEach(function (m, idx) {
+          var targetIdx = monthToIndex(m.ym);
+          var active = MONTHLY_PARTICIPANTS.filter(function (p) {
+            var startIdx = monthToIndex(p.start);
+            var endIdx = startIdx + p.duration - 1;
+            return targetIdx >= startIdx && targetIdx <= endIdx;
+          });
+
+          var filled = active.length;
+          var available = Math.max(0, MAX_CAPACITY - filled);
+          var pct = Math.min(100, Math.round((filled / MAX_CAPACITY) * 100));
+          var isOpen = idx === 0;
+
+          var item = document.createElement('div');
+          item.className = 'month-item rounded-md border border-outline bg-surface-container transition-colors duration-state-change hover:border-secondary';
+
+          var listHtml = active.length > 0
+            ? active.map(function (p) {
+                return '<div class="flex flex-col">' +
+                  '<span class="font-label text-label-md text-on-surface">' + p.name + ' (' + p.institution + ')</span>' +
+                  '<span class="font-body text-body-sm text-muted">' + p.division + ' • ' + p.label + '</span>' +
+                '</div>';
+              }).join('')
+            : '<p class="font-body text-body-sm text-muted">Belum ada peserta aktif pada bulan ini.</p>';
+
+          item.innerHTML =
+            '<button type="button" aria-expanded="' + String(isOpen) + '" class="month-toggle w-full p-lg flex flex-col md:flex-row md:items-center justify-between gap-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded-md">' +
+              '<span class="font-title text-title-md text-on-surface md:w-44 shrink-0">' + m.label + '</span>' +
+              '<div class="flex-1 w-full bg-surface-container-high rounded-full h-2.5 overflow-hidden">' +
+                '<div class="bg-primary h-full rounded-full" style="width: ' + pct + '%"></div>' +
+              '</div>' +
+              '<div class="flex items-center justify-between md:justify-end gap-lg shrink-0">' +
+                '<span class="font-body text-body-sm text-on-surface-variant tabular-nums">Terisi: <strong class="text-on-surface">' + filled + '</strong> &nbsp;•&nbsp; Tersedia: <strong class="text-on-surface">' + available + '</strong></span>' +
+                '<span class="w-8 h-8 rounded bg-surface-container-low border border-outline flex items-center justify-center text-on-surface-variant">' +
+                  '<span class="month-chevron material-symbols-outlined transition-transform duration-state-change ' + (isOpen ? 'rotate-180' : '') + '" aria-hidden="true">expand_more</span>' +
+                '</span>' +
+              '</div>' +
+            '</button>' +
+            '<div class="month-panel ' + (isOpen ? '' : 'hidden ') + 'border-t border-outline-variant bg-surface-container-low px-lg py-md">' +
+              '<div class="grid grid-cols-1 md:grid-cols-2 gap-md">' + listHtml + '</div>' +
+            '</div>';
+
+          var toggleBtn = item.querySelector('.month-toggle');
+          var panel = item.querySelector('.month-panel');
+          var chevron = item.querySelector('.month-chevron');
+          toggleBtn.addEventListener('click', function () {
+            var willOpen = panel.classList.contains('hidden');
+            panel.classList.toggle('hidden', !willOpen);
+            toggleBtn.setAttribute('aria-expanded', String(willOpen));
+            chevron.classList.toggle('rotate-180', willOpen);
+          });
+
+          accordionList.appendChild(item);
+        });
+      }
+
+      // 4. Auto-sliding "Peserta magang terdata periode berjalan" cards every 5 seconds with fade-in
+      var participantGrid = document.getElementById('participant-grid');
+      var filterButtons = document.querySelectorAll('.filter-btn');
+      var cards = Array.prototype.slice.call(document.querySelectorAll('.participant-card'));
+      var pDots = document.querySelectorAll('.p-slide-dot');
+      var pLabel = document.getElementById('participant-slide-label');
+      var activeFilter = 'all';
+      var currentPGroup = 0;
+      var PAGE_SIZE = 3;
+
+      function renderParticipantPage(groupIdx, animate) {
+        var matching = cards.filter(function (c) {
+          return activeFilter === 'all' || c.getAttribute('data-division') === activeFilter;
+        });
+        var totalGroups = Math.max(1, Math.ceil(matching.length / PAGE_SIZE));
+        currentPGroup = ((groupIdx % totalGroups) + totalGroups) % totalGroups;
+
+        var applyVisibility = function () {
+          cards.forEach(function (c) { c.classList.add('hidden'); });
+          var start = currentPGroup * PAGE_SIZE;
+          var slice = matching.slice(start, start + PAGE_SIZE);
+          slice.forEach(function (c) { c.classList.remove('hidden'); });
+
+          if (pLabel) {
+            pLabel.textContent = 'Menampilkan kelompok ' + (currentPGroup + 1) + ' dari ' + totalGroups + ' • Berganti otomatis setiap 5 detik';
+          }
+          pDots.forEach(function (d, i) {
+            if (i === currentPGroup) {
+              d.className = 'p-slide-dot w-6 h-2 rounded-full bg-primary transition-colors duration-state-change';
+            } else {
+              d.className = 'p-slide-dot w-2 h-2 rounded-full bg-outline transition-colors duration-state-change';
+            }
+          });
+        };
+
+        if (animate && participantGrid) {
+          participantGrid.classList.remove('opacity-100');
+          participantGrid.classList.add('opacity-0');
+          setTimeout(function () {
+            applyVisibility();
+            participantGrid.classList.remove('opacity-0');
+            participantGrid.classList.add('opacity-100');
+          }, 220);
+        } else {
+          applyVisibility();
+        }
+      }
+
+      renderParticipantPage(0, false);
+
+      var pTimer = null;
+      var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!prefersReduced) {
+        pTimer = setInterval(function () {
+          renderParticipantPage(currentPGroup + 1, true);
+        }, HERO_SLIDE_INTERVAL);
+      }
+
+      pDots.forEach(function (dot) {
+        dot.addEventListener('click', function () {
+          var idx = parseInt(dot.getAttribute('data-p-dot'), 10);
+          renderParticipantPage(idx, true);
+          if (pTimer) {
+            clearInterval(pTimer);
+            pTimer = setInterval(function () {
+              renderParticipantPage(currentPGroup + 1, true);
+            }, HERO_SLIDE_INTERVAL);
+          }
+        });
+      });
+
+      filterButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeFilter = btn.getAttribute('data-filter');
+          filterButtons.forEach(function (b) {
+            b.className = 'filter-btn rounded-full bg-surface-container text-on-surface-variant border border-outline px-md py-sm font-label text-label-md hover:bg-surface-container-low transition-colors duration-state-change';
+          });
+          btn.className = 'filter-btn rounded-full bg-primary text-on-primary px-md py-sm font-label text-label-md transition-colors duration-state-change';
+          renderParticipantPage(0, true);
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,589 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PINTAR — Portal Peserta</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#16466b',
+        'on-primary': '#ffffff',
+        'primary-hover': '#103b5b',
+        'secondary': '#315e8b',
+        'on-secondary': '#ffffff',
+        'primary-container': '#e8f1ff',
+        'on-primary-container': '#16466b',
+        'surface': '#f3f4f6',
+        'on-surface': '#222c35',
+        'surface-container-low': '#f9fbfc',
+        'on-surface-container-low': '#222c35',
+        'surface-container': '#ffffff',
+        'on-surface-container': '#222c35',
+        'surface-container-high': '#eceef0',
+        'on-surface-variant': '#435b6e',
+        'muted': '#526779',
+        'outline': '#dfe3e7',
+        'outline-variant': '#eceef0',
+        'focus-ring': '#4f7dab',
+        'status-present': '#166534',
+        'status-present-bg': '#dcfce7',
+        'status-leave': '#1e40af',
+        'status-leave-bg': '#dbeafe',
+        'status-absent': '#991b1b',
+        'status-absent-bg': '#fee2e2',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Manrope"', 'sans-serif'],
+        'headline': ['"Manrope"', 'sans-serif'],
+        'title': ['"Manrope"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['45px', { lineHeight: '52px', letterSpacing: '-0.9px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['34px', { lineHeight: '42px', letterSpacing: '-0.6px', fontWeight: '800' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '800' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'title-lg': ['22px', { lineHeight: '28px', fontWeight: '700' }],
+        'title-md': ['19px', { lineHeight: '25px', fontWeight: '700' }],
+        'body-lg': ['17px', { lineHeight: '28px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '25px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '21px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '15px', letterSpacing: '0.3px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '280ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Top App Header -->
+    <header class="sticky top-0 z-30 bg-surface-container border-b border-outline">
+      <div class="max-w-7xl mx-auto px-lg py-md flex items-center justify-between gap-md">
+        <div class="flex items-center gap-md">
+          <div class="flex items-center justify-center w-10 h-10 rounded bg-primary text-on-primary">
+            <span class="material-symbols-outlined text-on-primary" aria-hidden="true">anchor</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-md text-primary leading-none" data-design-text-token="title-md">PINTAR</span>
+            <span class="font-label text-label-sm text-muted" data-design-text-token="label-sm">Portal Peserta Magang</span>
+          </div>
+        </div>
+
+        <nav aria-label="Navigasi Portal Peserta" class="hidden md:flex items-center gap-lg">
+          <a href="#ringkasan" class="font-label text-label-md text-primary border-b-2 border-primary pb-xs" data-design-text-token="label-md">Ringkasan</a>
+          <a href="#id-card" class="font-label text-label-md text-on-surface-variant hover:text-primary transition-colors duration-state-change" data-design-text-token="label-md">ID Card &amp; QR</a>
+          <a href="#kehadiran" class="font-label text-label-md text-on-surface-variant hover:text-primary transition-colors duration-state-change" data-design-text-token="label-md">Kehadiran</a>
+        </nav>
+
+        <div class="flex items-center gap-md">
+          <div class="hidden sm:flex items-center gap-sm bg-surface-container-low border border-outline rounded-full py-xs pl-xs pr-md">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAyhBWLsWhygt0wf2cQypqXymD3czDHxof-jdL5sx4tKDc1RRiXUAmWGdchEjOfk9pXRjxYtH5c_lu5M8iR0LJliY-Tv0zRwxtfPiruWE-9D-FssQrSWxJ016sXEPXWF-Iov1CFO_dZ5zZSTWLMoFADvbMAlZZf1XayNrDKf6ILTXwrEAiTwpj9q3tM95UgIERZi__1aHnb5zGrfW6iflfhjzT5tgiFiCvyWbXcDd8lPOv8wKuMpp3tXg" alt="Foto Nafisa Tahera" class="w-7 h-7 rounded-full object-cover object-top">
+            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Nafisa Tahera</span>
+          </div>
+          <a href="../participant-login/ParticipantLogin.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-sm rounded bg-surface-container text-on-surface border border-outline px-lg py-md font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
+            <span data-design-text-token="label-lg">Keluar</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-lg py-xl flex flex-col gap-xl">
+      <!-- Welcome & Daily Attendance Banner -->
+      <section id="ringkasan" class="grid grid-cols-1 lg:grid-cols-12 gap-lg items-center">
+        <div class="lg:col-span-8 flex flex-col gap-sm">
+          <div class="flex flex-wrap items-center gap-sm">
+            <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center rounded-full bg-status-present-bg text-status-present px-md py-xs font-label text-label-sm">
+              <span data-design-text-token="label-sm">Peserta Aktif</span>
+            </span>
+            <span class="font-label text-label-sm text-muted tabular-nums" data-design-text-token="label-sm">Kode: PLT-2026-0142</span>
+          </div>
+          <h1 class="font-headline text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">
+            Selamat datang, Nafisa Tahera
+          </h1>
+          <p class="font-body text-body-md text-on-surface-variant text-pretty max-w-prose" data-design-text-token="body-md">
+            Divisi Teknologi Informasi · Periode Magang 3 Des 2026 – 31 Mar 2027. Pantau catatan kehadiran harian dan akses ID Card digital Anda di sini.
+          </p>
+        </div>
+
+        <div class="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end justify-end gap-sm">
+          <div id="today-status-pill" class="inline-flex items-center justify-center gap-xs rounded-full bg-primary-container text-on-primary-container px-md py-xs font-label text-label-sm">
+            <span class="material-symbols-outlined text-on-primary-container" aria-hidden="true">schedule</span>
+            <span id="today-status-text" data-design-text-token="label-sm">Hari Ini (03 Des 2026): Belum Presensi</span>
+          </div>
+          <button id="btn-check-in" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-sm rounded bg-primary text-on-primary px-lg py-md font-label text-label-lg transition-transform transition-colors duration-state-change ease-state-change hover:bg-primary-hover hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
+            <span id="btn-check-in-label" data-design-text-token="label-lg">Catat Presensi Masuk</span>
+            <span class="material-symbols-outlined text-on-primary" aria-hidden="true">arrow_forward</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Top Summary Metrics -->
+      <section aria-label="Ringkasan Administrasi dan Kehadiran" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-md items-stretch">
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-md bg-surface-container text-on-surface-container border border-outline p-lg shadow-sm flex flex-col justify-between gap-md">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Total Kehadiran</span>
+            <span class="material-symbols-outlined text-primary" aria-hidden="true">event_available</span>
+          </div>
+          <div class="flex items-baseline justify-between gap-sm">
+            <span id="metric-present" class="font-headline text-headline-md text-on-surface tabular-nums" data-design-text-token="headline-md">18 Hari</span>
+            <span class="font-label text-label-sm text-status-present" data-design-text-token="label-sm">94,7% Hadir</span>
+          </div>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-md bg-surface-container text-on-surface-container border border-outline p-lg shadow-sm flex flex-col justify-between gap-md">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Izin / Sakit</span>
+            <span class="material-symbols-outlined text-secondary" aria-hidden="true">assignment</span>
+          </div>
+          <div class="flex items-baseline justify-between gap-sm">
+            <span class="font-headline text-headline-md text-on-surface tabular-nums" data-design-text-token="headline-md">1 Hari</span>
+            <span class="font-label text-label-sm text-muted" data-design-text-token="label-sm">Tercatat</span>
+          </div>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-md bg-surface-container text-on-surface-container border border-outline p-lg shadow-sm flex flex-col justify-between gap-md">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Sisa Masa Magang</span>
+            <span class="material-symbols-outlined text-primary" aria-hidden="true">calendar_month</span>
+          </div>
+          <div class="flex items-baseline justify-between gap-sm">
+            <span class="font-headline text-headline-md text-on-surface tabular-nums" data-design-text-token="headline-md">118 Hari</span>
+            <span class="font-label text-label-sm text-muted tabular-nums" data-design-text-token="label-sm">s.d. 31 Mar 2027</span>
+          </div>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-md bg-surface-container text-on-surface-container border border-outline p-lg shadow-sm flex flex-col justify-between gap-md">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Status Administrasi</span>
+            <span class="material-symbols-outlined text-status-present" aria-hidden="true">verified</span>
+          </div>
+          <div class="flex items-baseline justify-between gap-sm">
+            <span class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Terdata</span>
+            <span class="font-label text-label-sm text-status-present" data-design-text-token="label-sm">ID Card Aktif</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- Main Workspace Grid -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-lg items-start">
+        <!-- Left Column: Profile & Attendance History -->
+        <div class="lg:col-span-7 flex flex-col gap-lg">
+          <!-- Participant Profile Card -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-md bg-surface-container text-on-surface-container border border-outline p-lg shadow-sm flex flex-col gap-md">
+            <header class="flex items-center justify-between gap-md border-b border-outline-variant pb-md">
+              <div class="flex flex-col gap-xs">
+                <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Informasi Penempatan &amp; Biodata</h2>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Data peserta magang yang telah ditetapkan pada periode berjalan.</p>
+              </div>
+              <span class="material-symbols-outlined text-primary" aria-hidden="true">badge</span>
+            </header>
+
+            <dl class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+              <div class="flex flex-col gap-xs">
+                <dt class="font-label text-label-sm text-muted" data-design-text-token="label-sm">Nama Lengkap</dt>
+                <dd class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Nafisa Tahera</dd>
+              </div>
+              <div class="flex flex-col gap-xs">
+                <dt class="font-label text-label-sm text-muted" data-design-text-token="label-sm">Institusi Pendidikan</dt>
+                <dd class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Universitas Brawijaya</dd>
+              </div>
+              <div class="flex flex-col gap-xs">
+                <dt class="font-label text-label-sm text-muted" data-design-text-token="label-sm">Program Studi</dt>
+                <dd class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Sistem Informasi</dd>
+              </div>
+              <div class="flex flex-col gap-xs">
+                <dt class="font-label text-label-sm text-muted" data-design-text-token="label-sm">Divisi Penempatan</dt>
+                <dd class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Divisi Teknologi Informasi</dd>
+              </div>
+              <div class="flex flex-col gap-xs">
+                <dt class="font-label text-label-sm text-muted" data-design-text-token="label-sm">Pembimbing Lapangan</dt>
+                <dd class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Budi Santoso, S.Kom.</dd>
+              </div>
+              <div class="flex flex-col gap-xs">
+                <dt class="font-label text-label-sm text-muted" data-design-text-token="label-sm">Periode Magang</dt>
+                <dd class="font-body text-body-md text-on-surface tabular-nums" data-design-text-token="body-md">03 Des 2026 – 31 Mar 2027</dd>
+              </div>
+            </dl>
+          </article>
+
+          <!-- Attendance History Card -->
+          <article id="kehadiran" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-md bg-surface-container text-on-surface-container border border-outline p-lg shadow-sm flex flex-col gap-md">
+            <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-md border-b border-outline-variant pb-md">
+              <div class="flex flex-col gap-xs">
+                <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Riwayat Kehadiran Terbaru</h2>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Catatan presensi harian melalui pemindaian QR atau portal peserta.</p>
+              </div>
+              <div role="tablist" aria-label="Filter status kehadiran" class="inline-flex items-center gap-xs bg-surface-container-low border border-outline rounded-full p-xs">
+                <button type="button" role="tab" aria-selected="true" data-filter="all" class="attendance-tab rounded-full bg-primary text-on-primary px-md py-xs font-label text-label-sm transition-colors duration-state-change">
+                  <span data-design-text-token="label-sm">Semua</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" data-filter="Hadir" class="attendance-tab rounded-full text-on-surface-variant px-md py-xs font-label text-label-sm hover:text-primary transition-colors duration-state-change">
+                  <span data-design-text-token="label-sm">Hadir</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" data-filter="Izin" class="attendance-tab rounded-full text-on-surface-variant px-md py-xs font-label text-label-sm hover:text-primary transition-colors duration-state-change">
+                  <span data-design-text-token="label-sm">Izin</span>
+                </button>
+              </div>
+            </header>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-outline-variant">
+                    <th class="py-sm pr-md font-label text-label-sm text-muted" data-design-text-token="label-sm">Tanggal</th>
+                    <th class="py-sm px-md font-label text-label-sm text-muted" data-design-text-token="label-sm">Masuk</th>
+                    <th class="py-sm px-md font-label text-label-sm text-muted" data-design-text-token="label-sm">Pulang</th>
+                    <th class="py-sm pl-md font-label text-label-sm text-muted text-right" data-design-text-token="label-sm">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="attendance-tbody" class="divide-y divide-outline-variant">
+                  <tr data-status="Hadir">
+                    <td class="py-md pr-md font-body text-body-sm text-on-surface tabular-nums" data-design-text-token="body-sm">02 Des 2026</td>
+                    <td class="py-md px-md font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">07:54 WIB</td>
+                    <td class="py-md px-md font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">17:03 WIB</td>
+                    <td class="py-md pl-md text-right">
+                      <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center rounded-full bg-status-present-bg text-status-present px-md py-xs font-label text-label-sm">
+                        <span data-design-text-token="label-sm">Hadir</span>
+                      </span>
+                    </td>
+                  </tr>
+                  <tr data-status="Hadir">
+                    <td class="py-md pr-md font-body text-body-sm text-on-surface tabular-nums" data-design-text-token="body-sm">01 Des 2026</td>
+                    <td class="py-md px-md font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">07:58 WIB</td>
+                    <td class="py-md px-md font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">17:01 WIB</td>
+                    <td class="py-md pl-md text-right">
+                      <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center rounded-full bg-status-present-bg text-status-present px-md py-xs font-label text-label-sm">
+                        <span data-design-text-token="label-sm">Hadir</span>
+                      </span>
+                    </td>
+                  </tr>
+                  <tr data-status="Izin">
+                    <td class="py-md pr-md font-body text-body-sm text-on-surface tabular-nums" data-design-text-token="body-sm">30 Nov 2026</td>
+                    <td class="py-md px-md font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">—</td>
+                    <td class="py-md px-md font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">—</td>
+                    <td class="py-md pl-md text-right">
+                      <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center rounded-full bg-status-leave-bg text-status-leave px-md py-xs font-label text-label-sm">
+                        <span data-design-text-token="label-sm">Izin</span>
+                      </span>
+                    </td>
+                  </tr>
+                  <tr data-status="Hadir">
+                    <td class="py-md pr-md font-body text-body-sm text-on-surface tabular-nums" data-design-text-token="body-sm">27 Nov 2026</td>
+                    <td class="py-md px-md font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">07:49 WIB</td>
+                    <td class="py-md px-md font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">17:06 WIB</td>
+                    <td class="py-md pl-md text-right">
+                      <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center rounded-full bg-status-present-bg text-status-present px-md py-xs font-label text-label-sm">
+                        <span data-design-text-token="label-sm">Hadir</span>
+                      </span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+
+        <!-- Right Column: Digital ID Card & QR + Certificate -->
+        <div class="lg:col-span-5 flex flex-col gap-lg">
+          <article id="id-card" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-md bg-surface-container text-on-surface-container border border-outline p-lg shadow-sm flex flex-col gap-md">
+            <header class="flex items-center justify-between gap-md">
+              <div class="flex flex-col gap-xs">
+                <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">ID Card Digital &amp; QR Absensi</h2>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Tunjukkan QR Code ini saat pemindaian kehadiran.</p>
+              </div>
+              <span class="material-symbols-outlined text-primary" aria-hidden="true">qr_code_2</span>
+            </header>
+
+            <!-- Embedded Pelindo ID Card Preview (QR larger than photo) -->
+            <div class="rounded-md bg-surface-container-low border border-outline-variant p-md flex flex-col items-center gap-md">
+              <div class="w-full max-w-[290px] rounded-lg bg-white border border-outline shadow-sm p-lg flex flex-col items-center gap-sm">
+                <div class="flex items-center gap-sm">
+                  <span class="material-symbols-outlined text-primary" aria-hidden="true">anchor</span>
+                  <span class="font-headline text-title-md text-primary tracking-wide" data-design-text-token="title-md">PELINDO</span>
+                </div>
+
+                <div class="w-20 h-24 rounded overflow-hidden border border-outline bg-primary-container">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrAyhBWLsWhygt0wf2cQypqXymD3czDHxof-jdL5sx4tKDc1RRiXUAmWGdchEjOfk9pXRjxYtH5c_lu5M8iR0LJliY-Tv0zRwxtfPiruWE-9D-FssQrSWxJ016sXEPXWF-Iov1CFO_dZ5zZSTWLMoFADvbMAlZZf1XayNrDKf6ILTXwrEAiTwpj9q3tM95UgIERZi__1aHnb5zGrfW6iflfhjzT5tgiFiCvyWbXcDd8lPOv8wKuMpp3tXg" alt="Pas foto Nafisa Tahera" class="w-full h-full object-cover object-top">
+                </div>
+
+                <div class="flex flex-col items-center text-center gap-xs">
+                  <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Nafisa Tahera</span>
+                  <span class="inline-flex items-center rounded-full bg-primary text-on-primary px-md py-xs font-label text-label-sm" data-design-text-token="label-sm">
+                    Divisi Teknologi Informasi
+                  </span>
+                </div>
+
+                <!-- Large Prominent QR Code -->
+                <div class="mt-xs rounded-md bg-white border border-outline p-sm">
+                  <svg id="portal-qr-svg" viewBox="0 0 25 25" class="w-[152px] h-[152px]" role="img" aria-label="QR Code Absensi Nafisa Tahera" shape-rendering="crispEdges"></svg>
+                </div>
+
+                <span class="font-label text-label-sm text-muted tabular-nums" data-design-text-token="label-sm">PLT-2026-0142</span>
+              </div>
+            </div>
+
+            <button id="btn-zoom-qr" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center gap-sm rounded bg-primary text-on-primary px-lg py-md font-label text-label-lg transition-transform transition-colors duration-state-change ease-state-change hover:bg-primary-hover hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
+              <span class="material-symbols-outlined text-on-primary" aria-hidden="true">zoom_out_map</span>
+              <span data-design-text-token="label-lg">Perbesar QR Absensi</span>
+            </button>
+          </article>
+
+          <!-- Certificate Status Card -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-md bg-surface-container text-on-surface-container border border-outline p-lg shadow-sm flex flex-col gap-sm">
+            <div class="flex items-center justify-between gap-md">
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Sertifikat Magang</h2>
+              <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center rounded-full bg-status-leave-bg text-status-leave px-md py-xs font-label text-label-sm">
+                <span data-design-text-token="label-sm">Dalam Periode</span>
+              </span>
+            </div>
+            <p class="font-body text-body-sm text-on-surface-variant text-pretty" data-design-text-token="body-sm">
+              Sertifikat penyelesaian magang akan tersedia otomatis setelah masa penempatan berakhir pada 31 Mar 2027 dan diverifikasi oleh admin.
+            </p>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Zoom QR Modal -->
+  <div id="qr-modal" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title" class="hidden fixed inset-0 z-50 bg-on-surface/50 flex items-center justify-center p-lg">
+    <div class="w-full max-w-sm rounded-lg bg-surface-container border border-outline p-xl shadow-xl flex flex-col items-center gap-md text-center">
+      <div class="w-full flex items-center justify-between gap-md">
+        <h2 id="qr-modal-title" class="font-title text-title-md text-on-surface" data-design-text-token="title-md">QR Absensi Peserta</h2>
+        <button id="btn-close-qr" type="button" aria-label="Tutup pratinjau QR" class="rounded bg-surface-container-low border border-outline p-xs text-on-surface hover:bg-surface-container-high">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div class="rounded-md bg-white border border-outline p-md">
+        <svg id="modal-qr-svg" viewBox="0 0 25 25" class="w-[240px] h-[240px]" role="img" aria-label="QR Code Absensi Diperbesar" shape-rendering="crispEdges"></svg>
+      </div>
+      <div class="flex flex-col gap-xs">
+        <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Nafisa Tahera</span>
+        <span class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">PLT-2026-0142 · Divisi Teknologi Informasi</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      function buildQrPath() {
+        const size = 25;
+        const grid = Array.from({ length: size }, () => Array(size).fill(0));
+        const reserved = Array.from({ length: size }, () => Array(size).fill(false));
+
+        function placeFinder(r0, c0) {
+          for (let r = -1; r <= 7; r++) {
+            for (let c = -1; c <= 7; c++) {
+              const rr = r0 + r;
+              const cc = c0 + c;
+              if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+              reserved[rr][cc] = true;
+              if (r === -1 || r === 7 || c === -1 || c === 7) {
+                grid[rr][cc] = 0;
+              } else if (
+                r === 0 || r === 6 || c === 0 || c === 6 ||
+                (r >= 2 && r <= 4 && c >= 2 && c <= 4)
+              ) {
+                grid[rr][cc] = 1;
+              } else {
+                grid[rr][cc] = 0;
+              }
+            }
+          }
+        }
+
+        function placeAlignment(r0, c0) {
+          for (let r = -2; r <= 2; r++) {
+            for (let c = -2; c <= 2; c++) {
+              const rr = r0 + r;
+              const cc = c0 + c;
+              reserved[rr][cc] = true;
+              grid[rr][cc] = (Math.abs(r) === 2 || Math.abs(c) === 2 || (r === 0 && c === 0)) ? 1 : 0;
+            }
+          }
+        }
+
+        placeFinder(0, 0);
+        placeFinder(0, size - 7);
+        placeFinder(size - 7, 0);
+        placeAlignment(18, 18);
+
+        for (let i = 8; i < size - 8; i++) {
+          reserved[6][i] = true;
+          grid[6][i] = i % 2 === 0 ? 1 : 0;
+          reserved[i][6] = true;
+          grid[i][6] = i % 2 === 0 ? 1 : 0;
+        }
+        reserved[size - 8][8] = true;
+        grid[size - 8][8] = 1;
+
+        let seed = 20261203;
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            if (reserved[r][c]) continue;
+            seed = (seed * 1664525 + 1013904223) >>> 0;
+            grid[r][c] = (seed >>> 29) & 1;
+          }
+        }
+
+        let d = '';
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            if (grid[r][c] === 1) d += `M${c},${r}h1v1h-1z`;
+          }
+        }
+        return d;
+      }
+
+      const qrPath = buildQrPath();
+      ['portal-qr-svg', 'modal-qr-svg'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', qrPath);
+        path.setAttribute('fill', '#222c35');
+        el.appendChild(path);
+      });
+
+      const checkInBtn = document.getElementById('btn-check-in');
+      const checkInLabel = document.getElementById('btn-check-in-label');
+      const statusText = document.getElementById('today-status-text');
+      const statusPill = document.getElementById('today-status-pill');
+      const tbody = document.getElementById('attendance-tbody');
+      const metricPresent = document.getElementById('metric-present');
+      let checkedIn = false;
+
+      if (checkInBtn) {
+        checkInBtn.addEventListener('click', () => {
+          if (checkedIn) return;
+          checkedIn = true;
+          if (checkInLabel) checkInLabel.textContent = 'Presensi Masuk Tercatat';
+          checkInBtn.classList.remove('bg-primary', 'hover:bg-primary-hover');
+          checkInBtn.classList.add('bg-status-present', 'cursor-default');
+          if (statusText) statusText.textContent = 'Hari Ini (03 Des 2026): Hadir 07:55 WIB';
+          if (statusPill) {
+            statusPill.classList.remove('bg-primary-container', 'text-on-primary-container');
+            statusPill.classList.add('bg-status-present-bg', 'text-status-present');
+          }
+          if (metricPresent) metricPresent.textContent = '19 Hari';
+          if (tbody) {
+            const tr = document.createElement('tr');
+            tr.setAttribute('data-status', 'Hadir');
+            tr.innerHTML = `
+              <td class="py-md pr-md font-body text-body-sm text-on-surface tabular-nums">03 Des 2026</td>
+              <td class="py-md px-md font-body text-body-sm text-on-surface-variant tabular-nums">07:55 WIB</td>
+              <td class="py-md px-md font-body text-body-sm text-on-surface-variant tabular-nums">—</td>
+              <td class="py-md pl-md text-right">
+                <span class="inline-flex items-center rounded-full bg-status-present-bg text-status-present px-md py-xs font-label text-label-sm">Hadir</span>
+              </td>
+            `;
+            tbody.prepend(tr);
+          }
+        });
+      }
+
+      const tabs = document.querySelectorAll('.attendance-tab');
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const filter = tab.getAttribute('data-filter');
+          tabs.forEach((t) => {
+            t.classList.remove('bg-primary', 'text-on-primary');
+            t.classList.add('text-on-surface-variant');
+            t.setAttribute('aria-selected', 'false');
+          });
+          tab.classList.add('bg-primary', 'text-on-primary');
+          tab.classList.remove('text-on-surface-variant');
+          tab.setAttribute('aria-selected', 'true');
+
+          if (!tbody) return;
+          tbody.querySelectorAll('tr').forEach((row) => {
+            const rowStatus = row.getAttribute('data-status');
+            row.classList.toggle('hidden', filter !== 'all' && rowStatus !== filter);
+          });
+        });
+      });
+
+      const modal = document.getElementById('qr-modal');
+      const zoomBtn = document.getElementById('btn-zoom-qr');
+      const closeBtn = document.getElementById('btn-close-qr');
+
+      if (zoomBtn && modal) {
+        zoomBtn.addEventListener('click', () => modal.classList.remove('hidden'));
+      }
+      if (closeBtn && modal) {
+        closeBtn.addEventListener('click', () => modal.classList.add('hidden'));
+      }
+      if (modal) {
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) modal.classList.add('hidden');
+        });
+      }
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
+          modal.classList.add('hidden');
+        }
+      });
+    })();
+  </script>
+
+
+</body></html>

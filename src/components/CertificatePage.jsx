@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { ArrowLeft, Printer } from 'lucide-react'
 import { formatCertificateDate, isCertificateAvailable } from './certificateUtils'
 
-export function CertificatePage({ participant, onBack, autoPrint = false, institutionLogo, pelindoLogo = '/pelindo-logo.png', signerName, signerTitle }) {
+export function CertificatePage({ participant, onBack, autoPrint = false, institutionLogo, signerName, signerTitle }) {
   const available = isCertificateAvailable(participant)
   const campusLogo = institutionLogo || participant?.institutionLogo || participant?.institution_logo
 
@@ -52,12 +52,7 @@ export function CertificatePage({ participant, onBack, autoPrint = false, instit
                   <p className="mt-3 text-[12px] uppercase tracking-[0.24em] text-[#102b55]">Nomor: {participant.certificateNumber || participant.certificate_number || 'Nomor sertifikat belum tersedia'}</p>
                 </div>
                 <div className="flex h-24 items-start justify-end pt-2">
-                  {pelindoLogo ? (
-                    <picture className="block">
-                      {pelindoLogo === '/pelindo-logo.png' && <source srcSet="/pelindo-logo.webp" type="image/webp" />}
-                      <img alt="Logo resmi PT Pelindo Regional 1 Dumai" className="max-h-20 max-w-48 object-contain" height={724} src={pelindoLogo} style={{ objectPosition: 'right top' }} width={2172} />
-                    </picture>
-                  ) : <span className="max-w-40 text-right text-xs text-[#757c83]">Logo resmi Pelindo belum tersedia</span>}
+                  <img alt="Logo resmi PT Pelindo Regional 1 Dumai" className="max-h-20 max-w-48 object-contain" height={108} src="/pelindo-logo.webp" style={{ objectPosition: 'right top' }} width={324} />
                 </div>
               </header>
 

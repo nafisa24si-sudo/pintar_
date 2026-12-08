@@ -106,6 +106,18 @@ Jangan melakukan optimasi besar tanpa kebutuhan.
 - Final build passes. Lint has no errors and retains the three known `AttendancePage.jsx` warnings. `git diff --check` passes with the existing CRLF normalization notice for `index.html`.
 - No product feature code outside the requested participant field removal and prior landing changes was altered in this final-verification pass.
 
+## Stitch UI implementation update — 2026-12-03
+
+- Implemented the Stitch-guided visual update for Landing, participant Login, Activation, and Participant Portal while retaining the existing React pages and application data flow.
+- Landing now uses a centered editorial headline, local port image framing, restrained translucent information/QR surfaces, dynamic participant count, and the existing live QR component. Statistics precede participant cards; participant periods remain sourced from actual records.
+- Added a one-image hero slide array with a 5-second cycle, 900 ms crossfade layer transition, interval cleanup, and `prefers-reduced-motion` handling. The only unique local port photo is currently used, so the loop is visually continuous until additional approved images are added.
+- Added an initial Pelindo-logo splash using `/pelindo-logo-324x108.png`; it is removed after 560 ms (immediate under reduced motion) and does not remount on route changes.
+- Participant login and activation now share the Stitch-style split layout and local port image. Added `/aktivasi`, an activation entry point, a password visibility control, and clearer Indonesian labels. Existing validation, salted PBKDF2 password hashing, credential key, and session handling are unchanged.
+- Participant Portal now has Stitch-style navigation and a real-data dashboard for identity, photo, institution, study program, placement, period, current attendance, and status. Existing attendance, leave, ID Card, certificate, and profile panels remain wired to their prior handlers.
+- Authentication and participant-session data remain browser-local. This is not server-side authentication or authorization; the portal must not be represented as production-secure for multi-user/private data until a backend identity and access-control design is approved.
+- Verification: `npm run build` passed; `npm run lint` has the same three warnings in `AttendancePage.jsx`; `git diff --check` passed. Production preview returned HTTP 200 for `/`, `/aktivasi`, and `/pelindo-port-background.webp`.
+- Browser access host was unavailable; no direct visual or viewport screenshot verification is claimed.
+
 ---
 
 # CURRENT UI TASK
@@ -184,3 +196,117 @@ Perubahan sebelumnya sudah pernah diverifikasi dengan:
 Lint memiliki warning lama di AttendancePage.jsx.
 
 Warning tersebut tidak perlu disentuh jika tidak berkaitan dengan Landing Page.
+
+## Landing reference implementation update � 2026-12-03
+
+- Adapted the pasted Stitch landing export into the existing React landing instead of importing its standalone HTML or Tailwind CDN setup.
+- Reworked the landing navigation into a compact desktop pill navigation with a responsive mobile menu. Existing app routes now connect the portal, activation, data form, admin, and attendance actions.
+- Rebuilt the hero and QR surface around the local Pelindo port WebP, current participant records, and the existing live `QRCodeSVG` destination. The slideshow remains a 5-second single-photo-ready loop with a 900 ms fade and reduced-motion/timer cleanup behavior.
+- Added actual-data summary tiles, division filtering for the participant directory, and period groups derived from saved participant records. Did not copy Stitch demo names, fixed quotas, static QR content, or remote photos.
+- Added the Stitch-style footer and retained existing navigation callbacks. Admin and attendance routes are left intact.
+- `npm run build` passes. `npm run lint` passes with the same three existing warnings in `AttendancePage.jsx`. `git diff --check` passes (Git reports line-ending normalization notices only).
+- Production preview starts successfully, but browser inventory reports the browser access host unavailable. Visual screenshot QA has not been performed; only code-level layout review is available.
+
+## Full-screen hero update � 2026-12-03
+
+- Adapted the landing hero header and lower information/QR panels to the supplied `screen.png` reference: edge-to-edge, viewport-height hero, overlay navigation, centered large editorial headline, and paired lower panels.
+- Reused `public/pelindo-port-background.webp`; retained the current real participant summary, live QR, responsive layout, and existing route callbacks. No new image or dependency was added.
+- `npm run build` passed. `npm run lint` passed with the same three unrelated warnings in `AttendancePage.jsx`. `git diff --check` passed with line-ending notices.
+- Browser access was checked again and remains unavailable, so no direct screenshot or viewport QA is claimed.
+
+## Parallax and persistent glass navigation � 2026-12-03
+
+- Landing hero now uses a restrained scroll parallax on the existing local port image. Image movement and the 5-second slideshow respect `prefers-reduced-motion`.
+- Landing navigation is now a fixed floating glass surface that stays visible during page scroll, with responsive mobile menu and existing navigation callbacks.
+- Participant login and activation presentation were aligned to the supplied Stitch split-panel layouts. Input treatment is pill-shaped, activation places its form first, and participant proof uses actual participant count/initials/photos rather than exported sample names. Admin access remains an explicit working action.
+- No demo credentials, inert remember-me/forgot-password controls, third-party hotlinked photos, backend/auth changes, or dependencies were introduced.
+- Build passed. Lint passed with three existing warnings in `AttendancePage.jsx`. Browser preview was started, but browser host is unavailable; live visual QA remains pending.
+
+## Landing clean first screen and account-flow clarification � 2026-12-03
+
+- Desktop landing hero now occupies the first viewport with only the full-bleed port image, headline, copy, and scroll cue. Participant summary and live QR are moved to the next section and revealed on scroll. Existing scroll parallax remains active and respects reduced-motion preference.
+- Activation UI now clearly explains that participant email must already exist in Data Peserta; account activation does not create a duplicate participant record.
+- Admin username matching now trims surrounding whitespace and ignores username letter case; password matching remains unchanged. Password visibility control was added, and the current local demo credentials are shown on the Admin login panel so the local dashboard flow can be used.
+- Participant activation/login service smoke check passed: activation with normalized email, successful login, and rejection of a wrong password.
+- Build passed. Lint passed with the same three unrelated warnings in `AttendancePage.jsx`. Browser inventory still reports the browser access host unavailable; direct UI interaction was not verified.
+
+Correction � the Admin login panel explains that credentials are local demo credentials, but does not display their values. The previous wording that said values were shown was superseded before completion.
+
+## Admin UI consistency follow-up � 2026-12-03
+
+- Landing navbar active state now follows clicked/visible content sections, with a blue animated pill and a nested translucent navigation surface.
+- Admin dashboard and Data Peserta pages now use a restrained shared visual surface: Manrope, `#f3f4f6` background, white content surfaces, thin borders, and soft shadows. Heavy gradient/glass overlays were removed from these admin views.
+- Shared toast feedback is connected to successful participant saves/edits, participant/admin/attendance login, activation success/failure, report export, and successful attendance scan/check-out. Buttons have subtle press feedback; Admin page entrance motion respects reduced motion.
+- Existing routing, localStorage, auth callbacks, forms, participant data, admin modules, and attendance logic were kept.
+- Build passed; lint has 3 existing warnings in `AttendancePage.jsx`; diff check passed. Browser host unavailable, so no direct visual pass is claimed.
+
+## Navbar animation correction � 2026-12-03
+
+- Landing navbar now uses one outer glass capsule; the extra inner capsule was removed. Only the active section receives the blue pill.
+- Scrollspy now uses a single threshold based on section position and requestAnimationFrame, avoiding rapid changes caused by competing intersection ratios. Clicked nav selection stays active while smooth scrolling; manual wheel/touch input returns control to the scroll position.
+- Active pill spring was softened and disabled for reduced-motion preference.
+- Production build passed. Lint reports only the three pre-existing AttendancePage warnings. Direct browser QA remains unavailable.
+
+## Attendance check-in/check-out update — 2026-12-05
+
+- Added the shared Asia/Jakarta work schedule: check-in at 07:45 Monday–Thursday / 07:30 Friday, and check-out from 17:03 / 16:30. Weekends have no schedule.
+- Check-in status remains on the original record. Check-out remains a separate record; `finalStatus` is stored independently as `selesai` or `cabut`.
+- Missing check-out becomes `cabut` at 00:00 WIB on the next calendar date. Evaluation is repeatable and runs when the participant/admin attendance views open and as their day/time updates.
+- Participant Portal now shows check-in/out times, status, a pre-checkout warning/countdown, and guarded actions. Portal actions continue to require the existing office GPS radius. QR scanning, reminder behavior, storage keys, and leave records are retained.
+- Admin attendance details and the Excel export expose check-in time/status, check-out time, and final status.
+- Added 16 deterministic Node tests, including all 15 requested cases and a check that check-out does not inflate attendance totals.
+- Verification: `npm test` and `npm run build` passed. `npm run lint` has no errors and retains two existing `AttendancePage.jsx` warnings (`isSuccess` and ref access during render). `git diff --check` passed with existing LF/CRLF notices.
+- Production preview returned HTTP 200. The participant flow was exercised at 375×812, 390×844, 768×1024, 1280×800, and 1440×900 with no horizontal overflow. A synthetic browser participant and its attendance records were removed after the check.
+- Time validation is still based on the device clock and localStorage; it is not production-secure or server-verified.
+
+## Participant Portal glassmorphism update — 2026-12-06
+
+- Applied restrained, portal-scoped glass surfaces to the header, welcome banner, attendance panel, shortcut tiles, participant content cards, and bottom navigation.
+- Added a subtle cool-tinted page backdrop and solid-color fallbacks for browsers without `backdrop-filter`.
+- No attendance logic, QR/GPS behavior, authentication, routing, or stored data was changed.
+- `npm run build` passed. `npm run lint` has no errors and retains two existing warnings in `AttendancePage.jsx`.
+- Browser visual QA passed at 375×812, 390×844, 768×1024, 1280×800, and 1440×900; no horizontal overflow. Home/Profile navigation and glass blur were verified. Temporary preview data was removed.
+
+## Attendance capture flow — 2026-12-07
+
+- Portal attendance actions now open the participant ID Card QR instead of directly writing attendance records. An attendance time is stored only after the QR scanner validates the scan, GPS radius, and schedule.
+- The scanner continues to save the real scan timestamp using the existing `pintar-attendance` storage and attendance schedule rules.
+- Before a scan, the Portal shows `--:-- WIB` for both actual-time fields and `Belum Absen`; check-out remains blank until its own scan.
+- `npm test` (16 tests) and `npm run build` passed. Lint has no errors; four existing warnings remain. Browser check confirmed the Portal QR button displays the QR and creates zero attendance records.
+
+## Local database setup — 2026-12-07
+
+- Laragon already contains MySQL Community Server 8.0.30; used this existing free engine instead of installing another database server.
+- Created an empty `pintar_db` schema with `utf8mb4` / `utf8mb4_unicode_ci`. Existing schemas were left intact.
+- MySQL was stopped normally after setup. Its Laragon config now binds to `127.0.0.1` for local-only access.
+- PINTAR remains a React/Vite app using localStorage; no backend, migrations, or frontend database connection were added.
+- For a future Laravel integration, create a dedicated limited-privilege DB user and keep credentials server-side. Do not expose MySQL credentials in the frontend or treat this local setup as production-ready.
+
+## Laravel + MySQL integration — 2026-12-07
+
+- Implemented the requested local Laravel API using PHP 8.4.12 and Laragon MySQL 8.0.30. The existing `pintar_db` schema is still bound to loopback only.
+- Added participant and attendance API tables. Searchable participant fields and attendance status/timestamps have dedicated SQL columns; full application records remain in JSON columns for compatibility.
+- On the first app bootstrap, old participant and attendance cache data is imported only if the corresponding database tables are empty. Thereafter the database is authoritative and localStorage remains the browser cache.
+- Browser QA at `localhost:5173` returned a successful bootstrap but found no cached participant/attendance rows in that browser origin, so the current Laragon tables remain empty. Data in another browser profile/origin must be bootstrapped from that same profile.
+- Participant and attendance writes now go through the Laravel API. Browser cache writes remain in place. Login credentials/sessions, leave requests, and reminders are not synchronized.
+- Applied all three PINTAR migrations to Laragon MySQL. Live API smoke checks confirmed read/bootstrap, participant create/update, structured SQL fields, and CORS from the local Vite origin. Synthetic smoke data was removed; participant and attendance tables are empty.
+- `npm test`: 20 passed. PHPUnit: 7 passed / 40 assertions. `npm run build`: passed. `npm run lint`: no errors; four existing warnings in `AttendancePage.jsx` and `ParticipantPage.jsx`. `git diff --check`: passed.
+- Security limitation: API endpoints have no authentication/authorization and must remain bound to `127.0.0.1`. Device/host time and browser-submitted GPS are not production-trusted.
+
+## Database connection recovery — 2026-12-07
+
+- The screenshot error was caused by the active Laragon MySQL instance not matching the earlier setup: its data directory was `D:\laragon-6.0-minimal\data\mysql-8\`, and it had neither `pintar_db` nor the configured app account. The earlier `D:\NafisaTahera2sia\...` MySQL config was not the running instance.
+- Created `pintar_db` on the active MySQL 8.0.30 instance and configured the app account from the ignored `backend/.env` for `localhost` and `127.0.0.1`. Applied/verified all six Laravel migrations using the app account.
+- Corrected the active Laragon MySQL config at `C:\Users\LENOVO\Downloads\laragon-6.0-minimal\laragon-6.0-minimal\bin\mysql\mysql-8.0.30-winx64\my.ini` to bind only `127.0.0.1`, then restarted Laragon services. Verified the only port 3306 listener is `127.0.0.1`.
+- The existing `localhost:5173` browser cache bootstrapped successfully: database now has 1 participant and 2 attendance records. Browser UI rendered the participant directory from the synced data.
+- After restart, `/api/health`, `/api/participants`, and `/api/attendance` all returned HTTP 200. No private record values were included in verification output.
+
+## 2026-12-07 — Account-first participant onboarding
+
+- Current onboarding order is: create a server account → complete the participant profile → open the Participant Portal. The QR route `/?daftar=magang` starts at account creation.
+- New accounts use open email/password registration and Laravel session cookies. Registration creates only a `users` row; a participant profile is created only after the authenticated profile form is submitted.
+- The additive account-link migration adds `users.role` and nullable unique `participants.user_id`; after migration, local counts remained 2 participants, 2 attendance records, and 0 users.
+- `src/features/participant-onboarding/` groups the login/registration/legacy activation UI, profile form, and legacy browser-auth compatibility. `src/services/pintarApi.js` owns frontend API requests; Laravel account routes/controllers live in `backend/routes/web.php` and `backend/app/Http/Controllers/Api/`.
+- The existing participant data and attendance APIs are not fully protected, registration has no email verification, and legacy account migration cannot independently prove identity on the server. Keep this local-only; it is not production-ready authentication/authorization.
+- Verification: 22 Node tests passed; 11 Laravel tests / 68 assertions passed; Vite build passed; lint has four warnings (two in `AttendancePage.jsx`, two in `ParticipantPage.jsx`); responsive onboarding checks reported no horizontal overflow at 375, 390, 768, 1280, and 1440 px. Browser QA video and script are in the current Copilot session folder.
+- Final source review completed; `git diff --check` passed. Git only reported existing LF/CRLF normalization notices.

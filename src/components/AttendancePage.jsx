@@ -1,6 +1,7 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   AlertCircle,
+  ArrowLeft,
   Camera,
   CheckCircle2,
   ClipboardCheck,
@@ -11,15 +12,20 @@ import {
 } from 'lucide-react'
 import {
   findParticipantByIdentifier,
-  formatLocalDate,
   getAttendanceSchedule,
   getJakartaDateTimeParts,
   getParticipantIdentifier,
   logAttendanceAttempt,
   parseAttendanceQrValue,
-  recordAttendance,
+  replaceAttendanceRecords,
 } from './attendanceUtils'
-import { ATTENDANCE_OFFICE, getDistanceFromAttendanceOffice } from './attendanceLocationUtils'
+import {
+  ATTENDANCE_OFFICE,
+  getAttendanceLocationErrorMessage,
+  getCurrentAttendanceDistance,
+} from './attendanceLocationUtils'
+import { showToast } from './toastEvents'
+import { submitAttendanceScan } from '../services/pintarApi'
 
 const scannerElementId = 'pintar-attendance-qr-reader'
 
@@ -43,7 +49,11 @@ function getLateMinutes(timestamp) {
   if (!schedule) return 0
   const parts = getJakartaDateTimeParts(timestamp)
   const actual = Number(parts.hour) * 60 + Number(parts.minute)
-  return Math.max(0, actual - schedule.startMinute)
+  const actualMilliseconds = actual * 60_000 + Number(parts.second) * 1_000 + timestamp.getMilliseconds()
+  const startMilliseconds = schedule.startMinute * 60_000
+  return actualMilliseconds > startMilliseconds
+    ? Math.max(1, Math.floor((actualMilliseconds - startMilliseconds) / 60_000))
+    : 0
 }
 
 // ─── Camera scanner ────────────────────────────────────────────────────────
@@ -55,7 +65,9 @@ function CameraScanner({ onRead }) {
   const [cameraState, setCameraState] = useState('idle')
   const [cameraError, setCameraError] = useState('')
 
-  onReadRef.current = onRead
+  useEffect(() => {
+    onReadRef.current = onRead
+  }, [onRead])
 
   const stopCamera = async () => {
     const scanner = scannerRef.current
@@ -166,7 +178,6 @@ function CameraScanner({ onRead }) {
 function ResultCard({ result, onDismiss }) {
   if (!result) return null
 
-  const isSuccess = result.kind === 'success'
   const isError = result.kind === 'error'
   const isLoading = result.kind === 'loading'
 
@@ -268,13 +279,18 @@ function ResultCard({ result, onDismiss }) {
 
 // ─── Main component ────────────────────────────────────────────────────────
 
-export function AttendancePage({ participants }) {
+export function AttendancePage({ participants, onBack }) {
   const [manualCode, setManualCode] = useState('')
   const [result, setResult] = useState(null)
   const [isProcessing, setIsProcessing] = useState(false)
+  const [clock, setClock] = useState(() => new Date())
 
-  const today = formatLocalDate(new Date())
-  const schedule = getAttendanceSchedule(new Date())
+  useEffect(() => {
+    const intervalId = window.setInterval(() => setClock(new Date()), 30_000)
+    return () => window.clearInterval(intervalId)
+  }, [])
+
+  const schedule = getAttendanceSchedule(clock)
 
   // Format WIB time label
   const formatTimeWIB = (date) => new Intl.DateTimeFormat('id-ID', {
@@ -296,36 +312,14 @@ export function AttendancePage({ participants }) {
       return
     }
 
-    // GPS check
-    if (!window.isSecureContext || !navigator.geolocation) {
-      setResult({ kind: 'error', text: 'Pemeriksaan lokasi memerlukan koneksi aman (HTTPS atau localhost).' })
+    const locationResult = await getCurrentAttendanceDistance()
+    if (!locationResult.ok) {
+      setResult({ kind: 'error', text: getAttendanceLocationErrorMessage(locationResult.reason) })
       setIsProcessing(false)
       return
     }
 
-    let position
-    try {
-      position = await new Promise((resolve, reject) => {
-        navigator.geolocation.getCurrentPosition(resolve, reject, {
-          enableHighAccuracy: true,
-          maximumAge: 0,
-          timeout: 20_000,
-        })
-      })
-    } catch (geoError) {
-      const msg = geoError.code === 1
-        ? 'Izin lokasi ditolak. Aktifkan akses lokasi di browser.'
-        : geoError.code === 2
-          ? 'Lokasi tidak tersedia. Aktifkan GPS dan coba lagi.'
-          : geoError.code === 3
-            ? 'Pemeriksaan lokasi terlalu lama. Coba lagi.'
-            : 'Lokasi gagal diperiksa.'
-      setResult({ kind: 'error', text: msg })
-      setIsProcessing(false)
-      return
-    }
-
-    const distance = getDistanceFromAttendanceOffice(position.coords.latitude, position.coords.longitude)
+    const distance = locationResult.distanceMeters
     const withinRadius = distance <= ATTENDANCE_OFFICE.radiusMeters
 
     if (!withinRadius) {
@@ -341,25 +335,31 @@ export function AttendancePage({ participants }) {
       return
     }
 
-    const now = new Date()
-    const attendanceResult = recordAttendance(participant, {
-      source: 'qr',
-      timestamp: now,
-      distanceMeters: distance,
-    })
-
-    if (!attendanceResult.ok) {
-      const errText = attendanceResult.reason === 'non-working-day'
-        ? 'Absensi tidak tersedia pada akhir pekan.'
-        : attendanceResult.reason === 'duplicate'
-          ? 'Absensi peserta ini sudah lengkap hari ini (masuk & pulang sudah tercatat).'
-          : 'Absensi gagal disimpan. Periksa ruang penyimpanan browser.'
+    let attendanceResult
+    try {
+      attendanceResult = await submitAttendanceScan(getParticipantIdentifier(participant), distance)
+    } catch (error) {
+      const errorMessages = {
+        'non-working-day': 'Absensi tidak tersedia pada akhir pekan.',
+        duplicate: 'Absensi untuk tahap ini sudah tercatat hari ini.',
+        'checkout-not-open': error instanceof Error ? error.message : 'Absensi pulang belum dibuka oleh jadwal server.',
+        'check-in-required': 'Peserta belum melakukan absensi masuk.',
+        'participant-not-found': 'Peserta tidak ditemukan di database Laragon.',
+      }
+      const errText = errorMessages[error?.reason] || error.message || 'Absensi gagal disimpan ke database.'
       setResult({ kind: 'error', text: errText })
       setIsProcessing(false)
       return
     }
 
+    const cacheResult = replaceAttendanceRecords(attendanceResult.records)
+    if (!cacheResult.ok) {
+      showToast('Absensi sudah tercatat di database, tetapi cache browser gagal diperbarui.', 'error')
+    }
+
     const { record, scanType, workMinutes } = attendanceResult
+    const now = new Date(record.scannedAt)
+    const scanSchedule = getAttendanceSchedule(now)
     const timeLabel = formatTimeWIB(now)
 
     if (scanType === 'check-in') {
@@ -369,7 +369,7 @@ export function AttendancePage({ participants }) {
         ? `Selamat Datang, ${participant.name} (Terlambat ${lateMin} menit)`
         : `Selamat Datang, ${participant.name}`
       const sub = isLate
-        ? `Jam masuk: ${timeLabel} · Batas: ${schedule?.time || '07:45'} WIB`
+        ? `Jam masuk: ${timeLabel} · Batas: ${scanSchedule?.time || '07:45'} WIB`
         : `Tepat waktu · ${timeLabel}`
 
       setResult({
@@ -381,6 +381,7 @@ export function AttendancePage({ participants }) {
         timeLabel,
         record,
       })
+      showToast(isLate ? 'Absensi masuk tercatat. Status terlambat.' : 'Absensi masuk berhasil tercatat.', 'success')
     } else {
       // check-out
       const durationLabel = workMinutes !== null ? formatWorkDuration(workMinutes) : null
@@ -393,6 +394,7 @@ export function AttendancePage({ participants }) {
         timeLabel,
         record,
       })
+      showToast('Absensi pulang berhasil tercatat.', 'success')
     }
 
     setManualCode('')
@@ -419,6 +421,7 @@ export function AttendancePage({ participants }) {
 
   return (
     <section className="space-y-6">
+      {onBack && <button className="inline-flex items-center gap-2 text-sm font-bold text-[#526779] transition hover:text-[#16466b]" onClick={onBack} type="button"><ArrowLeft size={16} /> Kembali ke beranda</button>}
       {/* Header */}
       <div>
         <div className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#2f5a84]">
@@ -427,7 +430,7 @@ export function AttendancePage({ participants }) {
         <h1 className="text-3xl font-extrabold tracking-[-0.04em] text-[#1f2830] sm:text-4xl">Scan Absensi</h1>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-[#757c83]">
           Scan QR di ID Card peserta. Scan pertama mencatat jam masuk, scan kedua mencatat jam pulang.
-          Hari kerja Senin–Jumat · Batas masuk {schedule?.time || '07:45'} WIB{schedule?.time === '07:30' ? ' (Jumat)' : ' (Senin–Kamis)'}.
+          Hari kerja Senin–Jumat · Masuk {schedule?.time || '07:45'} WIB · Pulang mulai {schedule?.checkOutTime || '17:03'} WIB.
         </p>
       </div>
 
@@ -482,7 +485,7 @@ export function AttendancePage({ participants }) {
               <p className="mt-1 text-xs leading-5 text-[#838a91]">Hasil scan akan tampil di sini secara otomatis.</p>
             </div>
             <p className="text-xs font-semibold text-[#2f5a84]">
-              {new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' }).format(new Date())}
+              {new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' }).format(clock)}
             </p>
           </div>
         )}

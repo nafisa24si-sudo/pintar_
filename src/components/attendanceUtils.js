@@ -58,22 +58,42 @@ export function getAttendanceSchedule(date = new Date()) {
   const isFriday = parts.weekday === 'Fri'
   const hour = 7
   const minute = isFriday ? 30 : 45
+  const checkOutHour = isFriday ? 16 : 17
+  const checkOutMinute = isFriday ? 30 : 3
   return {
     date: `${parts.year}-${parts.month}-${parts.day}`,
+    weekday: parts.weekday,
     hour,
     minute,
     time: `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`,
     startMinute: hour * 60 + minute,
+    checkOutHour,
+    checkOutMinute,
+    checkOutTime: `${String(checkOutHour).padStart(2, '0')}:${String(checkOutMinute).padStart(2, '0')}`,
+    checkOutMinuteOfDay: checkOutHour * 60 + checkOutMinute,
   }
+}
+
+function getJakartaTimeMilliseconds(date) {
+  const parts = getJakartaDateTimeParts(date)
+  return (
+    Number(parts.hour) * 60 * 60_000
+    + Number(parts.minute) * 60_000
+    + Number(parts.second) * 1_000
+    + date.getMilliseconds()
+  )
 }
 
 export function getAttendanceTimingStatus(timestamp = new Date()) {
   const schedule = getAttendanceSchedule(timestamp)
   if (!schedule) return 'non-working-day'
 
-  const parts = getJakartaDateTimeParts(timestamp)
-  const recordedMinute = Number(parts.hour) * 60 + Number(parts.minute)
-  return recordedMinute <= schedule.startMinute ? 'on-time' : 'late'
+  return getJakartaTimeMilliseconds(timestamp) <= schedule.startMinute * 60_000 ? 'on-time' : 'late'
+}
+
+export function isAttendanceCheckOutAvailable(timestamp = new Date()) {
+  const schedule = getAttendanceSchedule(timestamp)
+  return Boolean(schedule && getJakartaTimeMilliseconds(timestamp) >= schedule.checkOutMinuteOfDay * 60_000)
 }
 
 export function readAttendanceRecords(storage = globalThis.localStorage) {
@@ -91,6 +111,53 @@ export function readAttendanceRecords(storage = globalThis.localStorage) {
   } catch {
     return []
   }
+}
+
+export function replaceAttendanceRecords(records, storage = globalThis.localStorage) {
+  if (!Array.isArray(records)) return { ok: false, reason: 'invalid-records' }
+  return saveList(storage, ATTENDANCE_STORAGE_KEY, records)
+    ? { ok: true }
+    : { ok: false, reason: 'storage-unavailable' }
+}
+
+function isCheckOutRecord(record) {
+  return record.type === 'check-out'
+}
+
+function isCheckInRecord(record) {
+  return !isCheckOutRecord(record)
+}
+
+export function evaluateAttendanceRecords(timestamp = new Date(), storage = globalThis.localStorage) {
+  if (!storage) return { ok: false, reason: 'storage-unavailable', records: [] }
+
+  const records = readAttendanceRecords(storage)
+  const today = formatLocalDate(timestamp)
+  let changed = false
+  const evaluatedRecords = records.map((record) => {
+    if (!isCheckInRecord(record) || !record.date || !record.participantIdentifier) return record
+
+    const hasCheckOut = records.some((item) => (
+      isCheckOutRecord(item)
+      && item.participantIdentifier === record.participantIdentifier
+      && item.date === record.date
+    ))
+    const finalStatus = hasCheckOut
+      ? 'selesai'
+      : record.date < today
+        ? 'cabut'
+        : null
+    if (finalStatus && record.finalStatus !== finalStatus) {
+      changed = true
+      return { ...record, finalStatus }
+    }
+    return record
+  })
+
+  if (changed && !saveList(storage, ATTENDANCE_STORAGE_KEY, evaluatedRecords)) {
+    return { ok: false, reason: 'storage-unavailable', records: evaluatedRecords }
+  }
+  return { ok: true, records: evaluatedRecords, changed }
 }
 
 export function readLeaveRequests(storage = globalThis.localStorage) {
@@ -152,6 +219,7 @@ export function logAttendanceAttempt(participantIdentifier, kind, details = {}, 
 
 export function recordAttendance(participant, {
   source = 'qr',
+  type = null,
   timestamp = new Date(),
   distanceMeters = null,
   storage = globalThis.localStorage,
@@ -160,37 +228,38 @@ export function recordAttendance(participant, {
   if (!participantIdentifier || !storage) return { ok: false, reason: 'storage-unavailable' }
   if (!getAttendanceSchedule(timestamp)) return { ok: false, reason: 'non-working-day' }
 
-  const records = readAttendanceRecords(storage)
+  const evaluation = evaluateAttendanceRecords(timestamp, storage)
+  if (!evaluation.ok) return evaluation
+  const records = evaluation.records
   const date = formatLocalDate(timestamp)
 
-  // Check existing records for this participant today
   const todayRecords = records.filter((record) => (
     record.participantIdentifier === participantIdentifier
     && record.date === date
   ))
 
-  const hasCheckIn = todayRecords.some((r) => r.type === 'check-in')
-  const hasCheckOut = todayRecords.some((r) => r.type === 'check-out')
+  const checkInRecord = todayRecords.find(isCheckInRecord)
+  const hasCheckIn = Boolean(checkInRecord)
+  const hasCheckOut = todayRecords.some(isCheckOutRecord)
 
-  // Determine scan type
   let scanType
-  if (!hasCheckIn) {
-    scanType = 'check-in'
-  } else if (!hasCheckOut) {
-    scanType = 'check-out'
-  } else {
-    // Both already recorded
+  if (type !== null && !['check-in', 'check-out'].includes(type)) {
+    return { ok: false, reason: 'invalid-type' }
+  }
+  scanType = type || (!hasCheckIn ? 'check-in' : 'check-out')
+
+  if ((scanType === 'check-in' && hasCheckIn) || (scanType === 'check-out' && hasCheckOut)) {
     return { ok: false, reason: 'duplicate' }
   }
+  if (scanType === 'check-out' && !hasCheckIn) return { ok: false, reason: 'check-in-required' }
+  if (scanType === 'check-out' && !isAttendanceCheckOutAvailable(timestamp)) {
+    return { ok: false, reason: 'checkout-not-open' }
+  }
 
-  // For check-out, calculate work duration
   let workMinutes = null
-  if (scanType === 'check-out' && hasCheckIn) {
-    const checkInRecord = todayRecords.find((r) => r.type === 'check-in')
-    if (checkInRecord?.scannedAt) {
-      const checkInTime = new Date(checkInRecord.scannedAt)
-      workMinutes = Math.round((timestamp.getTime() - checkInTime.getTime()) / 60000)
-    }
+  if (scanType === 'check-out' && checkInRecord?.scannedAt) {
+    const checkInTime = new Date(checkInRecord.scannedAt)
+    workMinutes = Math.round((timestamp.getTime() - checkInTime.getTime()) / 60000)
   }
 
   const timingStatus = scanType === 'check-in' ? getAttendanceTimingStatus(timestamp) : 'check-out'
@@ -209,7 +278,12 @@ export function recordAttendance(participant, {
     workMinutes,
   }
 
-  if (!saveList(storage, ATTENDANCE_STORAGE_KEY, [...records, record])) {
+  const updatedRecords = scanType === 'check-out'
+    ? records.map((item) => (
+      item === checkInRecord ? { ...item, finalStatus: 'selesai' } : item
+    ))
+    : records
+  if (!saveList(storage, ATTENDANCE_STORAGE_KEY, [...updatedRecords, record])) {
     return { ok: false, reason: 'storage-unavailable' }
   }
   return { ok: true, record, scanType, workMinutes }
@@ -283,16 +357,16 @@ export function markAttendanceAlertReviewed(alertId, storage = globalThis.localS
 }
 
 function getWeekdayDates(start, end) {
-  const firstDay = new Date(`${start}T12:00:00`)
-  const lastDay = new Date(`${end}T12:00:00`)
+  const firstDay = new Date(`${start}T00:00:00.000Z`)
+  const lastDay = new Date(`${end}T00:00:00.000Z`)
   if (Number.isNaN(firstDay.getTime()) || Number.isNaN(lastDay.getTime()) || firstDay > lastDay) return []
 
   const dates = []
-  for (const cursor = new Date(firstDay); cursor <= lastDay; cursor.setDate(cursor.getDate() + 1)) {
-    if (cursor.getDay() !== 0 && cursor.getDay() !== 6) {
-      const year = cursor.getFullYear()
-      const month = String(cursor.getMonth() + 1).padStart(2, '0')
-      const day = String(cursor.getDate()).padStart(2, '0')
+  for (const cursor = new Date(firstDay); cursor <= lastDay; cursor.setUTCDate(cursor.getUTCDate() + 1)) {
+    if (cursor.getUTCDay() !== 0 && cursor.getUTCDay() !== 6) {
+      const year = cursor.getUTCFullYear()
+      const month = String(cursor.getUTCMonth() + 1).padStart(2, '0')
+      const day = String(cursor.getUTCDate()).padStart(2, '0')
       dates.push(`${year}-${month}-${day}`)
     }
   }
@@ -301,7 +375,9 @@ function getWeekdayDates(start, end) {
 
 export function getParticipantAttendanceSummary(participant, records, leaveRequests, now = new Date()) {
   const identifier = getParticipantIdentifier(participant)
-  const participantRecords = records.filter((record) => record.participantIdentifier === identifier)
+  const participantRecords = records.filter((record) => (
+    record.participantIdentifier === identifier && isCheckInRecord(record)
+  ))
   const participantLeaves = leaveRequests.filter((request) => (
     request.participantIdentifier === identifier && request.status === 'approved'
   ))
@@ -317,15 +393,15 @@ export function getParticipantAttendanceSummary(participant, records, leaveReque
   })
   const start = participant.startDate || participantRecords.map((record) => record.date).sort()[0] || formatLocalDate(now)
   const end = participant.endDate && participant.endDate < formatLocalDate(now) ? participant.endDate : formatLocalDate(now)
-  const startDate = new Date(`${start}T12:00:00`)
-  const endDate = new Date(`${end}T12:00:00`)
+  const startDate = new Date(`${start}T00:00:00.000Z`)
+  const endDate = new Date(`${end}T00:00:00.000Z`)
   let scheduledDays = 0
 
   if (!Number.isNaN(startDate.getTime()) && !Number.isNaN(endDate.getTime()) && startDate <= endDate) {
     const cursor = new Date(startDate)
     while (cursor <= endDate) {
-      if (cursor.getDay() !== 0 && cursor.getDay() !== 6) scheduledDays += 1
-      cursor.setDate(cursor.getDate() + 1)
+      if (cursor.getUTCDay() !== 0 && cursor.getUTCDay() !== 6) scheduledDays += 1
+      cursor.setUTCDate(cursor.getUTCDate() + 1)
     }
   }
 
@@ -343,10 +419,56 @@ export function getParticipantAttendanceSummary(participant, records, leaveReque
   }
 }
 
-export function getParticipantDayStatus(participant, records, leaveRequests, date = new Date()) {
+export function getParticipantDayAttendance(participant, records, date = new Date(), now = new Date()) {
   const dateKey = formatLocalDate(date)
   const identifier = getParticipantIdentifier(participant)
-  const record = records.find((item) => item.participantIdentifier === identifier && item.date === dateKey)
+  const dayRecords = records.filter((record) => (
+    record.participantIdentifier === identifier && record.date === dateKey
+  ))
+  const checkIn = dayRecords.find(isCheckInRecord) || null
+  const checkOut = dayRecords.find(isCheckOutRecord) || null
+  const schedule = getAttendanceSchedule(date)
+  const nowDate = formatLocalDate(now)
+  const finalStatus = checkOut
+    ? 'selesai'
+    : checkIn?.finalStatus === 'cabut' || (checkIn && dateKey < nowDate)
+      ? 'cabut'
+      : checkIn
+        ? 'pending'
+        : null
+  const checkInStatus = checkIn
+    ? checkIn.status === ATTENDANCE_STATUS && checkIn.scannedAt
+      ? getAttendanceTimingStatus(new Date(checkIn.scannedAt))
+      : checkIn.status
+    : null
+
+  return {
+    date: dateKey,
+    schedule,
+    checkIn,
+    checkInStatus,
+    checkOut,
+    finalStatus,
+    canCheckIn: Boolean(schedule && !checkIn && dateKey === nowDate),
+    canCheckOut: Boolean(
+      schedule
+      && checkIn
+      && !checkOut
+      && finalStatus === 'pending'
+      && dateKey === nowDate
+      && isAttendanceCheckOutAvailable(now),
+    ),
+  }
+}
+
+export function getParticipantDayStatus(participant, records, leaveRequests, date = new Date(), now = new Date()) {
+  const dateKey = formatLocalDate(date)
+  const identifier = getParticipantIdentifier(participant)
+  const record = records.find((item) => (
+    item.participantIdentifier === identifier
+    && item.date === dateKey
+    && isCheckInRecord(item)
+  ))
   if (record) return record.status === 'on-time' ? 'hadir-tepat-waktu' : 'terlambat'
 
   const leave = leaveRequests.find((request) => (
@@ -359,8 +481,10 @@ export function getParticipantDayStatus(participant, records, leaveRequests, dat
 
   const schedule = getAttendanceSchedule(date)
   if (!schedule) return 'non-working-day'
-  if (dateKey < formatLocalDate(new Date())) return 'tidak-hadir'
-  const parts = getJakartaDateTimeParts(date)
+  const currentDate = formatLocalDate(now)
+  if (dateKey < currentDate) return 'tidak-hadir'
+  if (dateKey > currentDate) return 'belum-absen'
+  const parts = getJakartaDateTimeParts(now)
   if (Number(parts.hour) * 60 + Number(parts.minute) > schedule.startMinute) return 'terlambat'
   return 'belum-absen'
 }

@@ -1,14 +1,24 @@
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, CheckCircle2, ChevronDown, ClipboardCheck, ClipboardList, LogOut, Menu, Users, X } from 'lucide-react'
+import { ArrowRight, CheckCircle2, ChevronDown, ClipboardCheck, ClipboardList, LogOut, Menu, Users, X } from 'lucide-react'
 import { BrandMark } from './components/BrandMark'
 import { LandingHome } from './components/LandingHome'
 import { isCertificateAvailable } from './components/certificateUtils'
-import { getParticipantForSession, participantSessionStorageKey } from './components/participantAuth'
+import { getParticipantForSession, participantSessionStorageKey } from './features/participant-onboarding/participantAuth'
+import { ToastViewport } from './components/ToastViewport'
+import { showToast } from './components/toastEvents'
+import {
+  bootstrapPintarData,
+  completeParticipantProfile,
+  getCurrentParticipantAccount,
+  getAttendanceRecords,
+  logoutParticipantAccount,
+  updateParticipant as updateParticipantInApi,
+} from './services/pintarApi'
 
 const AdminPage = lazy(() => import('./components/AdminPage').then(({ AdminPage }) => ({ default: AdminPage })))
 const AdminLogin = lazy(() => import('./components/AdminLogin').then(({ AdminLogin }) => ({ default: AdminLogin })))
-const InternshipForm = lazy(() => import('./components/InternshipForm').then(({ InternshipForm }) => ({ default: InternshipForm })))
+const InternshipForm = lazy(() => import('./features/participant-onboarding/InternshipForm').then(({ InternshipForm }) => ({ default: InternshipForm })))
 const ParticipantsPage = lazy(() => import('./components/ParticipantsPage').then(({ ParticipantsPage }) => ({ default: ParticipantsPage })))
 const ParticipantDetail = lazy(() => import('./components/ParticipantDetail').then(({ ParticipantDetail }) => ({ default: ParticipantDetail })))
 const SuccessState = lazy(() => import('./components/SuccessState').then(({ SuccessState }) => ({ default: SuccessState })))
@@ -16,7 +26,7 @@ const IdCardPage = lazy(() => import('./components/IdCardPage').then(({ IdCardPa
 const CertificatePage = lazy(() => import('./components/CertificatePage').then(({ CertificatePage }) => ({ default: CertificatePage })))
 const CertificateDirectory = lazy(() => import('./components/CertificateDirectory').then(({ CertificateDirectory }) => ({ default: CertificateDirectory })))
 const AttendancePage = lazy(() => import('./components/AttendancePage').then(({ AttendancePage }) => ({ default: AttendancePage })))
-const ParticipantLogin = lazy(() => import('./components/ParticipantLogin').then(({ ParticipantLogin }) => ({ default: ParticipantLogin })))
+const ParticipantLogin = lazy(() => import('./features/participant-onboarding/ParticipantLogin').then(({ ParticipantLogin }) => ({ default: ParticipantLogin })))
 const ParticipantPage = lazy(() => import('./components/ParticipantPage').then(({ ParticipantPage }) => ({ default: ParticipantPage })))
 
 function PageLoadingFallback() {
@@ -34,6 +44,13 @@ const homeSections = [
   { label: 'Kontak', id: 'kontak' },
 ]
 
+const landingSections = [
+  { label: 'Beranda', id: 'beranda' },
+  { label: 'Peserta', id: 'peserta-terdata' },
+  { label: 'Aturan', id: 'informasi' },
+  { label: 'Absensi', id: 'absensi' },
+]
+
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
@@ -42,23 +59,25 @@ function withoutLegacyStudentNumber(participant) {
   return Object.fromEntries(Object.entries(participant).filter(([key]) => key !== 'studentNumber'))
 }
 
-const generateParticipantCode = (existingParticipants = []) => {
-  const currentYear = new Date().getFullYear()
-  const usedNumbers = existingParticipants
-    .map((p) => Number(String(p.participantCode || '').split('-').pop()))
-    .filter((v) => Number.isFinite(v))
-  const nextNumber = usedNumbers.length ? Math.max(...usedNumbers) + 1 : 1
-  return `MAGANG-${currentYear}-${String(nextNumber).padStart(3, '0')}`
-}
-
 function readParticipantSession() {
   try {
     const saved = window.sessionStorage.getItem(participantSessionStorageKey)
     const session = saved ? JSON.parse(saved) : null
-    return session?.role === 'participant' && typeof session.participantId === 'string' ? session : null
+    return session?.role === 'participant'
+      && (typeof session.userId === 'string' || typeof session.participantId === 'string')
+      ? session
+      : null
   } catch {
     return null
   }
+}
+
+function readCachedAttendanceRecords(storageKey) {
+  const saved = window.localStorage.getItem(storageKey)
+  if (!saved) return []
+  const records = JSON.parse(saved)
+  if (!Array.isArray(records)) throw new Error('Data absensi lokal tidak valid.')
+  return records
 }
 
 /**
@@ -71,6 +90,7 @@ function readParticipantSession() {
 function resolveInitialState(participants, participantSession) {
   const path = window.location.pathname
   const search = window.location.search
+  const participantHome = typeof participantSession?.participantId === 'string' ? 'participant' : 'participant-profile'
 
   // ── Attendance area (/absensi) ──────────────────────────────────────────
   if (path === '/absensi' || path.startsWith('/absensi/')) {
@@ -97,9 +117,15 @@ function resolveInitialState(participants, participantSession) {
     const code = decodeURIComponent(path.slice('/id-card/'.length))
     const cardParticipant = participants.find((p) => p.participantCode === code)
     // If logged-in participant tries to view someone else's card → back to portal
-    if (participantSession && cardParticipant?.id !== participantSession.participantId) {
-      window.history.replaceState({}, '', '/peserta')
-      return { area: 'participant', page: 'participant' }
+    if (participantSession) {
+      if (typeof participantSession.participantId !== 'string') {
+        window.history.replaceState({}, '', '/lengkapi-data')
+        return { area: 'participant', page: 'participant-profile' }
+      }
+      if (cardParticipant?.id !== participantSession.participantId) {
+        window.history.replaceState({}, '', '/peserta')
+        return { area: 'participant', page: 'participant' }
+      }
     }
     return {
       area: 'participant',
@@ -109,16 +135,41 @@ function resolveInitialState(participants, participantSession) {
 
   if (path === '/login') {
     if (participantSession) {
-      window.history.replaceState({}, '', '/peserta')
-      return { area: 'participant', page: 'participant' }
+      const target = participantHome === 'participant' ? '/peserta' : '/lengkapi-data'
+      window.history.replaceState({}, '', target)
+      return { area: 'participant', page: participantHome }
     }
+    return { area: 'participant', page: 'participant-login' }
+  }
+
+  if (path === '/buat-akun') {
+    if (participantSession) {
+      const target = participantHome === 'participant' ? '/peserta' : '/lengkapi-data'
+      window.history.replaceState({}, '', target)
+      return { area: 'participant', page: participantHome }
+    }
+    return { area: 'participant', page: 'participant-register' }
+  }
+
+  if (path === '/aktivasi') {
+    if (participantSession) {
+      const target = participantHome === 'participant' ? '/peserta' : '/lengkapi-data'
+      window.history.replaceState({}, '', target)
+      return { area: 'participant', page: participantHome }
+    }
+    return { area: 'participant', page: 'participant-activation' }
+  }
+
+  if (path === '/lengkapi-data') {
+    if (participantSession) return { area: 'participant', page: participantHome }
+    window.history.replaceState({}, '', '/login')
     return { area: 'participant', page: 'participant-login' }
   }
 
   if (path === '/peserta' || path.startsWith('/peserta/')) {
     if (participantSession) {
-      window.history.replaceState({}, '', '/peserta')
-      return { area: 'participant', page: 'participant' }
+      window.history.replaceState({}, '', participantHome === 'participant' ? '/peserta' : '/lengkapi-data')
+      return { area: 'participant', page: participantHome }
     }
     window.history.replaceState({}, '', '/login')
     return { area: 'participant', page: 'participant-login' }
@@ -126,12 +177,12 @@ function resolveInitialState(participants, participantSession) {
 
   // Root /
   if (participantSession) {
-    window.history.replaceState({}, '', '/peserta')
-    return { area: 'participant', page: 'participant' }
+    window.history.replaceState({}, '', participantHome === 'participant' ? '/peserta' : '/lengkapi-data')
+    return { area: 'participant', page: participantHome }
   }
 
   const params = new URLSearchParams(search)
-  const pageFromQuery = params.get('daftar') === 'magang' ? 'form' : 'welcome'
+  const pageFromQuery = params.get('daftar') === 'magang' ? 'participant-register' : 'welcome'
   return { area: 'participant', page: pageFromQuery }
 }
 
@@ -140,6 +191,8 @@ function resolveInitialState(participants, participantSession) {
 // ---------------------------------------------------------------------------
 
 function App() {
+  const reduceMotion = useReducedMotion()
+  const [splashVisible, setSplashVisible] = useState(true)
   // ── Shared state ──────────────────────────────────────────────────────────
   const [participants, setParticipants] = useState(() => {
     try {
@@ -150,8 +203,12 @@ function App() {
       return []
     }
   })
+  const initialParticipants = useRef(participants)
+  const attendanceUtilsRef = useRef(null)
+  const [apiReady, setApiReady] = useState(false)
 
-  const [participantSession, setParticipantSession] = useState(readParticipantSession)
+  const [participantSession, setParticipantSession] = useState(null)
+  const [participantAccount, setParticipantAccount] = useState(null)
 
   // area and page are always set together
   const [{ area, page }, setRoute] = useState(() => {
@@ -174,21 +231,162 @@ function App() {
   })
   const [certificateReturnPage, setCertificateReturnPage] = useState('detail')
   const [certificateAutoPrint, setCertificateAutoPrint] = useState(false)
-  const [participantsOpenedFromAdmin, setParticipantsOpenedFromAdmin] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [isScrolled, setIsScrolled] = useState(false)
+  const [activeLandingSection, setActiveLandingSection] = useState('beranda')
+  const pendingLandingSection = useRef(null)
   const [homeDropdownOpen, setHomeDropdownOpen] = useState(false)
   const homeMenuRef = useRef(null)
 
+  useEffect(() => {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const timer = window.setTimeout(() => setSplashVisible(false), reducedMotion ? 0 : 560)
+    return () => window.clearTimeout(timer)
+  }, [])
+
+  useEffect(() => {
+    if (!apiReady) return undefined
+
+    let cancelled = false
+    let hasShownConnectionError = false
+    const refreshAttendance = async () => {
+      try {
+        const data = await getAttendanceRecords()
+        if (!Array.isArray(data.records)) throw new Error('Bentuk data absensi dari API tidak valid.')
+        const cached = attendanceUtilsRef.current?.replaceAttendanceRecords(data.records)
+        if (!cached) throw new Error('Cache absensi belum siap.')
+        if (!cached.ok) throw new Error('Cache absensi lokal gagal diperbarui.')
+        if (hasShownConnectionError) showToast('Koneksi database kembali tersedia.', 'success')
+        hasShownConnectionError = false
+      } catch (error) {
+        if (cancelled) return
+        if (!hasShownConnectionError) {
+          showToast(`Pembaruan absensi dari database gagal: ${error instanceof Error ? error.message : String(error)}`, 'error')
+        }
+        hasShownConnectionError = true
+      }
+    }
+
+    const intervalId = window.setInterval(refreshAttendance, 60_000)
+    window.addEventListener('focus', refreshAttendance)
+    return () => {
+      cancelled = true
+      window.clearInterval(intervalId)
+      window.removeEventListener('focus', refreshAttendance)
+    }
+  }, [apiReady])
+
   // ── Persist participants ──────────────────────────────────────────────────
   useEffect(() => {
-    window.localStorage.setItem('pintar-participants', JSON.stringify(participants))
+    try {
+      window.localStorage.setItem('pintar-participants', JSON.stringify(participants))
+    } catch (error) {
+      showToast(`Cache data peserta gagal disimpan di browser: ${error instanceof Error ? error.message : String(error)}`, 'error')
+    }
   }, [participants])
+
+  useEffect(() => {
+    let cancelled = false
+
+    const bootstrap = async () => {
+      try {
+        const attendanceUtils = await import('./components/attendanceUtils')
+        attendanceUtilsRef.current = attendanceUtils
+        const data = await bootstrapPintarData(
+          initialParticipants.current,
+          readCachedAttendanceRecords(attendanceUtils.ATTENDANCE_STORAGE_KEY),
+        )
+        if (!Array.isArray(data.participants) || !Array.isArray(data.attendance)) {
+          throw new Error('Bentuk data dari API PINTAR tidak valid.')
+        }
+
+        const syncedParticipants = data.participants.map(withoutLegacyStudentNumber)
+        window.localStorage.setItem('pintar-participants', JSON.stringify(syncedParticipants))
+        const cachedAttendance = attendanceUtils.replaceAttendanceRecords(data.attendance)
+        if (!cachedAttendance.ok) throw new Error('Cache absensi lokal gagal diperbarui.')
+
+        if (cancelled) return
+        setParticipants(syncedParticipants)
+        setApiReady(true)
+        if (data.imported?.participants || data.imported?.attendance) {
+          showToast('Data lokal lama berhasil disalin ke database Laragon.', 'success')
+        }
+      } catch (error) {
+        if (cancelled) return
+        showToast(
+          `Database/API belum tersambung. Data cache tetap dapat dilihat, tetapi perubahan baru belum bisa disimpan. ${error instanceof Error ? error.message : String(error)}`,
+          'error',
+        )
+      }
+    }
+
+    bootstrap()
+    return () => { cancelled = true }
+  }, [])
+
+  useEffect(() => {
+    let cancelled = false
+    const storedSession = readParticipantSession()
+
+    const restoreSession = async () => {
+      try {
+        const account = await getCurrentParticipantAccount()
+        if (cancelled) return
+        if (account.user?.role !== 'participant') throw new Error('Sesi bukan akun peserta.')
+
+        const nextSession = {
+          role: 'participant',
+          userId: account.user.id,
+          participantId: account.participant?.id || null,
+        }
+        try {
+          window.sessionStorage.setItem(participantSessionStorageKey, JSON.stringify(nextSession))
+        } catch (error) {
+          showToast(`Penanda sesi browser gagal disimpan: ${error instanceof Error ? error.message : String(error)}`, 'error')
+        }
+        setParticipantAccount(account.user)
+        setParticipantSession(nextSession)
+        if (account.participant) {
+          setParticipants((current) => current.some((item) => item.id === account.participant.id)
+            ? current.map((item) => item.id === account.participant.id ? account.participant : item)
+            : [...current, account.participant])
+        }
+
+        const pathname = window.location.pathname
+        if (pathname === '/' || pathname === '/login' || pathname === '/buat-akun' || pathname === '/aktivasi' || pathname === '/peserta' || pathname === '/lengkapi-data') {
+          const target = account.participant ? '/peserta' : '/lengkapi-data'
+          window.history.replaceState({}, '', target)
+          setAreaAndPage('participant', account.participant ? 'participant' : 'participant-profile')
+        }
+      } catch (error) {
+        if (cancelled || !storedSession) return
+        try {
+          window.sessionStorage.removeItem(participantSessionStorageKey)
+        } catch (storageError) {
+          showToast(`Sesi lama tidak dapat dibersihkan: ${storageError instanceof Error ? storageError.message : String(storageError)}`, 'error')
+        }
+        setParticipantAccount(null)
+        setParticipantSession(null)
+        if (window.location.pathname === '/peserta' || window.location.pathname === '/lengkapi-data') {
+          window.history.replaceState({}, '', '/login')
+          setAreaAndPage('participant', 'participant-login')
+        }
+        if (error?.status !== 401) {
+          showToast(`Sesi peserta tidak dapat dipulihkan: ${error instanceof Error ? error.message : String(error)}`, 'error')
+        }
+      }
+    }
+
+    restoreSession()
+    return () => { cancelled = true }
+  }, [])
 
   // ── Browser back/forward ──────────────────────────────────────────────────
   useEffect(() => {
     const handlePopState = () => {
       const { pathname, search } = window.location
+      const session = participantSession
+      const participantHome = typeof session?.participantId === 'string' ? 'participant' : 'participant-profile'
 
       // Attendance area
       if (pathname === '/absensi' || pathname.startsWith('/absensi/')) {
@@ -221,11 +419,17 @@ function App() {
       if (cardMatch) {
         const code = decodeURIComponent(cardMatch[1])
         const found = participants.find((p) => p.participantCode === code)
-        const session = readParticipantSession()
-        if (session && found?.id !== session.participantId) {
-          window.history.replaceState({}, '', '/peserta')
-          setAreaAndPage('participant', 'participant')
-          return
+        if (session) {
+          if (typeof session.participantId !== 'string') {
+            window.history.replaceState({}, '', '/lengkapi-data')
+            setAreaAndPage('participant', 'participant-profile')
+            return
+          }
+          if (found?.id !== session.participantId) {
+            window.history.replaceState({}, '', '/peserta')
+            setAreaAndPage('participant', 'participant')
+            return
+          }
         }
         setSelectedParticipant(found || { participantCode: code, notFound: true })
         setAreaAndPage('participant', found ? 'id-card' : 'id-card-not-found')
@@ -233,19 +437,52 @@ function App() {
       }
 
       if (pathname === '/login') {
-        if (readParticipantSession()) {
-          window.history.replaceState({}, '', '/peserta')
-          setAreaAndPage('participant', 'participant')
+        if (session) {
+          const target = participantHome === 'participant' ? '/peserta' : '/lengkapi-data'
+          window.history.replaceState({}, '', target)
+          setAreaAndPage('participant', participantHome)
         } else {
           setAreaAndPage('participant', 'participant-login')
         }
         return
       }
 
+      if (pathname === '/buat-akun') {
+        if (session) {
+          const target = participantHome === 'participant' ? '/peserta' : '/lengkapi-data'
+          window.history.replaceState({}, '', target)
+          setAreaAndPage('participant', participantHome)
+        } else {
+          setAreaAndPage('participant', 'participant-register')
+        }
+        return
+      }
+
+      if (pathname === '/aktivasi') {
+        if (session) {
+          const target = participantHome === 'participant' ? '/peserta' : '/lengkapi-data'
+          window.history.replaceState({}, '', target)
+          setAreaAndPage('participant', participantHome)
+        } else {
+          setAreaAndPage('participant', 'participant-activation')
+        }
+        return
+      }
+
+      if (pathname === '/lengkapi-data') {
+        if (session) {
+          setAreaAndPage('participant', participantHome)
+        } else {
+          window.history.replaceState({}, '', '/login')
+          setAreaAndPage('participant', 'participant-login')
+        }
+        return
+      }
+
       if (pathname === '/peserta' || pathname.startsWith('/peserta/')) {
-        if (readParticipantSession()) {
-          window.history.replaceState({}, '', '/peserta')
-          setAreaAndPage('participant', 'participant')
+        if (session) {
+          window.history.replaceState({}, '', participantHome === 'participant' ? '/peserta' : '/lengkapi-data')
+          setAreaAndPage('participant', participantHome)
         } else {
           window.history.replaceState({}, '', '/login')
           setAreaAndPage('participant', 'participant-login')
@@ -254,18 +491,18 @@ function App() {
       }
 
       // Root /
-      if (readParticipantSession()) {
-        window.history.replaceState({}, '', '/peserta')
-        setAreaAndPage('participant', 'participant')
+      if (session) {
+        window.history.replaceState({}, '', participantHome === 'participant' ? '/peserta' : '/lengkapi-data')
+        setAreaAndPage('participant', participantHome)
         return
       }
       const params = new URLSearchParams(search)
-      setAreaAndPage('participant', params.get('daftar') === 'magang' ? 'form' : 'welcome')
+      setAreaAndPage('participant', params.get('daftar') === 'magang' ? 'participant-register' : 'welcome')
     }
 
     window.addEventListener('popstate', handlePopState)
     return () => window.removeEventListener('popstate', handlePopState)
-  }, [participants, adminAuthenticated, attendanceAuthenticated])
+  }, [participants, participantSession, adminAuthenticated, attendanceAuthenticated])
 
   // ── Scroll detection ──────────────────────────────────────────────────────
   useEffect(() => {
@@ -273,6 +510,41 @@ function App() {
     window.addEventListener('scroll', handleScroll)
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
+
+  useEffect(() => {
+    if (page !== 'welcome') return undefined
+    let frame = 0
+    const updateActiveSection = () => {
+      window.cancelAnimationFrame(frame)
+      frame = window.requestAnimationFrame(() => {
+        const pendingId = pendingLandingSection.current
+        const pendingElement = pendingId ? document.getElementById(pendingId) : null
+        const threshold = window.innerHeight * 0.38
+        if (pendingElement && pendingElement.getBoundingClientRect().top > threshold + 8) return
+        pendingLandingSection.current = null
+
+        let currentId = 'beranda'
+        landingSections.filter(({ id }) => id !== 'absensi').forEach(({ id }) => {
+          const section = document.getElementById(id)
+          if (section && section.getBoundingClientRect().top <= threshold) currentId = id
+        })
+        setActiveLandingSection(currentId)
+      })
+    }
+    const cancelPendingScrollTarget = () => { pendingLandingSection.current = null }
+    updateActiveSection()
+    window.addEventListener('scroll', updateActiveSection, { passive: true })
+    window.addEventListener('resize', updateActiveSection)
+    window.addEventListener('wheel', cancelPendingScrollTarget, { passive: true })
+    window.addEventListener('touchstart', cancelPendingScrollTarget, { passive: true })
+    return () => {
+      window.cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', updateActiveSection)
+      window.removeEventListener('resize', updateActiveSection)
+      window.removeEventListener('wheel', cancelPendingScrollTarget)
+      window.removeEventListener('touchstart', cancelPendingScrollTarget)
+    }
+  }, [page])
 
   // ── Home dropdown outside-click / escape ──────────────────────────────────
   useEffect(() => {
@@ -288,17 +560,37 @@ function App() {
   }, [homeDropdownOpen])
 
   // ── Participant actions ───────────────────────────────────────────────────
-  const handleSubmit = (participant) => {
-    const generatedCode = generateParticipantCode(participants)
-    const saved = {
-      ...withoutLegacyStudentNumber(participant),
-      id: crypto.randomUUID(),
-      participantCode: generatedCode,
-      photoBackground: participant.photoBackground || 'biru',
+  const handleCompleteProfile = async (participant) => {
+    if (!apiReady) {
+      showToast('Database belum tersambung. Nyalakan MySQL dan Laravel API sebelum menyimpan data peserta.', 'error')
+      return
     }
-    setParticipants((cur) => [...cur, saved])
-    setSelectedParticipant(saved)
-    setPage('success')
+    if (!participantSession?.userId) {
+      showToast('Masuk atau buat akun peserta sebelum melengkapi data.', 'error')
+      openParticipantLogin()
+      return
+    }
+
+    try {
+      const result = await completeParticipantProfile(withoutLegacyStudentNumber(participant))
+      const saved = result.participant
+      setParticipants((current) => current.some((item) => item.id === saved.id)
+        ? current.map((item) => item.id === saved.id ? saved : item)
+        : [...current, saved])
+      setParticipantAccount(result.user)
+      const nextSession = { role: 'participant', userId: result.user.id, participantId: saved.id }
+      setParticipantSession(nextSession)
+      try {
+        window.sessionStorage.setItem(participantSessionStorageKey, JSON.stringify(nextSession))
+      } catch (storageError) {
+        showToast(`Penanda sesi browser gagal disimpan: ${storageError instanceof Error ? storageError.message : String(storageError)}`, 'error')
+      }
+      setSelectedParticipant(saved)
+      setPage('success')
+      showToast('Data peserta berhasil dilengkapi dan disimpan ke database.', 'success')
+    } catch (error) {
+      showToast(`Data peserta gagal dilengkapi: ${error instanceof Error ? error.message : String(error)}`, 'error')
+    }
   }
 
   const openIdCard = (participant) => {
@@ -307,10 +599,20 @@ function App() {
     setAreaAndPage('participant', 'id-card')
   }
 
-  const updateParticipant = (updated) => {
-    const participant = withoutLegacyStudentNumber(updated)
-    setParticipants((cur) => cur.map((p) => (p.id === participant.id ? participant : p)))
-    setSelectedParticipant(participant)
+  const updateParticipant = async (updated) => {
+    if (!apiReady) {
+      showToast('Database belum tersambung. Perubahan data peserta belum bisa disimpan.', 'error')
+      return
+    }
+
+    try {
+      const participant = await updateParticipantInApi(withoutLegacyStudentNumber(updated))
+      setParticipants((cur) => cur.map((p) => (p.id === participant.id ? participant : p)))
+      setSelectedParticipant(participant)
+      showToast('Perubahan data peserta berhasil disimpan ke database.', 'success')
+    } catch (error) {
+      showToast(`Perubahan data peserta gagal disimpan: ${error instanceof Error ? error.message : String(error)}`, 'error')
+    }
   }
 
   const openCertificate = (participant, returnPage, autoPrint = false) => {
@@ -321,36 +623,63 @@ function App() {
     setPage('certificate')
   }
 
-  const startParticipantSession = (participant) => {
-    const nextSession = { role: 'participant', participantId: participant.id }
+  const startParticipantSession = (account) => {
+    if (!account?.user?.id) throw new Error('Respons akun peserta dari server tidak valid.')
+    const participant = account.participant || null
+    const nextSession = {
+      role: 'participant',
+      userId: account.user.id,
+      participantId: participant?.id || null,
+    }
     try {
       window.sessionStorage.setItem(participantSessionStorageKey, JSON.stringify(nextSession))
-    } catch (err) {
-      throw new Error(`Sesi gagal disimpan di browser: ${err instanceof Error ? err.message : String(err)}`)
+    } catch (error) {
+      showToast(`Penanda sesi browser gagal disimpan: ${error instanceof Error ? error.message : String(error)}`, 'error')
     }
+    setParticipantAccount(account.user)
     setParticipantSession(nextSession)
-    window.history.pushState({}, '', '/peserta')
-    setAreaAndPage('participant', 'participant')
+    if (participant) {
+      setParticipants((current) => current.some((item) => item.id === participant.id)
+        ? current.map((item) => item.id === participant.id ? participant : item)
+        : [...current, participant])
+    }
+    const target = participant ? '/peserta' : '/lengkapi-data'
+    window.history.pushState({}, '', target)
+    setAreaAndPage('participant', participant ? 'participant' : 'participant-profile')
   }
 
-  const logoutParticipant = () => {
-    let storageError = null
+  const logoutParticipant = async () => {
+    try {
+      await logoutParticipantAccount()
+    } catch (error) {
+      if (error?.status !== 401) {
+        showToast(`Keluar dari Portal Peserta gagal: ${error instanceof Error ? error.message : String(error)}`, 'error')
+        return
+      }
+    }
+
     try {
       window.sessionStorage.removeItem(participantSessionStorageKey)
-    } catch (err) {
-      storageError = err
+    } catch (error) {
+      showToast(`Penanda sesi browser gagal dihapus: ${error instanceof Error ? error.message : String(error)}`, 'error')
     }
+    setParticipantAccount(null)
     setParticipantSession(null)
     window.history.pushState({}, '', '/login')
     setAreaAndPage('participant', 'participant-login')
-    if (storageError) window.alert('Sesi tidak dapat dihapus dari penyimpanan browser. Tutup tab ini dan bersihkan data situs sebelum menggunakan perangkat bersama.')
   }
 
   // ── Participant-area navigation ───────────────────────────────────────────
+  const goToParticipantArea = () => {
+    const hasProfile = typeof participantSession?.participantId === 'string'
+    const target = hasProfile ? '/peserta' : '/lengkapi-data'
+    window.history.pushState({}, '', target)
+    setAreaAndPage('participant', hasProfile ? 'participant' : 'participant-profile')
+  }
+
   const navigateToHome = () => {
     if (participantSession) {
-      window.history.pushState({}, '', '/peserta')
-      setAreaAndPage('participant', 'participant')
+      goToParticipantArea()
       return
     }
     window.history.pushState({}, '', '/')
@@ -367,8 +696,7 @@ function App() {
 
   const scrollToHomeSection = (sectionId) => {
     if (participantSession) {
-      window.history.pushState({}, '', '/peserta')
-      setAreaAndPage('participant', 'participant')
+      goToParticipantArea()
       return
     }
     setHomeDropdownOpen(false)
@@ -383,12 +711,35 @@ function App() {
 
   const openParticipantLogin = () => {
     if (participantSession) {
-      window.history.pushState({}, '', '/peserta')
-      setAreaAndPage('participant', 'participant')
+      goToParticipantArea()
       return
     }
     window.history.pushState({}, '', '/login')
     setAreaAndPage('participant', 'participant-login')
+  }
+
+  const openParticipantActivation = () => {
+    if (participantSession) {
+      goToParticipantArea()
+      return
+    }
+    window.history.pushState({}, '', '/aktivasi')
+    setAreaAndPage('participant', 'participant-activation')
+  }
+
+  const openParticipantRegistration = () => {
+    if (participantSession) {
+      goToParticipantArea()
+      return
+    }
+    window.history.pushState({}, '', '/buat-akun')
+    setAreaAndPage('participant', 'participant-register')
+  }
+
+  const openAttendancePortal = () => {
+    setMobileMenuOpen(false)
+    window.history.pushState({}, '', '/absensi')
+    setAreaAndPage('attendance', 'attendance-login')
   }
 
   // ── Admin actions ─────────────────────────────────────────────────────────
@@ -396,6 +747,7 @@ function App() {
     setAdminAuthenticated(true)
     window.history.pushState({}, '', '/admin/dashboard')
     setAreaAndPage('admin', 'admin-dashboard')
+    showToast('Berhasil masuk ke dashboard admin.', 'success')
   }
 
   const logoutAdmin = () => {
@@ -409,6 +761,7 @@ function App() {
     setAttendanceAuthenticated(true)
     window.history.pushState({}, '', '/absensi/scan')
     setAreaAndPage('attendance', 'attendance-scan')
+    showToast('Area absensi siap digunakan.', 'success')
   }
 
   const logoutAttendance = () => {
@@ -423,7 +776,7 @@ function App() {
   // ── Render helpers ────────────────────────────────────────────────────────
   const headerBase = `sticky top-4 z-20 mx-4 flex w-[calc(100%-2rem)] items-center justify-between rounded-full border px-4 py-3 transition-all duration-300 sm:top-5 sm:mx-6 sm:w-[calc(100%-3rem)] sm:px-6 lg:mx-10 lg:w-[calc(100%-5rem)] lg:px-8`
   const isLandingPage = page === 'welcome'
-  const landingHeaderBase = 'sticky top-3 z-20 mx-auto flex w-[calc(100%-2rem)] max-w-7xl items-center justify-between rounded-full border px-4 py-2.5 transition-all duration-300 sm:top-4 sm:w-[calc(100%-3rem)] sm:px-6 lg:px-10'
+  const landingHeaderBase = 'fixed left-1/2 top-3 z-50 w-[calc(100%-1rem)] max-w-7xl -translate-x-1/2 rounded-full border border-white/25 bg-[#0b253b]/32 shadow-[0_10px_32px_rgba(4,21,34,0.20)] backdrop-blur-xl backdrop-saturate-150 sm:top-4 sm:w-[calc(100%-2rem)]'
   const headerScroll = isLandingPage
     ? isScrolled
       ? 'border-white/35 bg-white/50 shadow-[0_8px_24px_rgba(14,42,66,0.08)] backdrop-blur-xl backdrop-saturate-150'
@@ -444,6 +797,8 @@ function App() {
   if (area === 'attendance') {
     return (
       <main className="min-h-screen overflow-hidden bg-[#f3f4f6] text-[#222c35]">
+        <ToastViewport />
+        {splashVisible && <div aria-hidden="true" className="initial-splash"><img alt="Pelindo Regional 1 Dumai" height={108} src="/pelindo-logo.webp" width={324} /></div>}
         {(page !== 'attendance-login' && attendanceAuthenticated) && (
           <header className={`${headerBase} ${headerScroll}`}>
             <BrandMark />
@@ -481,7 +836,7 @@ function App() {
 
         {page === 'attendance-scan' && attendanceAuthenticated && (
           <section className="page-shell max-w-7xl">
-            <AttendancePage participants={participants} />
+            <AttendancePage onBack={logoutAttendance} participants={participants} />
           </section>
         )}
         </Suspense>
@@ -500,6 +855,8 @@ function App() {
   if (area === 'admin') {
     return (
       <main className={`min-h-screen overflow-hidden text-[#222c35] ${adminAuthenticated ? 'admin-area-shell' : 'bg-[#f3f4f6]'}`}>
+        <ToastViewport />
+        {splashVisible && <div aria-hidden="true" className="initial-splash"><img alt="Pelindo Regional 1 Dumai" height={108} src="/pelindo-logo.webp" width={324} /></div>}
         {(page !== 'admin-login' && adminAuthenticated) && (
           <header className={`${headerBase} admin-area-header`}>
             <BrandMark />
@@ -533,7 +890,7 @@ function App() {
           <AdminPage
             participants={participants}
             onBack={logoutAdmin}
-            onOpenParticipants={() => { setParticipantsOpenedFromAdmin(true); setPage('participants') }}
+            onOpenParticipants={() => setPage('participants')}
             onUpdateParticipant={updateParticipant}
             onAdd={() => {
               // Navigating to form is a participant-area action
@@ -547,7 +904,7 @@ function App() {
         {page === 'participants' && adminAuthenticated && (
           <ParticipantsPage
             participants={participants}
-            onBack={() => setPage(participantsOpenedFromAdmin ? 'admin-dashboard' : 'admin-dashboard')}
+          onBack={() => setPage('admin-dashboard')}
             onAdd={() => {
               window.history.pushState({}, '', '/')
               setAreaAndPage('participant', 'form')
@@ -587,9 +944,38 @@ function App() {
   // ── PARTICIPANT AREA (default) ───────────────────────────────────────────────
   // ---------------------------------------------------------------------------
   return (
-    <main className="min-h-screen overflow-hidden bg-[#f3f4f6] text-[#222c35]">
-      {page !== 'participant-login' && (
-      <header className={`${isLandingPage ? landingHeaderBase : headerBase} ${headerScroll}`}>
+    <main className={page === 'welcome' ? 'landing-app-shell' : 'relative min-h-screen overflow-hidden bg-[#f3f4f6] text-[#222c35]'}>
+      <ToastViewport />
+      {splashVisible && <div aria-hidden="true" className="initial-splash"><img alt="Pelindo Regional 1 Dumai" height={108} src="/pelindo-logo.webp" width={324} /></div>}
+      {page !== 'participant-login' && page !== 'participant-register' && page !== 'participant-activation' && page !== 'participant-profile' && page !== 'participant' && (isLandingPage ? (
+      <header className={landingHeaderBase}>
+        <div className="relative mx-auto grid h-16 grid-cols-[1fr_auto] items-center gap-3 px-3 sm:px-6 lg:h-[4.5rem] lg:grid-cols-[1fr_auto_1fr] lg:px-7">
+          <button aria-label="Kembali ke beranda" className="flex w-fit items-center gap-2.5 rounded-sm text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white" onClick={navigateToHome} type="button">
+            <span className="rounded-md bg-white px-2 py-1.5">
+              <img alt="Pelindo Regional 1 Dumai" className="block h-6 w-auto object-contain" height={108} src="/pelindo-logo.webp" width={324} />
+            </span>
+          </button>
+          <nav aria-label="Navigasi utama" className="hidden items-center gap-1 rounded-full border border-white/30 bg-[#17384f]/45 p-1.5 shadow-[0_8px_24px_rgba(4,21,34,.16),inset_0_1px_0_rgba(255,255,255,.2)] backdrop-blur-xl backdrop-saturate-150 lg:flex">
+            {landingSections.map((section) => {
+              const isActive = activeLandingSection === section.id
+              return <button aria-current={isActive ? 'location' : undefined} className={`relative rounded-full px-4 py-2 text-xs font-bold transition-colors duration-200 ${isActive ? 'text-white' : 'text-white/90 hover:bg-white/10 hover:text-white'}`} key={section.id} onClick={() => {
+                if (section.id === 'absensi') { openAttendancePortal(); return }
+                pendingLandingSection.current = section.id
+                setActiveLandingSection(section.id)
+                scrollToHomeSection(section.id)
+              }} type="button">{isActive && <motion.span className="absolute inset-0 z-0 rounded-full bg-[#16466b] shadow-[0_3px_10px_rgba(5,24,39,.2)]" layoutId="landing-nav-active" transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 340, damping: 32, mass: .8 }} />}<span className="relative z-10">{section.label}</span></button>
+            })}
+          </nav>
+          <div className="hidden items-center justify-self-end gap-4 lg:flex">
+            <button className="rounded-full px-3 py-2 text-sm font-bold text-white/90 transition hover:text-white" onClick={openParticipantLogin} type="button">Portal Peserta</button>
+            <button className="rounded-full bg-[#10293b] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#16466b]" onClick={openParticipantRegistration} type="button">Buat akun peserta</button>
+          </div>
+          <button aria-expanded={mobileMenuOpen} aria-label={mobileMenuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'} className="grid h-10 w-10 place-items-center justify-self-end rounded-md border border-white/35 bg-white/12 text-white backdrop-blur-md lg:hidden" onClick={() => setMobileMenuOpen((open) => !open)} type="button">{mobileMenuOpen ? <X size={19} /> : <Menu size={19} />}</button>
+          {mobileMenuOpen && <div className="absolute left-4 right-4 top-[calc(100%-1px)] z-50 rounded-b-xl border border-t-0 border-[#dfe3e7] bg-white p-3 text-[#222c35] shadow-lg lg:hidden"><nav aria-label="Navigasi mobile" className="flex flex-col">{landingSections.map((section) => <button className="rounded-lg px-3 py-3 text-left text-sm font-semibold text-[#526779] hover:bg-[#f3f4f6]" key={section.id} onClick={() => section.id === 'absensi' ? openAttendancePortal() : scrollToHomeSection(section.id)} type="button">{section.label}</button>)}</nav><div className="mt-2 grid gap-2 border-t border-[#dfe3e7] pt-3"><button className="rounded-lg border border-[#dfe3e7] px-4 py-3 text-sm font-bold text-[#16466b]" onClick={() => { setMobileMenuOpen(false); openParticipantLogin() }} type="button">Portal Peserta</button><button className="rounded-lg bg-[#16466b] px-4 py-3 text-sm font-bold text-white" onClick={() => { setMobileMenuOpen(false); openParticipantRegistration() }} type="button">Buat akun peserta</button><button className="rounded-lg px-4 py-3 text-left text-sm font-semibold text-[#526779]" onClick={() => { setMobileMenuOpen(false); openParticipantActivation() }} type="button">Aktivasi akun lama</button></div></div>}
+        </div>
+      </header>
+      ) : (
+      <header className={`${headerBase} ${headerScroll}`}>
         <BrandMark />
         <button
           aria-label={mobileMenuOpen ? 'Tutup menu' : 'Buka menu'}
@@ -662,20 +1048,25 @@ function App() {
           </button>
         </div>
       </header>
-      )}
+      ))}
 
       {/* ── Page content ── */}
       <Suspense fallback={<PageLoadingFallback />}>
-      {page === 'welcome' && <LandingHome onStart={() => setPage('form')} participants={participants} />}
+      {page === 'welcome' && <LandingHome onAdmin={() => { window.history.pushState({}, '', '/admin'); setAreaAndPage('admin', 'admin-login') }} onPortal={openParticipantLogin} onStart={openParticipantRegistration} participants={participants} />}
 
-      {page === 'participant-login' && (
+      {(page === 'participant-login' || page === 'participant-register' || page === 'participant-activation') && (
         <ParticipantLogin
+          key={page}
+          initialMode={page === 'participant-register' ? 'register' : page === 'participant-activation' ? 'activate' : 'login'}
           onAdminLogin={() => {
             window.history.pushState({}, '', '/admin')
             setAreaAndPage('admin', 'admin-login')
           }}
           onBack={navigateToHome}
           onLogin={startParticipantSession}
+          onRequestActivation={openParticipantActivation}
+          onRequestRegistration={openParticipantRegistration}
+          onSwitchToLogin={openParticipantLogin}
           participants={participants}
         />
       )}
@@ -685,6 +1076,7 @@ function App() {
           ? <ParticipantPage onLogout={logoutParticipant} participant={activeParticipant} participantId={participantSession.participantId} />
           : (
             <ParticipantLogin
+              initialMode="login"
               onAdminLogin={() => {
                 window.history.pushState({}, '', '/admin')
                 setAreaAndPage('admin', 'admin-login')
@@ -696,33 +1088,34 @@ function App() {
           )
       )}
 
-      {page === 'form' && (
+      {page === 'participant-profile' && participantSession?.userId && (
         <section className="page-shell max-w-3xl">
           <button
             className="mb-8 inline-flex items-center gap-2 text-sm font-bold text-[#737a81] transition hover:text-[#222c35]"
-            onClick={() => { window.history.pushState({}, '', '/'); setPage('welcome') }}
+            onClick={logoutParticipant}
             type="button"
           >
-            <ArrowLeft size={16} /> Kembali
+            <LogOut size={16} /> Keluar
           </button>
           <div className="mb-9 flex items-end justify-between gap-6">
             <div>
               <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#2f5a84]">
-                <ClipboardList size={15} /> Form peserta
+                <ClipboardList size={15} /> Tahap 2 dari 2
               </div>
-              <p className="mt-3 text-base text-[#757c83]">Data ini membantu pembimbing mengenal dan mendampingi kamu.</p>
+              <h1 className="text-3xl font-extrabold tracking-[-0.05em] text-[#222c35]">Lengkapi data peserta</h1>
+              <p className="mt-3 text-base text-[#757c83]">Akun {participantAccount?.email} berhasil dibuat. Lengkapi profil agar dapat menggunakan Portal Peserta.</p>
             </div>
             <div className="hidden items-center gap-2 text-right text-xs font-bold text-[#2f5a84] sm:flex">
-              <CheckCircle2 size={17} /> 1 dari 1 langkah
+              <CheckCircle2 size={17} /> Akun siap
             </div>
           </div>
-          <InternshipForm onSubmit={handleSubmit} />
+          <InternshipForm initialEmail={participantAccount?.email || ''} onSubmit={handleCompleteProfile} />
         </section>
       )}
 
       {page === 'success' && (
         <SuccessState
-          onBack={() => { window.history.pushState({}, '', '/'); setPage('welcome') }}
+          onBack={goToParticipantArea}
           onViewIdCard={() => openIdCard(selectedParticipant)}
           participant={selectedParticipant}
         />
@@ -760,6 +1153,7 @@ function App() {
 
       {page === 'certificates' && (
         <CertificateDirectory
+          onBack={() => { window.history.pushState({}, '', '/'); setPage('welcome') }}
           participants={participants}
           onPreview={(p) => openCertificate(p, 'certificates')}
           onPrint={(p) => openCertificate(p, 'certificates', true)}
@@ -767,7 +1161,13 @@ function App() {
       )}
       </Suspense>
 
-      {page !== 'participant-login' && <footer className="mx-auto flex w-full max-w-7xl justify-between border-t border-[#dbdfe3] px-6 py-5 text-xs text-[#626c75] lg:px-10" id="kontak">
+      {page === 'welcome' ? <footer className="border-t border-[#dfe3e7] bg-white" id="kontak">
+        <div className="mx-auto grid w-full max-w-7xl gap-8 px-4 py-10 sm:px-8 md:grid-cols-[1fr_auto] md:items-center lg:px-10">
+          <div><p className="text-lg font-extrabold tracking-[-0.04em] text-[#222c35]">PINTAR</p><p className="mt-2 max-w-lg text-sm leading-6 text-[#626c75]">Pelindo Internship &amp; Talent Administration Resource untuk pendataan dan administrasi peserta magang.</p></div>
+          <nav aria-label="Navigasi footer" className="flex flex-wrap gap-x-5 gap-y-3 text-sm font-semibold text-[#526779]"><button className="hover:text-[#16466b]" onClick={openParticipantRegistration} type="button">Buat akun peserta</button><button className="hover:text-[#16466b]" onClick={openParticipantActivation} type="button">Aktivasi akun lama</button><button className="hover:text-[#16466b]" onClick={openParticipantLogin} type="button">Portal Peserta</button><button className="hover:text-[#16466b]" onClick={() => { window.history.pushState({}, '', '/admin'); setAreaAndPage('admin', 'admin-login') }} type="button">Admin</button><button className="hover:text-[#16466b]" onClick={openAttendancePortal} type="button">Absensi</button></nav>
+          <div className="flex justify-between border-t border-[#dfe3e7] pt-4 text-xs text-[#626c75] md:col-span-2"><span>© 2026 Pelindo Internship</span><span>Data kamu kami jaga.</span></div>
+        </div>
+      </footer> : page !== 'participant-login' && page !== 'participant-register' && page !== 'participant-activation' && page !== 'participant-profile' && <footer className="mx-auto flex w-full max-w-7xl justify-between border-t border-[#dbdfe3] px-6 py-5 text-xs text-[#626c75] lg:px-10" id="kontak">
         <span>© 2024 Pelindo Internship</span>
         <span>Data kamu kami jaga.</span>
       </footer>}

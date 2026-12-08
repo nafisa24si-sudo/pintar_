@@ -4,7 +4,10 @@ import { CertificateDirectory } from './CertificateDirectory'
 import { CertificatePage } from './CertificatePage'
 import { isCertificateAvailable } from './certificateUtils'
 import {
+  evaluateAttendanceRecords,
   formatLocalDate,
+  getJakartaDateTimeParts,
+  getParticipantDayAttendance,
   getParticipantAttendanceSummary,
   getParticipantDayStatus,
   getParticipantIdentifier,
@@ -14,8 +17,22 @@ import {
 } from './attendanceUtils'
 import { createParticipantReportXlsx } from './participantReportUtils'
 import { IdCardFrame } from './IdCardPage'
+import { showToast } from './toastEvents'
+
+function formatAttendanceTime(value) {
+  if (!value) return '-'
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return '-'
+  return new Intl.DateTimeFormat('id-ID', {
+    timeZone: 'Asia/Jakarta',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(date) + ' WIB'
+}
 
 export function AdminPage({ participants, onBack, onOpenParticipants, onUpdateParticipant, onLogout }) {
+  const initialJakartaDate = getJakartaDateTimeParts(new Date())
   const [activeSection, setActiveSection] = useState('dashboard')
   const [selectedCardId, setSelectedCardId] = useState(participants[0]?.id ?? null)
   const [searchQuery, setSearchQuery] = useState('')
@@ -29,22 +46,36 @@ export function AdminPage({ participants, onBack, onOpenParticipants, onUpdatePa
   const [editingParticipant, setEditingParticipant] = useState(null)
   const [editData, setEditData] = useState(null)
   const [attendanceRecords, setAttendanceRecords] = useState(() => readAttendanceRecords())
+  const [attendanceNow, setAttendanceNow] = useState(() => new Date())
+  const [attendanceError, setAttendanceError] = useState('')
   const [leaveRequests, setLeaveRequests] = useState(() => readLeaveRequests())
   const [reportsTab, setReportsTab] = useState('participants')
-  const [rekapYear, setRekapYear] = useState(String(new Date().getFullYear()))
-  const [rekapMonth, setRekapMonth] = useState(String(new Date().getMonth()))
+  const [rekapYear, setRekapYear] = useState(initialJakartaDate.year)
+  const [rekapMonth, setRekapMonth] = useState(String(Number(initialJakartaDate.month) - 1))
   const [selectedAttendanceParticipantId, setSelectedAttendanceParticipantId] = useState(null)
 
   useEffect(() => {
     const refreshAttendance = () => {
-      setAttendanceRecords(readAttendanceRecords())
+      const now = new Date()
+      setAttendanceNow(now)
+      const evaluation = evaluateAttendanceRecords(now)
+      if (evaluation.ok) {
+        setAttendanceRecords(evaluation.records)
+        setAttendanceError('')
+      } else {
+        setAttendanceRecords(readAttendanceRecords())
+        setAttendanceError('Status akhir absensi gagal diperbarui. Periksa ruang penyimpanan browser.')
+      }
       setLeaveRequests(readLeaveRequests())
     }
     window.addEventListener('pintar-attendance-updated', refreshAttendance)
     window.addEventListener('storage', refreshAttendance)
+    const intervalId = window.setInterval(refreshAttendance, 30_000)
+    refreshAttendance()
     return () => {
       window.removeEventListener('pintar-attendance-updated', refreshAttendance)
       window.removeEventListener('storage', refreshAttendance)
+      window.clearInterval(intervalId)
     }
   }, [])
 
@@ -80,10 +111,12 @@ export function AdminPage({ participants, onBack, onOpenParticipants, onUpdatePa
   const completedParticipants = participants.filter(isCompletedParticipant)
   const idCardAvailable = participants.filter((participant) => participant.participantCode || participant.photo).length
   const idCardUnavailable = Math.max(totalParticipants - idCardAvailable, 0)
-  const todayDate = formatLocalDate(new Date())
+  const todayDate = formatLocalDate(attendanceNow)
   const todayAttendance = attendanceRecords.filter((record) => record.date === todayDate)
   const activeIdentifiers = new Set(activeParticipants.map(getParticipantIdentifier))
-  const todayActiveRecords = todayAttendance.filter((record) => activeIdentifiers.has(record.participantIdentifier))
+  const todayActiveRecords = todayAttendance.filter((record) => (
+    record.type !== 'check-out' && activeIdentifiers.has(record.participantIdentifier)
+  ))
   const todayApprovedRequests = leaveRequests.filter((request) => (
     request.date <= todayDate
     && (request.endDate || request.date) >= todayDate
@@ -94,29 +127,31 @@ export function AdminPage({ participants, onBack, onOpenParticipants, onUpdatePa
   const todayApprovedSick = todayApprovedRequests.filter((request) => request.type === 'sakit')
   const todayStatuses = activeParticipants.map((participant) => ({
     participant,
-    status: getParticipantDayStatus(participant, attendanceRecords, leaveRequests),
+    status: getParticipantDayStatus(participant, attendanceRecords, leaveRequests, attendanceNow, attendanceNow),
   }))
   const todayOnTime = todayActiveRecords.filter((record) => record.status === 'on-time').length
   const todayLate = todayStatuses.filter(({ status }) => status === 'terlambat').length
   const todayNotCheckedIn = todayStatuses.filter(({ status }) => status === 'belum-absen').length
 
   const weeklyAttendance = useMemo(() => {
-    const today = new Date()
+    const todayKey = formatLocalDate(attendanceNow)
+    const today = new Date(`${todayKey}T00:00:00.000Z`)
     const monday = new Date(today)
-    monday.setHours(12, 0, 0, 0)
-    monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7))
+    monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7))
     return Array.from({ length: 5 }, (_, index) => {
       const day = new Date(monday)
-      day.setDate(monday.getDate() + index)
-      const date = formatLocalDate(day)
-      const count = attendanceRecords.filter((record) => record.date === date).length
+      day.setUTCDate(monday.getUTCDate() + index)
+      const date = `${day.getUTCFullYear()}-${String(day.getUTCMonth() + 1).padStart(2, '0')}-${String(day.getUTCDate()).padStart(2, '0')}`
+      const count = attendanceRecords.filter((record) => (
+        record.date === date && record.type !== 'check-out'
+      )).length
       return {
         date,
-        label: new Intl.DateTimeFormat('id-ID', { weekday: 'short', timeZone: 'Asia/Jakarta' }).format(day),
+        label: new Intl.DateTimeFormat('id-ID', { weekday: 'short', timeZone: 'Asia/Jakarta' }).format(new Date(`${date}T12:00:00+07:00`)),
         count,
       }
     })
-  }, [attendanceRecords])
+  }, [attendanceRecords, attendanceNow])
 
   const disciplineLeaders = useMemo(() => participants
     .map((participant) => ({
@@ -186,18 +221,18 @@ export function AdminPage({ participants, onBack, onOpenParticipants, onUpdatePa
   const monthlyAttendance = useMemo(() => {
     const year = Number(rekapYear)
     const month = Number(rekapMonth)
-    const daysInMonth = new Date(year, month + 1, 0).getDate()
-    const today = formatLocalDate(new Date())
+    const daysInMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate()
+    const today = formatLocalDate(attendanceNow)
+    const monthKey = `${year}-${String(month + 1).padStart(2, '0')}`
 
-    // Build list of weekday dates in this month
     const weekdays = []
     for (let d = 1; d <= daysInMonth; d++) {
-      const date = new Date(year, month, d)
-      const dow = date.getDay()
+      const date = new Date(Date.UTC(year, month, d))
+      const dow = date.getUTCDay()
       if (dow !== 0 && dow !== 6) {
         weekdays.push({
           day: d,
-          key: `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`,
+          key: `${monthKey}-${String(d).padStart(2, '0')}`,
           dow,
         })
       }
@@ -208,10 +243,9 @@ export function AdminPage({ participants, onBack, onOpenParticipants, onUpdatePa
       const dayMap = {}
 
       attendanceRecords
-        .filter((r) => r.participantIdentifier === identifier && r.type === 'check-in')
+        .filter((r) => r.participantIdentifier === identifier && r.type !== 'check-out')
         .forEach((r) => {
-          const d = new Date(`${r.date}T12:00:00`)
-          if (d.getFullYear() === year && d.getMonth() === month) {
+          if (r.date?.slice(0, 7) === monthKey) {
             dayMap[r.date] = r.status === 'on-time' ? 'hadir' : 'terlambat'
           }
         })
@@ -219,11 +253,11 @@ export function AdminPage({ participants, onBack, onOpenParticipants, onUpdatePa
       leaveRequests
         .filter((r) => r.participantIdentifier === identifier && r.status === 'approved')
         .forEach((r) => {
-          const start = new Date(`${r.date}T12:00:00`)
-          const end = new Date(`${r.endDate || r.date}T12:00:00`)
-          for (const cursor = new Date(start); cursor <= end; cursor.setDate(cursor.getDate() + 1)) {
-            const key = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, '0')}-${String(cursor.getDate()).padStart(2, '0')}`
-            if (cursor.getFullYear() === year && cursor.getMonth() === month && !dayMap[key]) {
+          const start = new Date(`${r.date}T00:00:00.000Z`)
+          const end = new Date(`${r.endDate || r.date}T00:00:00.000Z`)
+          for (const cursor = new Date(start); cursor <= end; cursor.setUTCDate(cursor.getUTCDate() + 1)) {
+            const key = `${cursor.getUTCFullYear()}-${String(cursor.getUTCMonth() + 1).padStart(2, '0')}-${String(cursor.getUTCDate()).padStart(2, '0')}`
+            if (key.slice(0, 7) === monthKey && !dayMap[key]) {
               dayMap[key] = r.type === 'sakit' ? 'sakit' : 'izin'
             }
           }
@@ -241,7 +275,7 @@ export function AdminPage({ participants, onBack, onOpenParticipants, onUpdatePa
 
       return { participant, hadir, terlambat, izin, sakit, absen, dayMap, weekdays }
     })
-  }, [participants, attendanceRecords, leaveRequests, rekapYear, rekapMonth])
+  }, [participants, attendanceRecords, leaveRequests, rekapYear, rekapMonth, attendanceNow])
 
   const selectedAttendanceEntry = monthlyAttendance.find(({ participant }) => (
     participant.id === selectedAttendanceParticipantId
@@ -353,8 +387,10 @@ export function AdminPage({ participants, onBack, onOpenParticipants, onUpdatePa
       downloadLink.remove()
       window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000)
       setReportExportError('')
+      showToast('Rekap peserta berhasil diekspor.', 'success')
     } catch (error) {
       setReportExportError(`Ekspor laporan gagal: ${error instanceof Error ? error.message : String(error)}`)
+      showToast('Ekspor rekap gagal. Silakan coba lagi.', 'error')
     }
   }
 
@@ -434,6 +470,7 @@ export function AdminPage({ participants, onBack, onOpenParticipants, onUpdatePa
         <button className="mb-8 inline-flex items-center gap-2 text-sm font-bold text-[#737a81] transition hover:text-[#222c35]" onClick={onBack} type="button">
           <ArrowLeft size={16} /> Kembali ke beranda
         </button>
+        {attendanceError && <p className="mb-5 rounded-xl border border-[#f2c7bd] bg-[#fff1ed] px-4 py-3 text-sm font-semibold text-[#a74636]" role="alert">{attendanceError}</p>}
 
         {activeSection === 'dashboard' && (
           <>
@@ -795,6 +832,7 @@ export function AdminPage({ participants, onBack, onOpenParticipants, onUpdatePa
                                   onClick={() => {
                                     reviewLeaveRequest(request.id, 'approved')
                                     setLeaveRequests(readLeaveRequests())
+                                    showToast('Permintaan izin disetujui.', 'success')
                                   }}
                                   type="button"
                                 >
@@ -805,6 +843,7 @@ export function AdminPage({ participants, onBack, onOpenParticipants, onUpdatePa
                                   onClick={() => {
                                     reviewLeaveRequest(request.id, 'rejected')
                                     setLeaveRequests(readLeaveRequests())
+                                    showToast('Permintaan izin ditolak.', 'info')
                                   }}
                                   type="button"
                                 >
@@ -964,6 +1003,29 @@ export function AdminPage({ participants, onBack, onOpenParticipants, onUpdatePa
                           ...weekdays.map(({ key }) => statusCode[dayMap[key]] || '-'),
                           hadir, terlambat, izin, sakit, absen,
                         ])
+                        const attendanceTimeRows = monthlyAttendance.flatMap(({ participant, weekdays }) => (
+                          weekdays.map(({ key }) => {
+                            const dayAttendance = getParticipantDayAttendance(
+                              participant,
+                              attendanceRecords,
+                              new Date(`${key}T12:00:00+07:00`),
+                              attendanceNow,
+                            )
+                            if (!dayAttendance.checkIn && !dayAttendance.checkOut) return null
+                            return [
+                              participant.name || '',
+                              key,
+                              dayAttendance.checkInStatus === 'on-time' ? 'Hadir' : 'Terlambat',
+                              formatAttendanceTime(dayAttendance.checkIn?.scannedAt),
+                              formatAttendanceTime(dayAttendance.checkOut?.scannedAt),
+                              dayAttendance.finalStatus === 'selesai'
+                                ? 'Selesai'
+                                : dayAttendance.finalStatus === 'cabut'
+                                  ? 'Cabut'
+                                  : 'Menunggu pulang',
+                            ]
+                          }).filter(Boolean)
+                        ))
 
                         const sheets = [
                           {
@@ -986,6 +1048,16 @@ export function AdminPage({ participants, onBack, onOpenParticipants, onUpdatePa
                               ...detailRows,
                             ],
                             columnWidths: [28, 20, ...weekdays.map(() => 5), 8, 10, 8, 8, 12],
+                          },
+                          {
+                            name: 'Detail Waktu',
+                            rows: [
+                              [`Detail Check-in dan Check-out — ${monthName} ${rekapYear}`],
+                              [],
+                              ['Nama Peserta', 'Tanggal', 'Status Check-in', 'Waktu Check-in', 'Waktu Check-out', 'Status Akhir'],
+                              ...attendanceTimeRows,
+                            ],
+                            columnWidths: [28, 14, 18, 20, 20, 18],
                           },
                         ]
                         try {
@@ -1290,11 +1362,12 @@ export function AdminPage({ participants, onBack, onOpenParticipants, onUpdatePa
                 </div>
 
                 <div className="overflow-x-auto rounded-xl border border-[#e1e6ea]">
-                  <table className="w-full min-w-[720px] border-collapse text-sm">
+                  <table className="w-full min-w-[900px] border-collapse text-sm">
                     <thead className="bg-[#f7f8f9] text-xs font-bold uppercase tracking-[0.06em] text-[#75808a]">
                       <tr>
                         <th className="px-4 py-3 text-left">Tanggal</th>
-                        <th className="px-4 py-3 text-left">Status</th>
+                        <th className="px-4 py-3 text-left">Status Check-in</th>
+                        <th className="px-4 py-3 text-left">Status Akhir</th>
                         <th className="px-4 py-3 text-left">Jam Masuk</th>
                         <th className="px-4 py-3 text-left">Jam Pulang</th>
                       </tr>
@@ -1302,36 +1375,48 @@ export function AdminPage({ participants, onBack, onOpenParticipants, onUpdatePa
                     <tbody className="divide-y divide-[#eceef0]">
                       {selectedAttendanceEntry.weekdays.map(({ key, day, dow }) => {
                         const status = selectedAttendanceEntry.dayMap[key]
-                        const participantRecords = attendanceRecords.filter((record) => (
-                          record.participantIdentifier === getParticipantIdentifier(selectedAttendanceEntry.participant)
-                          && record.date === key
-                        ))
-                        const checkIn = participantRecords.find((record) => record.type === 'check-in')
-                        const checkOut = participantRecords.find((record) => record.type === 'check-out')
-                        const formatTime = (record) => {
-                          if (!record?.scannedAt) return '-'
-                          const date = new Date(record.scannedAt)
-                          if (Number.isNaN(date.getTime())) return '-'
-                          return new Intl.DateTimeFormat('id-ID', {
-                            timeZone: 'Asia/Jakarta',
-                            hour: '2-digit',
-                            minute: '2-digit',
-                            hourCycle: 'h23',
-                          }).format(date) + ' WIB'
-                        }
-                        const statusLabel = {
-                          hadir: 'Hadir',
-                          terlambat: 'Terlambat',
-                          izin: 'Izin',
-                          sakit: 'Sakit',
-                        }[status] || (key <= formatLocalDate(new Date()) ? 'Tidak Hadir' : 'Belum Lewat')
+                        const dayDate = new Date(`${key}T12:00:00+07:00`)
+                        const dayAttendance = getParticipantDayAttendance(
+                          selectedAttendanceEntry.participant,
+                          attendanceRecords,
+                          dayDate,
+                          attendanceNow,
+                        )
+                        const checkIn = dayAttendance.checkIn
+                        const checkOut = dayAttendance.checkOut
+                        const checkInStatusLabel = dayAttendance.checkIn
+                          ? dayAttendance.checkInStatus === 'on-time' ? 'Hadir' : 'Terlambat'
+                          : '-'
+                        const noCheckInStatus = getParticipantDayStatus(
+                          selectedAttendanceEntry.participant,
+                          attendanceRecords,
+                          leaveRequests,
+                          dayDate,
+                          attendanceNow,
+                        )
+                        const finalStatusLabel = dayAttendance.finalStatus === 'selesai'
+                          ? 'Selesai'
+                          : dayAttendance.finalStatus === 'cabut'
+                            ? 'Cabut'
+                            : dayAttendance.finalStatus === 'pending'
+                              ? 'Menunggu pulang'
+                              : status === 'izin' || status === 'sakit'
+                                ? status === 'izin' ? 'Izin' : 'Sakit'
+                                : noCheckInStatus === 'tidak-hadir'
+                                  ? 'Tidak Hadir'
+                                : noCheckInStatus === 'belum-absen' || noCheckInStatus === 'terlambat'
+                                    ? 'Belum Absen'
+                                    : noCheckInStatus === 'non-working-day'
+                                      ? 'Hari Libur'
+                                      : 'Belum Lewat'
                         const dowLabel = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'][dow]
                         return (
                           <tr className="hover:bg-[#f9fbfc]" key={key}>
                             <td className="px-4 py-3 font-bold text-[#303e4c]">{day} {dowLabel}</td>
-                            <td className="px-4 py-3 font-bold text-[#556e86]">{statusLabel}</td>
-                            <td className="px-4 py-3 text-[#556e86]">{formatTime(checkIn)}</td>
-                            <td className="px-4 py-3 text-[#556e86]">{formatTime(checkOut)}</td>
+                            <td className="px-4 py-3 font-bold text-[#556e86]">{checkInStatusLabel}</td>
+                            <td className="px-4 py-3 font-bold text-[#556e86]">{finalStatusLabel}</td>
+                            <td className="px-4 py-3 text-[#556e86]">{formatAttendanceTime(checkIn?.scannedAt)}</td>
+                            <td className="px-4 py-3 text-[#556e86]">{formatAttendanceTime(checkOut?.scannedAt)}</td>
                           </tr>
                         )
                       })}

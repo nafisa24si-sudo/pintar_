@@ -67,7 +67,7 @@ export function ParticipantsPage({ participants, onBack, onAdd, onSelect, onView
     <div className="admin-participants-page">
       <section className="admin-participants-glass page-shell max-w-5xl">
       <button className="mb-8 inline-flex items-center gap-2 text-sm font-bold text-[#737a81] transition hover:text-[#222c35]" onClick={onBack} type="button">
-        <ArrowLeft size={16} /> Kembali ke beranda
+        <ArrowLeft size={16} /> Kembali ke dashboard
       </button>
       <div className="mb-9 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
         <div>
