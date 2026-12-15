@@ -924,71 +924,191 @@ button { transition-duration: 180ms; }
   color: #222c35;
 }
 
-/* Restrained glass surfaces for the participant portal only. */
+/* Solid participant portal surfaces aligned with the Stitch UI reference. */
 .participant-portal-shell {
-  background:
-    radial-gradient(ellipse at 8% 8%, rgba(126, 176, 213, 0.16), transparent 25rem),
-    radial-gradient(ellipse at 92% 30%, rgba(90, 134, 170, 0.09), transparent 30rem),
-    #f2f6f9;
+  background: #f3f4f6;
 }
 
 .participant-portal-topbar {
-  border-color: rgba(255, 255, 255, 0.78);
-  background: rgba(255, 255, 255, 0.68);
-  box-shadow: 0 8px 24px rgba(31, 63, 89, 0.06);
-  backdrop-filter: blur(16px) saturate(135%);
-  -webkit-backdrop-filter: blur(16px) saturate(135%);
+  border-color: #dfe3e7;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 2px 10px rgba(34, 44, 53, 0.045);
 }
 
 .participant-portal-welcome {
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  background: rgba(23, 77, 163, 0.86);
-  box-shadow: 0 16px 36px rgba(26, 66, 116, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.18);
-  backdrop-filter: blur(18px) saturate(130%);
-  -webkit-backdrop-filter: blur(18px) saturate(130%);
+  border: 1px solid #16466b;
+  background: #16466b;
+  box-shadow: 0 4px 16px rgba(22, 70, 107, 0.12);
 }
 
 .participant-glass-surface {
-  border-color: rgba(255, 255, 255, 0.84) !important;
-  background: rgba(255, 255, 255, 0.70) !important;
-  box-shadow: 0 12px 30px rgba(34, 64, 89, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(16px) saturate(130%);
-  -webkit-backdrop-filter: blur(16px) saturate(130%);
+  border-color: #dfe3e7 !important;
+  background: #fff !important;
+  box-shadow: 0 2px 8px rgba(34, 44, 53, 0.045);
 }
 
 .participant-glass-icon {
-  border: 1px solid rgba(255, 255, 255, 0.72);
-  box-shadow: 0 8px 20px rgba(39, 78, 109, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.58);
-  backdrop-filter: blur(12px) saturate(125%);
-  -webkit-backdrop-filter: blur(12px) saturate(125%);
+  border: 1px solid #dfe3e7;
+  box-shadow: 0 1px 3px rgba(34, 44, 53, 0.04);
 }
 
 .participant-portal-bottom-nav {
-  border-top-color: rgba(255, 255, 255, 0.82);
-  background: rgba(255, 255, 255, 0.72);
-  box-shadow: 0 -8px 26px rgba(31, 63, 89, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(18px) saturate(135%);
-  -webkit-backdrop-filter: blur(18px) saturate(135%);
-}
-
-@media (max-width: 639px) {
-  .participant-glass-surface {
-    backdrop-filter: blur(12px) saturate(125%);
-    -webkit-backdrop-filter: blur(12px) saturate(125%);
-  }
+  border-top-color: #dfe3e7;
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: 0 -2px 8px rgba(34, 44, 53, 0.045);
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .participant-portal-topbar,
-  .participant-portal-bottom-nav {
-    background: rgba(255, 255, 255, 0.94);
+  .participant-portal-bottom-nav { background: #fff; }
+}
+
+
+/* ==========================================================================
+   PINTAR Global Design System Tokens & Reusable Primitives
+   ========================================================================== */
+:root {
+  --pintar-primary: #16466b;
+  --pintar-secondary: #315e8b;
+  --pintar-bg: #f3f4f6;
+  --pintar-surface: #ffffff;
+  --pintar-text: #222c35;
+  --pintar-text-muted: #5a6570;
+  --pintar-border: #dfe3e7;
+
+  --pintar-status-success-bg: #ecfdf5;
+  --pintar-status-success-text: #047857;
+  --pintar-status-info-bg: #eff6ff;
+  --pintar-status-info-text: #1d4ed8;
+  --pintar-status-warning-bg: #fff7ed;
+  --pintar-status-warning-text: #c2410c;
+  --pintar-status-danger-bg: #fef2f2;
+  --pintar-status-danger-text: #b91c1c;
+  --pintar-status-pending-bg: #fefce8;
+  --pintar-status-pending-text: #a16207;
+
+  --radius-sm: 6px;
+  --radius-control: 10px;
+  --radius-card: 16px;
+  --radius-modal: 20px;
+
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+  --shadow-modal: 0 12px 32px rgba(15, 23, 42, 0.12);
+
+  --transition-fast: 150ms cubic-bezier(0.2, 0, 0, 1);
+  --transition-enter: 280ms cubic-bezier(0.2, 0, 0, 1);
+  --transition-exit: 180ms cubic-bezier(0.4, 0, 1, 1);
+}
+
+:focus-visible {
+  outline: 2px solid var(--pintar-secondary);
+  outline-offset: 2px;
+}
+
+@layer components {
+  .pintar-card {
+    background: var(--pintar-surface);
+    border: 1px solid var(--pintar-border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
   }
 
-  .participant-glass-surface {
-    background: rgba(255, 255, 255, 0.94) !important;
+  .pintar-input {
+    width: 100%;
+    min-height: 44px;
+    border-radius: var(--radius-control);
+    border: 1px solid var(--pintar-border);
+    background: var(--pintar-surface);
+    color: var(--pintar-text);
+    padding: 0.625rem 0.875rem;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
   }
 
-  .participant-portal-welcome {
-    background: #174da3;
+  .pintar-input::placeholder {
+    color: #8a949e;
+  }
+
+  .pintar-input:focus {
+    outline: none;
+    border-color: var(--pintar-secondary);
+    box-shadow: 0 0 0 3px rgba(49, 94, 139, 0.14);
+  }
+
+  .pintar-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 42px;
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius-control);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.25;
+    transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), opacity var(--transition-fast);
+  }
+
+  .pintar-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .pintar-btn-primary {
+    background: var(--pintar-primary);
+    color: #ffffff;
+    border: 1px solid transparent;
+  }
+
+  .pintar-btn-primary:hover:not(:disabled) {
+    background: var(--pintar-secondary);
+  }
+
+  .pintar-btn-outline {
+    background: var(--pintar-surface);
+    color: var(--pintar-text);
+    border: 1px solid var(--pintar-border);
+  }
+
+  .pintar-btn-outline:hover:not(:disabled) {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+  }
+
+  .pintar-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.625rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .pintar-badge-success {
+    background: var(--pintar-status-success-bg);
+    color: var(--pintar-status-success-text);
+  }
+
+  .pintar-badge-info {
+    background: var(--pintar-status-info-bg);
+    color: var(--pintar-status-info-text);
+  }
+
+  .pintar-badge-warning {
+    background: var(--pintar-status-warning-bg);
+    color: var(--pintar-status-warning-text);
+  }
+
+  .pintar-badge-danger {
+    background: var(--pintar-status-danger-bg);
+    color: var(--pintar-status-danger-text);
+  }
+
+  .pintar-badge-pending {
+    background: var(--pintar-status-pending-bg);
+    color: var(--pintar-status-pending-text);
   }
 }

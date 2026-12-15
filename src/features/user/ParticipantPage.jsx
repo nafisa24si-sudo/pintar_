@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Activity, ArrowLeft, Award, CalendarDays, CheckCircle2, ClipboardList, Clock3, FileText, IdCard, LogIn, LogOut, UserRound } from 'lucide-react'
-import { IdCardPage } from './IdCardPage'
-import { CertificatePage } from './CertificatePage'
-import { AttendanceReminder } from './AttendanceReminder'
-import { formatCertificateDate, isCertificateAvailable, parseLocalDate } from './certificateUtils'
+import { IdCardPage } from '../../components/IdCardPage'
+import { CertificatePage } from '../../components/CertificatePage'
+import { AttendanceReminder } from '../../components/AttendanceReminder'
+import { formatCertificateDate, isCertificateAvailable, parseLocalDate } from '../../components/certificateUtils'
 import {
   createLeaveRequest,
   evaluateAttendanceRecords,
@@ -13,8 +13,8 @@ import {
   getParticipantIdentifier,
   readAttendanceRecords,
   readLeaveRequests,
-} from './attendanceUtils'
-import { ATTENDANCE_OFFICE } from './attendanceLocationUtils'
+} from '../../components/attendanceUtils'
+import { ATTENDANCE_OFFICE } from '../../components/attendanceLocationUtils'
 
 const fieldClass = 'mt-1.5 w-full rounded-xl border border-[#dce4eb] bg-[#f9fbfc] px-3 py-3 text-sm text-[#20354a] outline-none focus:border-[#4f7dab] focus:ring-4 focus:ring-[#659fd8]/20'
 

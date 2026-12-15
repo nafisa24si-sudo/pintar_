@@ -4,7 +4,7 @@ import { ArrowRight, CheckCircle2, ChevronDown, ClipboardCheck, ClipboardList, L
 import { BrandMark } from './components/BrandMark'
 import { LandingHome } from './components/LandingHome'
 import { isCertificateAvailable } from './components/certificateUtils'
-import { getParticipantForSession, participantSessionStorageKey } from './features/participant-onboarding/participantAuth'
+import { getParticipantForSession, participantSessionStorageKey } from './features/auth/participantAuth'
 import { ToastViewport } from './components/ToastViewport'
 import { showToast } from './components/toastEvents'
 import {
@@ -16,18 +16,18 @@ import {
   updateParticipant as updateParticipantInApi,
 } from './services/pintarApi'
 
-const AdminPage = lazy(() => import('./components/AdminPage').then(({ AdminPage }) => ({ default: AdminPage })))
-const AdminLogin = lazy(() => import('./components/AdminLogin').then(({ AdminLogin }) => ({ default: AdminLogin })))
-const InternshipForm = lazy(() => import('./features/participant-onboarding/InternshipForm').then(({ InternshipForm }) => ({ default: InternshipForm })))
-const ParticipantsPage = lazy(() => import('./components/ParticipantsPage').then(({ ParticipantsPage }) => ({ default: ParticipantsPage })))
-const ParticipantDetail = lazy(() => import('./components/ParticipantDetail').then(({ ParticipantDetail }) => ({ default: ParticipantDetail })))
-const SuccessState = lazy(() => import('./components/SuccessState').then(({ SuccessState }) => ({ default: SuccessState })))
+const AdminPage = lazy(() => import('./features/admin/AdminPage').then(({ AdminPage }) => ({ default: AdminPage })))
+const AdminLogin = lazy(() => import('./features/auth/AdminLogin').then(({ AdminLogin }) => ({ default: AdminLogin })))
+const InternshipForm = lazy(() => import('./features/user/InternshipForm').then(({ InternshipForm }) => ({ default: InternshipForm })))
+const ParticipantsPage = lazy(() => import('./features/admin/ParticipantsPage').then(({ ParticipantsPage }) => ({ default: ParticipantsPage })))
+const ParticipantDetail = lazy(() => import('./features/admin/ParticipantDetail').then(({ ParticipantDetail }) => ({ default: ParticipantDetail })))
+const SuccessState = lazy(() => import('./features/user/SuccessState').then(({ SuccessState }) => ({ default: SuccessState })))
 const IdCardPage = lazy(() => import('./components/IdCardPage').then(({ IdCardPage }) => ({ default: IdCardPage })))
 const CertificatePage = lazy(() => import('./components/CertificatePage').then(({ CertificatePage }) => ({ default: CertificatePage })))
 const CertificateDirectory = lazy(() => import('./components/CertificateDirectory').then(({ CertificateDirectory }) => ({ default: CertificateDirectory })))
 const AttendancePage = lazy(() => import('./components/AttendancePage').then(({ AttendancePage }) => ({ default: AttendancePage })))
-const ParticipantLogin = lazy(() => import('./features/participant-onboarding/ParticipantLogin').then(({ ParticipantLogin }) => ({ default: ParticipantLogin })))
-const ParticipantPage = lazy(() => import('./components/ParticipantPage').then(({ ParticipantPage }) => ({ default: ParticipantPage })))
+const ParticipantLogin = lazy(() => import('./features/auth/ParticipantLogin').then(({ ParticipantLogin }) => ({ default: ParticipantLogin })))
+const ParticipantPage = lazy(() => import('./features/user/ParticipantPage').then(({ ParticipantPage }) => ({ default: ParticipantPage })))
 
 function PageLoadingFallback() {
   return <div aria-live="polite" className="px-6 py-8 text-sm text-[#757c83]" role="status">Memuat halaman...</div>
@@ -353,7 +353,7 @@ function App() {
         }
 
         const pathname = window.location.pathname
-        if (pathname === '/' || pathname === '/login' || pathname === '/buat-akun' || pathname === '/aktivasi' || pathname === '/peserta' || pathname === '/lengkapi-data') {
+        if (pathname === '/login' || pathname === '/buat-akun' || pathname === '/aktivasi' || pathname === '/peserta' || pathname === '/lengkapi-data') {
           const target = account.participant ? '/peserta' : '/lengkapi-data'
           window.history.replaceState({}, '', target)
           setAreaAndPage('participant', account.participant ? 'participant' : 'participant-profile')
@@ -776,7 +776,7 @@ function App() {
   // ── Render helpers ────────────────────────────────────────────────────────
   const headerBase = `sticky top-4 z-20 mx-4 flex w-[calc(100%-2rem)] items-center justify-between rounded-full border px-4 py-3 transition-all duration-300 sm:top-5 sm:mx-6 sm:w-[calc(100%-3rem)] sm:px-6 lg:mx-10 lg:w-[calc(100%-5rem)] lg:px-8`
   const isLandingPage = page === 'welcome'
-  const landingHeaderBase = 'fixed left-1/2 top-3 z-50 w-[calc(100%-1rem)] max-w-7xl -translate-x-1/2 rounded-full border border-white/25 bg-[#0b253b]/32 shadow-[0_10px_32px_rgba(4,21,34,0.20)] backdrop-blur-xl backdrop-saturate-150 sm:top-4 sm:w-[calc(100%-2rem)]'
+  const landingHeaderBase = 'fixed left-0 top-0 z-50 w-full border-b border-[#dfe3e7]/90 bg-white/90 shadow-[0_2px_10px_rgba(34,44,53,0.04)] backdrop-blur-md'
   const headerScroll = isLandingPage
     ? isScrolled
       ? 'border-white/35 bg-white/50 shadow-[0_8px_24px_rgba(14,42,66,0.08)] backdrop-blur-xl backdrop-saturate-150'
@@ -950,15 +950,15 @@ function App() {
       {page !== 'participant-login' && page !== 'participant-register' && page !== 'participant-activation' && page !== 'participant-profile' && page !== 'participant' && (isLandingPage ? (
       <header className={landingHeaderBase}>
         <div className="relative mx-auto grid h-16 grid-cols-[1fr_auto] items-center gap-3 px-3 sm:px-6 lg:h-[4.5rem] lg:grid-cols-[1fr_auto_1fr] lg:px-7">
-          <button aria-label="Kembali ke beranda" className="flex w-fit items-center gap-2.5 rounded-sm text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white" onClick={navigateToHome} type="button">
+          <button aria-label="Kembali ke beranda" className="flex w-fit items-center gap-2.5 rounded-sm text-[#222c35] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4f7dab]" onClick={navigateToHome} type="button">
             <span className="rounded-md bg-white px-2 py-1.5">
               <img alt="Pelindo Regional 1 Dumai" className="block h-6 w-auto object-contain" height={108} src="/pelindo-logo.webp" width={324} />
             </span>
           </button>
-          <nav aria-label="Navigasi utama" className="hidden items-center gap-1 rounded-full border border-white/30 bg-[#17384f]/45 p-1.5 shadow-[0_8px_24px_rgba(4,21,34,.16),inset_0_1px_0_rgba(255,255,255,.2)] backdrop-blur-xl backdrop-saturate-150 lg:flex">
+          <nav aria-label="Navigasi utama" className="hidden items-center gap-1 rounded-full border border-[#dfe3e7] bg-[#f9fbfc] p-1 lg:flex">
             {landingSections.map((section) => {
               const isActive = activeLandingSection === section.id
-              return <button aria-current={isActive ? 'location' : undefined} className={`relative rounded-full px-4 py-2 text-xs font-bold transition-colors duration-200 ${isActive ? 'text-white' : 'text-white/90 hover:bg-white/10 hover:text-white'}`} key={section.id} onClick={() => {
+              return <button aria-current={isActive ? 'location' : undefined} className={`relative rounded-full px-4 py-2 text-xs font-semibold transition-colors duration-200 ${isActive ? 'text-white' : 'text-[#435b6e] hover:bg-[#eceef0] hover:text-[#222c35]'}`} key={section.id} onClick={() => {
                 if (section.id === 'absensi') { openAttendancePortal(); return }
                 pendingLandingSection.current = section.id
                 setActiveLandingSection(section.id)
@@ -966,11 +966,11 @@ function App() {
               }} type="button">{isActive && <motion.span className="absolute inset-0 z-0 rounded-full bg-[#16466b] shadow-[0_3px_10px_rgba(5,24,39,.2)]" layoutId="landing-nav-active" transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 340, damping: 32, mass: .8 }} />}<span className="relative z-10">{section.label}</span></button>
             })}
           </nav>
-          <div className="hidden items-center justify-self-end gap-4 lg:flex">
-            <button className="rounded-full px-3 py-2 text-sm font-bold text-white/90 transition hover:text-white" onClick={openParticipantLogin} type="button">Portal Peserta</button>
-            <button className="rounded-full bg-[#10293b] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#16466b]" onClick={openParticipantRegistration} type="button">Buat akun peserta</button>
+          <div className="hidden items-center justify-self-end gap-3 lg:flex">
+            <button className="rounded-full px-3 py-2 text-sm font-semibold text-[#435b6e] transition hover:text-[#16466b]" onClick={openParticipantLogin} type="button">Portal Peserta</button>
+            <button className="rounded-full bg-[#16466b] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#103b5b]" onClick={openParticipantRegistration} type="button">Buat akun peserta</button>
           </div>
-          <button aria-expanded={mobileMenuOpen} aria-label={mobileMenuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'} className="grid h-10 w-10 place-items-center justify-self-end rounded-md border border-white/35 bg-white/12 text-white backdrop-blur-md lg:hidden" onClick={() => setMobileMenuOpen((open) => !open)} type="button">{mobileMenuOpen ? <X size={19} /> : <Menu size={19} />}</button>
+          <button aria-expanded={mobileMenuOpen} aria-label={mobileMenuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'} className="grid h-10 w-10 place-items-center justify-self-end rounded-md border border-[#dfe3e7] bg-white text-[#435b6e] transition hover:bg-[#f3f4f6] lg:hidden" onClick={() => setMobileMenuOpen((open) => !open)} type="button">{mobileMenuOpen ? <X size={19} /> : <Menu size={19} />}</button>
           {mobileMenuOpen && <div className="absolute left-4 right-4 top-[calc(100%-1px)] z-50 rounded-b-xl border border-t-0 border-[#dfe3e7] bg-white p-3 text-[#222c35] shadow-lg lg:hidden"><nav aria-label="Navigasi mobile" className="flex flex-col">{landingSections.map((section) => <button className="rounded-lg px-3 py-3 text-left text-sm font-semibold text-[#526779] hover:bg-[#f3f4f6]" key={section.id} onClick={() => section.id === 'absensi' ? openAttendancePortal() : scrollToHomeSection(section.id)} type="button">{section.label}</button>)}</nav><div className="mt-2 grid gap-2 border-t border-[#dfe3e7] pt-3"><button className="rounded-lg border border-[#dfe3e7] px-4 py-3 text-sm font-bold text-[#16466b]" onClick={() => { setMobileMenuOpen(false); openParticipantLogin() }} type="button">Portal Peserta</button><button className="rounded-lg bg-[#16466b] px-4 py-3 text-sm font-bold text-white" onClick={() => { setMobileMenuOpen(false); openParticipantRegistration() }} type="button">Buat akun peserta</button><button className="rounded-lg px-4 py-3 text-left text-sm font-semibold text-[#526779]" onClick={() => { setMobileMenuOpen(false); openParticipantActivation() }} type="button">Aktivasi akun lama</button></div></div>}
         </div>
       </header>

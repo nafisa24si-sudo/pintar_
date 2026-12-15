@@ -310,3 +310,11 @@ Correction — the Admin login panel explains that credentials are local demo cred
 - The existing participant data and attendance APIs are not fully protected, registration has no email verification, and legacy account migration cannot independently prove identity on the server. Keep this local-only; it is not production-ready authentication/authorization.
 - Verification: 22 Node tests passed; 11 Laravel tests / 68 assertions passed; Vite build passed; lint has four warnings (two in `AttendancePage.jsx`, two in `ParticipantPage.jsx`); responsive onboarding checks reported no horizontal overflow at 375, 390, 768, 1280, and 1440 px. Browser QA video and script are in the current Copilot session folder.
 - Final source review completed; `git diff --check` passed. Git only reported existing LF/CRLF normalization notices.
+
+## Visual alignment - 2026-12-11
+
+- Aligned the landing navigation and framed hero with the supplied Stitch reference while keeping the existing content, sections, routes, and interactions.
+- Portal surfaces now use solid white cards, quiet borders, and restrained shadows. The Admin dashboard banner uses the maritime primary color without a gradient.
+- Corrected relative imports in moved feature files. This restores the existing feature layout without changing behavior.
+- `npm run build` and `npm run lint` pass. `git diff --check` passes with a line-ending normalization notice for `LandingHome.jsx`.
+- No browser automation package/tool was available, so direct screenshot review and viewport visual QA remain outstanding.

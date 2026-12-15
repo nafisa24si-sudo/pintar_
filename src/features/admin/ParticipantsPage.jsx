@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { ArrowLeft, Filter, IdCard, Pencil, Plus, Search, UserRound, Users, X } from 'lucide-react'
-import { isCertificateAvailable, parseLocalDate } from './certificateUtils'
+import { isCertificateAvailable, parseLocalDate } from '../../components/certificateUtils'
 
 export function ParticipantsPage({ participants, onBack, onAdd, onSelect, onViewIdCard, onEdit }) {
   const [searchQuery, setSearchQuery] = useState('')

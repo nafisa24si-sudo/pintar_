@@ -83,3 +83,8 @@ The current UI implementation covers Landing, participant Login, Activation, and
 - Before deployment beyond loopback: add verified email/account recovery, protect participant/admin/attendance APIs, and replace the unverified legacy-link mechanism with a trusted identity proof. Open registration is not production-safe.
 - Existing lint warnings are in `AttendancePage.jsx` and `ParticipantPage.jsx`; no lint errors were reported.
 - Do not re-import browser cache or remove existing records; this database has 2 participant and 2 attendance rows.
+
+## Latest UI follow-up - 2026-12-11
+
+- Open the app in a browser and visually review the updated Landing and Participant Portal at 375x812, 390x844, 768x1024, 1280x800, and 1440x900. Verify navbar contrast, hero image framing/text contrast, and no horizontal overflow.
+- Current code-level layout uses a centered framed landing hero and solid portal cards. Build and lint pass; no screenshot QA is claimed.

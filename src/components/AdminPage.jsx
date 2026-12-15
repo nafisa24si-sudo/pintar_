@@ -437,11 +437,11 @@ export function AdminPage({ participants, onBack, onOpenParticipants, onUpdatePa
 
   return (
     <section className="admin-glass page-shell grid max-w-7xl gap-6 lg:grid-cols-[250px_minmax(0,1fr)]">
-      <aside className="h-fit rounded-2xl border border-[#dbdfe3] bg-white p-3 shadow-[0_12px_30px_rgba(36,51,45,0.05)]">
-        <div className="mb-4 flex items-center justify-between px-3 pt-2 lg:block">
+      <aside className="h-fit rounded-2xl border border-[#dfe3e7] bg-white p-3.5 shadow-[var(--shadow-card)]">
+        <div className="mb-4 flex items-center justify-between border-b border-[#f0f2f5] px-3 pb-3 pt-1 lg:block">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#2f5a84]">PELINDO</p>
-            <p className="mt-1 text-sm font-extrabold text-[#222c35]">Menu admin</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#16466b]">PELINDO · PINTAR</p>
+            <p className="mt-0.5 text-sm font-extrabold text-[#222c35]">Admin Panel</p>
           </div>
           <button aria-label="Keluar dari admin" className="rounded-lg p-2 text-[#838a91] transition hover:bg-[#fff1ed] hover:text-[#b34d3b] lg:hidden" onClick={onLogout} type="button"><X size={17} /></button>
         </div>
@@ -449,7 +449,7 @@ export function AdminPage({ participants, onBack, onOpenParticipants, onUpdatePa
         <nav className="grid gap-1" aria-label="Navigasi admin">
           {menuItems.map(({ id, label, icon: Icon }) => (
             <button
-              className={`flex items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-bold transition ${activeSection === id ? 'bg-[#dbe7f3] text-[#2d4f70]' : 'text-[#556d84] hover:bg-[#f9fbfc] hover:text-[#222c35]'}`}
+              className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold transition-all duration-150 ${activeSection === id ? 'border-l-4 border-[#16466b] bg-[#eff4fa] font-bold text-[#16466b]' : 'text-[#5a6570] hover:bg-[#f8fafc] hover:text-[#222c35]'}`}
               key={id}
               onClick={() => selectSection(id)}
               type="button"
@@ -460,7 +460,7 @@ export function AdminPage({ participants, onBack, onOpenParticipants, onUpdatePa
           ))}
         </nav>
 
-        <button className="mt-5 hidden w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-bold text-[#556d84] transition hover:bg-[#fff1ed] hover:text-[#b34d3b] lg:flex" onClick={onLogout} type="button">
+        <button className="mt-5 hidden w-full items-center gap-3 rounded-xl border-t border-[#f0f2f5] px-3.5 pt-4 pb-2 text-left text-sm font-semibold text-[#5a6570] transition hover:text-[#b91c1c] lg:flex" onClick={onLogout} type="button">
           <LogOut size={17} />
           Keluar
         </button>
@@ -474,40 +474,40 @@ export function AdminPage({ participants, onBack, onOpenParticipants, onUpdatePa
 
         {activeSection === 'dashboard' && (
           <>
-            <div className="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+            <div className="mb-6 flex flex-col justify-between gap-5 rounded-2xl bg-gradient-to-r from-[#16466b] to-[#315e8b] p-6 text-white shadow-[0_8px_24px_rgba(22,70,107,0.16)] sm:flex-row sm:items-center sm:p-7">
               <div>
-                <div className="mb-3 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-[#2f5a84]"><Sparkles size={14} /> Dashboard</div>
-                <h1 className="text-4xl font-extrabold tracking-[-0.05em] text-[#1f2830] sm:text-5xl">Dashboard</h1>
-                <p className="mt-3 max-w-2xl text-base text-[#757c83]">Pantau data dan aktivitas peserta magang secara ringkas.</p>
+                <div className="mb-2 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-white/80"><Sparkles size={14} /> Dashboard</div>
+                <h1 className="text-2xl font-extrabold tracking-[-0.03em] text-white sm:text-3xl">Dashboard Admin PINTAR</h1>
+                <p className="mt-1.5 max-w-2xl text-sm text-white/85">Pantau data, kehadiran, dan administrasi peserta magang secara ringkas.</p>
               </div>
-              <span className="inline-flex w-fit items-center gap-2 rounded-full border border-[#d7dde2] bg-white px-3 py-2 text-xs font-bold text-[#556d84] shadow-[0_8px_18px_rgba(36,51,45,0.04)]"><span className="h-2 w-2 rounded-full bg-[#659fd8] shadow-[0_0_0_4px_#c0d7ed]" /> Admin aktif</span>
+              <span className="inline-flex w-fit items-center gap-2 rounded-full border border-white/25 bg-white/15 px-3.5 py-2 text-xs font-bold text-white backdrop-blur-sm"><span className="h-2 w-2 rounded-full bg-[#34d399]" /> Admin aktif</span>
             </div>
 
-            <div className="mb-8 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+            <div className="mb-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
               {[
-                { label: 'Total Peserta', value: totalParticipants, detail: 'Seluruh peserta terdata', tone: 'border-[#cbd7e3] bg-[#eaf1f7]', icon: Users, accent: 'text-[#2d4f70]', valueColor: 'text-[#27323c]' },
-                { label: 'Peserta Aktif', value: activeParticipants.length, detail: 'Sedang menjalani magang', tone: 'border-[#dde1e5] bg-[#ffffff]', icon: Activity, accent: 'text-[#2e5c66]', valueColor: 'text-[#222c35]' },
-                { label: 'Peserta Selesai', value: completedParticipants.length, detail: 'Masa magang berakhir', tone: 'border-[#dde3e8] bg-[#fffdf8]', icon: BadgeCheck, accent: 'text-[#3b5e81]', valueColor: 'text-[#222c35]' },
-                { label: 'ID Card', value: idCardAvailable, detail: `${idCardUnavailable} belum siap`, tone: 'border-[#dde1e5] bg-[#ecf0f4]', icon: IdCard, accent: 'text-[#425568]', valueColor: 'text-[#202931]' },
-              ].map(({ label, value, detail, tone, icon: Icon, accent, valueColor }, index) => (
-                <div className={`dashboard-card group rounded-2xl border p-5 shadow-[0_10px_22px_rgba(36,51,45,0.04)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_30px_rgba(36,51,45,0.08)] ${tone}`} key={label} style={{ animationDelay: `${index * 80}ms` }}>
-                  <div className="mb-8 flex items-center justify-between">
-                    <span className="text-sm font-bold text-[#4c6277]">{label}</span>
-                    <span className={`grid h-10 w-10 place-items-center rounded-xl bg-white/80 ${accent}`}><Icon size={18} /></span>
+                { label: 'Total Peserta', value: totalParticipants, detail: 'Seluruh peserta terdata', iconBg: 'bg-[#eff4fa] text-[#16466b]', icon: Users },
+                { label: 'Peserta Aktif', value: activeParticipants.length, detail: 'Sedang menjalani magang', iconBg: 'bg-[#ecfdf5] text-[#047857]', icon: Activity },
+                { label: 'Peserta Selesai', value: completedParticipants.length, detail: 'Masa magang berakhir', iconBg: 'bg-[#eff6ff] text-[#1d4ed8]', icon: BadgeCheck },
+                { label: 'ID Card', value: idCardAvailable, detail: `${idCardUnavailable} belum siap`, iconBg: 'bg-[#f1f5f9] text-[#475569]', icon: IdCard },
+              ].map(({ label, value, detail, iconBg, icon: Icon }, index) => (
+                <div className="dashboard-card group rounded-2xl border border-[#dfe3e7] bg-white p-5 shadow-[var(--shadow-card)] transition-all duration-150 hover:-translate-y-0.5 hover:border-[#cbd5e1] hover:shadow-md" key={label} style={{ animationDelay: `${index * 80}ms` }}>
+                  <div className="mb-5 flex items-center justify-between">
+                    <span className="text-sm font-semibold text-[#5a6570]">{label}</span>
+                    <span className={`grid h-10 w-10 place-items-center rounded-xl ${iconBg}`}><Icon size={18} /></span>
                   </div>
-                  <strong className={`block text-4xl font-extrabold tracking-[-0.05em] ${valueColor}`}>{value}</strong>
-                  <span className="mt-2 block text-sm text-[#59728c]">{detail}</span>
+                  <strong className="block text-3xl font-extrabold tracking-[-0.03em] text-[#222c35]">{value}</strong>
+                  <span className="mt-1.5 block text-xs font-medium text-[#5a6570]">{detail}</span>
                 </div>
               ))}
             </div>
 
-            <section className="mb-8 rounded-2xl border border-[#dde1e5] bg-white p-5 shadow-[0_12px_24px_rgba(36,51,45,0.04)]">
+            <section className="mb-6 rounded-2xl border border-[#dfe3e7] bg-white p-5 shadow-[var(--shadow-card)]">
               <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#2f5a84]">Kedisiplinan · {todayDate}</p>
-                  <h2 className="mt-2 text-2xl font-extrabold tracking-[-0.04em] text-[#1f2830]">Kehadiran Hari Ini</h2>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#16466b]">Kedisiplinan · {todayDate}</p>
+                  <h2 className="mt-1.5 text-xl font-bold tracking-[-0.02em] text-[#222c35]">Kehadiran Hari Ini</h2>
                 </div>
-                <button className="inline-flex items-center gap-2 self-start rounded-lg bg-[#222c35] px-3 py-2 text-xs font-bold text-white hover:bg-[#303e4c] sm:self-auto" onClick={() => setActiveSection('attendance')} type="button">Kelola absensi <ArrowRight size={14} /></button>
+                <button className="pintar-btn pintar-btn-primary self-start text-xs sm:self-auto" onClick={() => setActiveSection('attendance')} type="button">Kelola absensi <ArrowRight size={14} /></button>
               </div>
               <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
                 {[

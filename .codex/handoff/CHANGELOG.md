@@ -298,3 +298,10 @@ Correction � Admin login reveals the password field and explains its local-demo 
 - Browser: onboarding route visually checked; no horizontal overflow at 375×812, 390×844, 768×1024, 1280×800, or 1440×900. A short navigation recording and its script are stored in the Copilot session folder.
 - Local migration applied; participant/attendance counts remained 2/2. Unauthenticated JSON session route returns 401; API health returns 200.
 - Account registration is open and email verification is not configured; legacy migration and existing participant/admin/attendance APIs still have server-side authorization gaps. Keep the API loopback-only; do not treat as production-ready.
+
+## 2026-12-11 - Stitch visual alignment
+
+- Updated the landing header and hero presentation to match the supplied light maritime template. Existing copy and section structure remain intact.
+- Replaced portal glass treatments with solid surfaces, subtle borders, and soft shadows matching the supplied portal template. Simplified the Admin dashboard banner color treatment.
+- Fixed relative imports in the reorganized feature folders so the application builds again; no route or business logic changed.
+- Verification: build passed, lint passed, and `git diff --check` passed (Git reports LF/CRLF normalization for `LandingHome.jsx`). Browser visual QA was unavailable.

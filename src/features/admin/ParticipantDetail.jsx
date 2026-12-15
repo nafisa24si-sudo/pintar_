@@ -1,5 +1,5 @@
 import { ArrowLeft, Award, BriefcaseBusiness, Building2, CalendarDays, ExternalLink, GraduationCap, Mail, Phone, UserRound } from 'lucide-react'
-import { isCertificateAvailable } from './certificateUtils'
+import { isCertificateAvailable } from '../../components/certificateUtils'
 
 function DetailItem({ icon: Icon, label, value }) {
   return (

@@ -1,7 +1,7 @@
 import { Eye, EyeOff, LogIn } from 'lucide-react'
 import { useState } from 'react'
-import { LoginVisual } from './LoginVisual'
-import { showToast } from './toastEvents'
+import { LoginVisual } from '../../components/LoginVisual'
+import { showToast } from '../../components/toastEvents'
 
 /**
  * Login form dipakai di area Admin dan area Absensi.

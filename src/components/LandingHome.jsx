@@ -110,26 +110,25 @@ export function LandingHome({ participants = [], onStart, onPortal, onAdmin }) {
 
   return (
     <div>
-      <section className="relative isolate min-h-[100svh] w-full overflow-hidden bg-[#12384f]" id="beranda" ref={heroRef}>
+      <section className="relative isolate mx-auto mt-20 min-h-[620px] w-[calc(100%-1.5rem)] max-w-7xl overflow-hidden rounded-2xl border border-[#dfe3e7] bg-[#12384f] shadow-[0_8px_28px_rgba(34,44,53,0.08)] sm:mt-24 sm:w-[calc(100%-3rem)] sm:rounded-3xl lg:mt-28" id="beranda" ref={heroRef}>
         <div aria-hidden="true" className="absolute inset-0 overflow-hidden">
           <AnimatePresence initial={false}>
             <motion.img alt="" animate={{ opacity: 1 }} className="absolute inset-x-0 -top-[14%] h-[128%] w-full object-cover object-[center_68%]" exit={{ opacity: 0 }} fetchPriority="high" height={768} initial={{ opacity: 1 }} key={heroCycle} loading="eager" src={heroSlides[activeHeroSlide]} style={{ y: parallaxY, scale: reduceMotion ? 1 : 1.06 }} transition={{ duration: 0.9, ease: 'easeInOut' }} width={1152} />
           </AnimatePresence>
-          <div className="absolute inset-0 bg-gradient-to-b from-[#0b253b]/65 via-[#0b253b]/28 to-[#071c2c]/80" />
-          <div className="absolute inset-0 bg-[#16466b]/10" />
+          <div className="absolute inset-0 bg-gradient-to-b from-white/75 via-white/45 to-[#102d42]/35" />
         </div>
 
-        <div className="relative z-10 mx-auto flex min-h-[100svh] w-full max-w-7xl flex-col items-center justify-center gap-9 px-4 pb-12 pt-28 sm:px-8 sm:pt-32 lg:px-10">
+        <div className="relative z-10 mx-auto flex min-h-[620px] w-full max-w-7xl flex-col items-center justify-center gap-9 px-4 pb-12 pt-20 sm:px-8 sm:pt-24 lg:px-10">
           <header className="mx-auto flex w-full max-w-[1400px] flex-col items-center px-1 text-center sm:px-6">
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/85 sm:text-xs">Pelindo Internship &amp; Talent Administration Resource</p>
-            <motion.h1 animate={{ opacity: 1, y: 0 }} className="mt-5 max-w-[1400px] text-balance font-serif text-[clamp(3.2rem,7vw,7rem)] font-medium leading-[0.94] tracking-[-0.055em] text-white" initial={reduceMotion ? false : { opacity: 0, y: 14 }} transition={{ duration: reduceMotion ? 0 : 0.42 }}>
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#435b6e] sm:text-xs">Pelindo Internship &amp; Talent Administration Resource</p>
+            <motion.h1 animate={{ opacity: 1, y: 0 }} className="mt-5 max-w-4xl text-balance font-sans text-[clamp(2rem,5vw,3.25rem)] font-extrabold leading-[1.08] tracking-[-0.045em] text-[#222c35]" initial={reduceMotion ? false : { opacity: 0, y: 14 }} transition={{ duration: reduceMotion ? 0 : 0.42 }}>
               Pendataan peserta<br className="hidden sm:block" /> magang, lebih tertata.
             </motion.h1>
-            <motion.p animate={{ opacity: 1, y: 0 }} className="mt-5 max-w-2xl text-sm leading-6 text-white/90 sm:text-base sm:leading-7" initial={reduceMotion ? false : { opacity: 0, y: 10 }} transition={{ delay: reduceMotion ? 0 : 0.08, duration: reduceMotion ? 0 : 0.38 }}>
+            <motion.p animate={{ opacity: 1, y: 0 }} className="mt-5 max-w-2xl text-sm leading-6 text-[#435b6e] sm:text-base sm:leading-7" initial={reduceMotion ? false : { opacity: 0, y: 10 }} transition={{ delay: reduceMotion ? 0 : 0.08, duration: reduceMotion ? 0 : 0.38 }}>
               Pencatatan peserta yang telah ditetapkan, penerbitan ID Card, dan pemantauan kehadiran dalam satu layanan.
             </motion.p>
           </header>
-          <p className="absolute bottom-5 left-1/2 -translate-x-1/2 text-center text-[10px] font-semibold uppercase tracking-[0.16em] text-white/75 sm:bottom-7 sm:text-xs">Gulir untuk melihat informasi peserta</p>
+          <p className="absolute bottom-5 left-1/2 -translate-x-1/2 text-center text-[10px] font-semibold uppercase tracking-[0.14em] text-white/90 sm:bottom-7 sm:text-xs">Gulir untuk melihat informasi peserta</p>
         </div>
       </section>
 
