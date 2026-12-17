@@ -4,20 +4,17 @@ import { CertificateDirectory } from './CertificateDirectory'
 import { CertificatePage } from './CertificatePage'
 import { isCertificateAvailable } from './certificateUtils'
 import {
-  evaluateAttendanceRecords,
   formatLocalDate,
   getJakartaDateTimeParts,
   getParticipantDayAttendance,
   getParticipantAttendanceSummary,
   getParticipantDayStatus,
   getParticipantIdentifier,
-  readAttendanceRecords,
-  readLeaveRequests,
-  reviewLeaveRequest,
 } from './attendanceUtils'
 import { createParticipantReportXlsx } from './participantReportUtils'
 import { IdCardFrame } from './IdCardPage'
 import { showToast } from './toastEvents'
+import { getAttendanceRecords, getLeaveRequests, reviewLeaveRequest as reviewLeaveRequestApi } from '../services/pintarApi'
 
 function formatAttendanceTime(value) {
   if (!value) return '-'
@@ -45,34 +42,36 @@ export function AdminPage({ participants, onBack, onOpenParticipants, onUpdatePa
   const [cardModalParticipant, setCardModalParticipant] = useState(null)
   const [editingParticipant, setEditingParticipant] = useState(null)
   const [editData, setEditData] = useState(null)
-  const [attendanceRecords, setAttendanceRecords] = useState(() => readAttendanceRecords())
+  const [attendanceRecords, setAttendanceRecords] = useState([])
   const [attendanceNow, setAttendanceNow] = useState(() => new Date())
   const [attendanceError, setAttendanceError] = useState('')
-  const [leaveRequests, setLeaveRequests] = useState(() => readLeaveRequests())
+  const [leaveRequests, setLeaveRequests] = useState([])
   const [reportsTab, setReportsTab] = useState('participants')
   const [rekapYear, setRekapYear] = useState(initialJakartaDate.year)
   const [rekapMonth, setRekapMonth] = useState(String(Number(initialJakartaDate.month) - 1))
   const [selectedAttendanceParticipantId, setSelectedAttendanceParticipantId] = useState(null)
 
   useEffect(() => {
-    const refreshAttendance = () => {
+    let cancelled = false
+    const refreshAttendance = async () => {
       const now = new Date()
       setAttendanceNow(now)
-      const evaluation = evaluateAttendanceRecords(now)
-      if (evaluation.ok) {
-        setAttendanceRecords(evaluation.records)
+      try {
+        const [attendance, leave] = await Promise.all([getAttendanceRecords(), getLeaveRequests()])
+        if (cancelled) return
+        setAttendanceRecords(attendance.records)
+        setLeaveRequests(leave.requests)
         setAttendanceError('')
-      } else {
-        setAttendanceRecords(readAttendanceRecords())
-        setAttendanceError('Status akhir absensi gagal diperbarui. Periksa ruang penyimpanan browser.')
+      } catch (error) {
+        if (!cancelled) setAttendanceError(`Data absensi gagal dimuat dari server: ${error instanceof Error ? error.message : String(error)}`)
       }
-      setLeaveRequests(readLeaveRequests())
     }
     window.addEventListener('pintar-attendance-updated', refreshAttendance)
     window.addEventListener('storage', refreshAttendance)
     const intervalId = window.setInterval(refreshAttendance, 30_000)
     refreshAttendance()
     return () => {
+      cancelled = true
       window.removeEventListener('pintar-attendance-updated', refreshAttendance)
       window.removeEventListener('storage', refreshAttendance)
       window.clearInterval(intervalId)
@@ -829,22 +828,20 @@ export function AdminPage({ participants, onBack, onOpenParticipants, onUpdatePa
                               <div className="flex shrink-0 gap-2">
                                 <button
                                   className="rounded-lg bg-[#e7f3ed] px-4 py-2 text-sm font-bold text-[#286344] transition hover:bg-[#d0e9d8]"
-                                  onClick={() => {
-                                    reviewLeaveRequest(request.id, 'approved')
-                                    setLeaveRequests(readLeaveRequests())
+                                  onClick={() => reviewLeaveRequestApi(request.id, 'approved').then(({ request: saved }) => {
+                                    setLeaveRequests((current) => current.map((item) => item.id === saved.id ? saved : item))
                                     showToast('Permintaan izin disetujui.', 'success')
-                                  }}
+                                  }).catch((error) => showToast(`Permintaan izin gagal diperbarui: ${error.message}`, 'error'))}
                                   type="button"
                                 >
                                   Setujui
                                 </button>
                                 <button
                                   className="rounded-lg bg-[#fff1ed] px-4 py-2 text-sm font-bold text-[#a74636] transition hover:bg-[#f8ded7]"
-                                  onClick={() => {
-                                    reviewLeaveRequest(request.id, 'rejected')
-                                    setLeaveRequests(readLeaveRequests())
+                                  onClick={() => reviewLeaveRequestApi(request.id, 'rejected').then(({ request: saved }) => {
+                                    setLeaveRequests((current) => current.map((item) => item.id === saved.id ? saved : item))
                                     showToast('Permintaan izin ditolak.', 'info')
-                                  }}
+                                  }).catch((error) => showToast(`Permintaan izin gagal diperbarui: ${error.message}`, 'error'))}
                                   type="button"
                                 >
                                   Tolak

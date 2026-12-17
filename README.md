@@ -1,65 +1,72 @@
 # PINTAR
 
-Aplikasi pendataan dan administrasi peserta magang berbasis React, Vite, dan Tailwind CSS.
+PINTAR (Pelindo Internship & Talent Administration Resource) adalah aplikasi pendataan dan administrasi peserta magang yang sudah diterima. Frontend menggunakan React, Vite, Tailwind CSS, QR Code, dan `html5-qrcode`; backend menggunakan Laravel API dan MySQL.
 
-## Menjalankan aplikasi
+## Menjalankan aplikasi lokal
 
-```bash
-npm install
-npm run dev
-```
+Gunakan Laragon di `D:\laragon`, MySQL 8.4.3 pada `127.0.0.1:3306`, PHP 8.4.28, dan database `pintar_db`. Datadir MySQL baru adalah `D:\laragon\data\mysql-8.4`; database Laragon lama merupakan arsip dan tidak dipakai.
 
-Untuk data peserta dan absensi, jalankan MySQL Laragon serta Laravel API di `backend` pada `127.0.0.1:8000` sebelum membuka Vite. Atur kredensial MySQL di `backend/.env`; jangan menaruhnya di frontend.
+1. Jalankan MySQL Laragon setelah memastikan tidak ada service lain yang memakai port 3306.
+2. Dari `backend`, jalankan API:
+
+   ```powershell
+   $env:PATH = 'D:\laragon\bin\php\php-8.4.28-nts-Win32-vs17-x64;' + $env:PATH
+   php artisan serve --host=127.0.0.1 --port=8000
+   ```
+
+3. Dari root repository, jalankan frontend di terminal lain:
+
+   ```powershell
+   npm run dev -- --host 127.0.0.1
+   ```
+
+Konfigurasi aktual disimpan pada `backend/.env` yang diabaikan Git. Jangan menaruh kredensial MySQL dalam frontend. Detail penyiapan ulang ada di [backend/README.md](backend/README.md).
+
+## Sumber data
+
+Alur data bisnis adalah React → Laravel API → MySQL `pintar_db`. Akun, profil peserta, absensi, sesi Laravel, dan izin/sakit menggunakan database ini. Runtime Laravel default ke MySQL; SQLite hanya dikonfigurasi sebagai database in-memory untuk tes otomatis.
+
+Bootstrap API bersifat baca-saja. Data peserta/absensi lama pada localStorage tidak diimpor ke database baru. Data bisnis hanya disimpan di MySQL dan berada di memori browser selama sesi; hanya preferensi notifikasi/pengingat yang disimpan di browser. File localStorage dan SQLite lama tidak dihapus.
+
+## Akun dan akses
+
+Peserta masuk menggunakan sesi server Laravel. Akun administrator awal dibuat secara interaktif:
 
 ```powershell
+Set-Location D:\pintar\backend
+$env:PATH = 'D:\laragon\bin\php\php-8.4.28-nts-Win32-vs17-x64;' + $env:PATH
+php artisan pintar:admin
+```
+
+Password administrator diminta tanpa ditampilkan dan di-hash Laravel. Operasi manajemen peserta, absensi, dan izin dilindungi sesi serta role. Akun runtime MySQL tidak memakai `root` dan dibatasi pada schema `pintar_db`.
+
+Pendaftaran peserta masih terbuka dan belum memakai verifikasi email atau bukti identitas. Aktivasi/migrasi akun lama dinonaktifkan untuk mencegah pemakaian data dari database arsip.
+
+## Fitur
+
+- Dashboard, data peserta, periode magang, bagian, institusi/program studi, ID Card, sertifikat, dan rekap.
+- QR ID Card dan pencatatan scan masuk/pulang; waktu scan dihitung server dalam zona Asia/Jakarta.
+- Riwayat absensi, pengajuan izin/sakit, pemeriksaan administrator, dan pengingat browser.
+- Migration Laravel merupakan sumber struktur schema. Jangan jalankan seeder contoh ke database aplikasi.
+
+## Verifikasi
+
+```powershell
+npm test
+npm run lint
+npm run build
 Set-Location backend
-php artisan serve --host=127.0.0.1 --port=8000
+$env:PATH = 'D:\laragon\bin\php\php-8.4.28-nts-Win32-vs17-x64;' + $env:PATH
+php artisan test
+php artisan migrate:status
 ```
 
-Kemudian, di terminal lain:
+Tes Laravel menggunakan SQLite `:memory:` dan tidak mengubah database aplikasi.
 
-```bash
-npm run dev
-```
+## Backup
 
-API menggunakan MySQL `pintar_db`. Pada instalasi baru, buat database dan akun khusus dengan akses minimum, salin `backend/.env.example` ke `backend/.env`, isi kredensial akun tersebut, lalu jalankan `php artisan migrate`. PHP 8.3 atau lebih baru diperlukan; gunakan PHP Laragon 8.4.12.
+Jalankan `backend/scripts/backup-mysql.ps1`; backup bertimestamp disimpan di `D:\pintar-backups`, di luar repository dan datadir. Lihat [backend/docs/DATABASE-BACKUP.md](backend/docs/DATABASE-BACKUP.md) untuk restore terisolasi, jadwal, dan retensi.
 
-Saat database masih kosong, data peserta dan absensi lama dari localStorage diimpor satu kali. Setelah impor, data server menjadi sumber utama dan localStorage tetap menjadi cache browser. Jika API tidak tersedia, cache masih dapat dibaca tetapi perubahan peserta/absensi tidak akan disimpan. Akun dan sesi peserta kini dikelola Laravel; pengajuan izin dan pengingat masih lokal.
+## Batas sebelum penggunaan publik
 
-## Struktur project
-
-- `src/App.jsx` mengatur navigasi, shell halaman, dan alur sesi antarmuka.
-- `src/features/participant-onboarding/` mengelompokkan login/registrasi akun peserta, kompatibilitas akun lama, dan formulir lengkapi data.
-- `src/components/` berisi komponen halaman/admin/absensi yang dipakai lintas alur.
-- `src/services/pintarApi.js` menjadi satu klien React untuk komunikasi dengan Laravel.
-- `backend/routes/web.php` menangani sesi akun peserta dan perlindungan CSRF; `backend/routes/api.php` memuat API data lama.
-- `backend/app/Http/Controllers/Api/` berisi handler API, `backend/app/Models/` berisi relasi model, dan `backend/database/migrations/` mendefinisikan skema.
-- `tests/` dan `backend/tests/` menyimpan tes frontend/API dan tes Laravel.
-
-## Alur akun dan data peserta
-
-1. Peserta membuat akun menggunakan email dan kata sandi di `/buat-akun`. Akun tersimpan di MySQL dengan hash kata sandi dan sesi Laravel.
-2. Setelah akun berhasil dibuat, aplikasi langsung membuka `/lengkapi-data`. Akun baru belum menjadi data peserta sampai profil selesai dilengkapi.
-3. Email profil dikunci agar sama dengan email akun. Laravel membuat ID/kode peserta dan menautkan profil ke akun.
-4. Setelah profil tersimpan, peserta masuk ke `/peserta`. Login berikutnya memakai akun server; sesi tidak lagi bergantung pada kredensial localStorage.
-5. Untuk akun lama, masuk dari browser yang masih menyimpan kredensial lama agar akun dapat ditautkan ke profil tersimpan. Data peserta dan absensi lama tidak dihapus.
-
-QR lama `/?daftar=magang` tetap berlaku dan kini memulai alur buat akun terlebih dahulu. Registrasi akun saat ini terbuka dan belum memakai verifikasi email; tetap jalankan API/MySQL hanya di `127.0.0.1` untuk pengembangan. Sebagian API lama (bootstrap, pembacaan/perubahan data admin, dan absensi) belum dilindungi autentikasi, sehingga sistem belum siap untuk deployment publik atau data privat.
-
-Pemindaian QR memerlukan izin kamera browser dan koneksi aman (HTTPS atau `localhost`). Pendataan dapat dibuka lewat tombol di beranda atau QR pendataan.
-
-## Absensi QR
-
-Admin membuka menu **Absensi** untuk memindai QR, melihat riwayat, rekap kedisiplinan, memproses izin/sakit, meninjau peringatan, dan melihat diagram radius kantor. ID Card menampilkan QR yang berisi kode peserta, bukan data pribadi. Admin mengonfirmasi catatan setelah melihat identitas yang ditemukan; kode peserta juga dapat dimasukkan manual. Peserta masuk melalui `/login`; halaman `/peserta` menampilkan kehadiran, riwayat, pengajuan izin/sakit, ID Card, dan profil akun tersebut.
-
-Menu **Sertifikat** peserta memakai record peserta yang dipilih berdasarkan `participantId` dari sesi login. Komponen sertifikat yang sama digunakan untuk preview dan cetak; Admin tetap memakai direktori sertifikat seluruh peserta. Nomor sertifikat berasal dari record peserta yang ada, dan tidak dibuat otomatis jika belum tersedia.
-
-Status kehadiran memakai waktu WIB: hadir tepat waktu sampai pukul 07.45 Senin–Kamis atau 07.30 Jumat; setelah batas tersebut status menjadi terlambat. Peserta yang belum memiliki catatan berstatus belum absen, izin yang disetujui admin berstatus izin, dan tanggal kerja lampau tanpa catatan atau izin dihitung tidak hadir. Akhir pekan tidak menerima absensi. Pengingat browser tersedia lima menit sebelum mulai, saat mulai, dan setelah batas masuk; browser harus tetap terbuka.
-
-Catatan absensi menggunakan key `pintar-attendance` sebagai cache browser dan disinkronkan ke MySQL melalui API Laravel. Pengajuan izin dan peringatan tetap disimpan lokal. Persentase kehadiran menggunakan jumlah hari hadir dibagi hari kerja terjadwal setelah pengajuan disetujui. Bukti izin/sakit bersifat opsional dan dibatasi 1 MB.
-
-Autentikasi peserta sekarang memakai sesi server Laravel, tetapi belum ada verifikasi email atau pemulihan kata sandi. Login Admin masih memakai kredensial demo lokal. API data lama belum seluruhnya memiliki autentikasi/otorisasi dan hanya layak dijalankan untuk pengembangan di loopback, bukan deployment publik atau data privat. Untuk produksi dibutuhkan verifikasi identitas, otorisasi per peserta/admin, dan validasi waktu/lokasi yang tepercaya.
-
-Konfirmasi absensi meminta lokasi perangkat dan hanya diterima dalam radius 50 meter dari pin kantor Pelindo Regional 1 Dumai. Jarak hasil GPS ditampilkan kepada admin. Browser harus mengizinkan akses lokasi dan aplikasi harus dibuka lewat HTTPS atau `localhost`. Pemeriksaan lokasi, penghitungan status, dan peringatan aktivitas berjalan di browser; waktu perangkat tidak dapat diverifikasi secara tepercaya tanpa backend. Diagram peta bersifat skematis dan pemeriksaan jarak menggunakan koordinat kantor.
-
-Pemindaian QR bukan bukti identitas orang yang memegang kartu. Selfie tidak diwajibkan. Waktu absensi sekarang dicatat API berdasarkan jam server lokal, tetapi server masih berjalan pada komputer pengembangan dan dapat dimanipulasi oleh pemilik perangkat. Pemeriksaan jarak GPS tetap menerima angka dari browser dan bukan validasi lokasi yang aman. Jangan gunakan sebagai satu-satunya kontrol kehadiran atau unggah bukti sensitif sebelum autentikasi dan kebijakan penyimpanan ditetapkan.
+Environment laptop dan Laragon ditujukan hanya untuk pengembangan. Sebelum penggunaan publik, tinjau verifikasi identitas/email, pengendalian pendaftaran, pemulihan akun, validasi lokasi absensi yang lebih tepercaya, replay QR, audit trail, perlindungan bukti dan data pribadi, konfigurasi HTTPS/cookie/CORS production, backup terkelola, monitoring, firewall, dan prosedur rollback. GPS yang dikirim browser tidak membuktikan lokasi dan QR peserta bersifat statis.

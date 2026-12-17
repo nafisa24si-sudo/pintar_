@@ -9,6 +9,7 @@ import {
   registerParticipantAccount,
   submitAttendanceScan,
 } from '../src/services/pintarApi.js'
+import { getPasswordValidationError } from '../src/features/auth/passwordPolicy.js'
 
 const originalFetch = globalThis.fetch
 
@@ -16,21 +17,30 @@ afterEach(() => {
   globalThis.fetch = originalFetch
 })
 
+describe('password policy', () => {
+  it('accepts passwords of at least eight characters and longer values', () => {
+    assert.equal(getPasswordValidationError('Pintar8!'), '')
+    assert.equal(getPasswordValidationError('A much longer passphrase!'), '')
+  })
+
+  it('rejects short and common passwords without case sensitivity', () => {
+    assert.equal(getPasswordValidationError('abc123'), 'Kata sandi minimal 8 karakter.')
+    assert.equal(getPasswordValidationError('PASSWORD'), 'Kata sandi terlalu umum. Pilih kata sandi yang tidak mudah ditebak.')
+  })
+})
+
 describe('PINTAR API client', () => {
-  it('sends cached participant and attendance data for one-time bootstrap', async () => {
-    const responseData = { participants: [], attendance: [], imported: { participants: true, attendance: false } }
+  it('reads the API bootstrap without sending browser cache data', async () => {
+    const responseData = { participants: [], authenticated: false, role: null }
     globalThis.fetch = async (url, options) => {
       assert.equal(url, 'http://127.0.0.1:8000/api/bootstrap')
-      assert.equal(options.method, 'POST')
-      assert.deepEqual(JSON.parse(options.body), {
-        participants: [{ id: 'participant-1' }],
-        attendance: [{ id: 'attendance-1' }],
-      })
+      assert.equal(options.method, 'GET')
+      assert.equal(options.body, undefined)
       return new Response(JSON.stringify(responseData), { status: 200 })
     }
 
     assert.deepEqual(
-      await bootstrapPintarData([{ id: 'participant-1' }], [{ id: 'attendance-1' }]),
+      await bootstrapPintarData(),
       responseData,
     )
   })
@@ -57,7 +67,7 @@ describe('PINTAR API client', () => {
     globalThis.fetch = async () => { throw new Error('connection refused') }
 
     await assert.rejects(
-      bootstrapPintarData([], []),
+      bootstrapPintarData(),
       (error) => {
         assert.ok(error instanceof PintarApiError)
         assert.match(error.message, /MySQL dan Laravel API berjalan/)

@@ -301,7 +301,24 @@ Correction — Admin login reveals the password field and explains its local-demo 
 
 ## 2026-12-11 - Stitch visual alignment
 
+
+## 2026-12-15 - ID Card redesign
+
+- Refined the shared ID Card component to follow the supplied reference with a curved logo panel, layered blue wave transition, framed participant photo, prominent name/division, larger double-border attendance QR, symmetric footer label, and bottom wave layers.
+- Preserved existing logos, dynamic participant fields, attendance QR value, and print flow.
+- Build, lint, and diff check passed. Browser visual QA was unavailable.
+
 - Updated the landing header and hero presentation to match the supplied light maritime template. Existing copy and section structure remain intact.
 - Replaced portal glass treatments with solid surfaces, subtle borders, and soft shadows matching the supplied portal template. Simplified the Admin dashboard banner color treatment.
 - Fixed relative imports in the reorganized feature folders so the application builds again; no route or business logic changed.
 - Verification: build passed, lint passed, and `git diff --check` passed (Git reports LF/CRLF normalization for `LandingHome.jsx`). Browser visual QA was unavailable.
+
+## 2026-12-17 â€” New Laragon database and single-source backend
+
+- Verified new Laragon at `D:\laragon`, MySQL 8.4.3 on new datadir `D:\laragon\data\mysql-8.4`, and installed PHP 8.4.28 to satisfy Composer's platform lock. MySQL binds only to 127.0.0.1.
+- Created only `pintar_db` with utf8mb4 collation, limited `pintar_runtime` to CRUD on that schema, applied 9 migrations, and kept all business tables empty. No seeder or old data import was run; old Laragon/SQLite files remain untouched.
+- Set Laravel's default connection to MySQL, removed persistent SQLite setup/fallback behavior, made bootstrap read-only, removed browser-auth password storage and legacy account migration, applied session/role checks to data endpoints, and moved leave requests/reviews to MySQL.
+- Removed persistent browser caching of participant, attendance, and leave data. Layout/style/route/page structure was preserved; the existing login copy now describes server authentication.
+- Added interactive `pintar:admin`, least-privilege schema constraints, backup script/docs, local setup notes, and production readiness caveats. No test user or admin was inserted into `pintar_db`.
+- Verification: Node 22/22, Laravel 17 tests / 91 assertions, lint/build/platform checks passed. API health/bootstrap and CORS preflight passed. Backup script created an ACL-restricted empty-schema snapshot under `D:\pintar-backups`; restore remains untested pending a separate MySQL test instance.
+- Outstanding: Machine PATH still references old PHP and needs Administrator rights to change; local MySQL root remains at its initial empty password because command policy rejected changing it; no admin account exists until the user runs the interactive command. Public-use blockers are listed in `NEXT_TASK.md`.

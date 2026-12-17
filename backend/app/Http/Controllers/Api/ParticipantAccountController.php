@@ -5,12 +5,12 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Participant;
 use App\Models\User;
+use App\Rules\NotCommonPassword;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 class ParticipantAccountController extends Controller
@@ -19,7 +19,12 @@ class ParticipantAccountController extends Controller
     {
         $validated = $request->validate([
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'password' => ['required', 'string', 'min:8', 'confirmed', new NotCommonPassword],
+        ], [
+            'password.required' => 'Kata sandi wajib diisi.',
+            'password.string' => 'Kata sandi harus berupa teks.',
+            'password.min' => 'Kata sandi minimal 8 karakter.',
+            'password.confirmed' => 'Konfirmasi kata sandi tidak sama.',
         ]);
         $email = mb_strtolower(trim($validated['email']));
 
@@ -76,11 +81,34 @@ class ParticipantAccountController extends Controller
         return response()->json($this->accountPayload($user));
     }
 
+    public function adminLogin(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'email' => ['required', 'email', 'max:255'],
+            'password' => ['required', 'string'],
+        ]);
+
+        if (! Auth::attempt([
+            'email' => mb_strtolower(trim($validated['email'])),
+            'password' => $validated['password'],
+            'role' => 'admin',
+        ])) {
+            return response()->json([
+                'message' => 'Email atau kata sandi tidak sesuai.',
+                'reason' => 'invalid-credentials',
+            ], 422);
+        }
+
+        $request->session()->regenerate();
+
+        return response()->json($this->accountPayload($request->user()));
+    }
+
     public function current(Request $request): JsonResponse
     {
         $user = $request->user();
-        if ($user->role !== 'participant') {
-            return response()->json(['message' => 'Akun ini tidak memiliki akses ke Portal Peserta.'], 403);
+        if (! in_array($user->role, ['participant', 'admin'], true)) {
+            return response()->json(['message' => 'Akun ini tidak memiliki akses ke aplikasi.'], 403);
         }
 
         return response()->json($this->accountPayload($user));
@@ -93,68 +121,6 @@ class ParticipantAccountController extends Controller
         $request->session()->regenerateToken();
 
         return response()->json(['message' => 'Berhasil keluar.']);
-    }
-
-    public function migrateLegacyAccount(Request $request): JsonResponse
-    {
-        $validated = $request->validate([
-            'email' => ['required', 'email', 'max:255'],
-            'password' => ['required', 'string', 'min:8'],
-        ]);
-        $email = mb_strtolower(trim($validated['email']));
-        $matches = Participant::query()->whereRaw('LOWER(email) = ?', [$email])->get();
-
-        if ($matches->count() !== 1) {
-            return response()->json([
-                'message' => $matches->isEmpty()
-                    ? 'Email belum tercatat pada data peserta lama.'
-                    : 'Email digunakan lebih dari satu data peserta. Hubungi Admin.',
-                'reason' => 'legacy-participant-not-unique',
-            ], 409);
-        }
-
-        $participant = $matches->first();
-        $user = User::query()->where('email', $email)->first();
-
-        if ($user && $user->role !== 'participant') {
-            return response()->json([
-                'message' => 'Akun ini tidak memiliki akses ke Portal Peserta.',
-                'reason' => 'role-mismatch',
-            ], 403);
-        }
-
-        if ($user && ! Hash::check($validated['password'], $user->password)) {
-            return response()->json([
-                'message' => 'Akun server untuk email ini sudah ada. Masuk menggunakan kata sandi akun tersebut.',
-                'reason' => 'account-exists',
-            ], 409);
-        }
-
-        if ($participant->user_id && (!$user || $participant->user_id !== $user->id)) {
-            return response()->json([
-                'message' => 'Data peserta ini sudah terhubung dengan akun lain. Hubungi Admin.',
-                'reason' => 'participant-already-linked',
-            ], 409);
-        }
-
-        $user = DB::transaction(function () use ($email, $participant, $user, $validated): User {
-            $account = $user ?: User::query()->create([
-                'name' => $participant->name ?: 'Peserta',
-                'email' => $email,
-                'password' => $validated['password'],
-                'role' => 'participant',
-            ]);
-
-            $participant->user_id = $account->id;
-            $participant->save();
-
-            return $account;
-        });
-
-        Auth::login($user);
-        $request->session()->regenerate();
-
-        return response()->json($this->accountPayload($user));
     }
 
     public function completeProfile(Request $request): JsonResponse

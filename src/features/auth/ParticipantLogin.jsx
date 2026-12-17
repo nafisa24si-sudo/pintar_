@@ -1,13 +1,12 @@
 import { useState } from 'react'
 import { Eye, EyeOff, KeyRound, LogIn } from 'lucide-react'
-import { activateParticipantAccount, authenticateParticipant } from './participantAuth'
 import {
   loginParticipantAccount,
-  migrateLegacyParticipantAccount,
   registerParticipantAccount,
 } from '../../services/pintarApi'
 import { LoginVisual } from '../../components/LoginVisual'
 import { showToast } from '../../components/toastEvents'
+import { getPasswordValidationError } from './passwordPolicy'
 
 const fieldClass = 'mt-2 w-full rounded-full border border-[#dfe3e7] bg-[#f9fbfc] px-5 py-3.5 text-sm text-[#222c35] outline-none transition-colors duration-150 focus:border-[#4f7dab] focus:bg-white focus:ring-2 focus:ring-[#4f7dab]/20'
 
@@ -23,29 +22,32 @@ export function ParticipantLogin({ participants, onLogin, onBack, onAdminLogin, 
   const submit = async (event) => {
     event.preventDefault()
     setError('')
+    if (mode === 'register') {
+      const passwordError = getPasswordValidationError(password)
+      if (passwordError) {
+        setError(passwordError)
+        return
+      }
+      if (password !== passwordConfirmation) {
+        setError('Konfirmasi kata sandi tidak sama.')
+        return
+      }
+    }
     setBusy(true)
     try {
       let account
       if (mode === 'register') {
         account = await registerParticipantAccount({ email, password, passwordConfirmation })
-      } else if (mode === 'activate') {
-        await activateParticipantAccount(participants, { email, password })
-        account = await migrateLegacyParticipantAccount({ email, password })
       } else {
-        try {
-          account = await loginParticipantAccount({ email, password })
-        } catch (loginError) {
-          if (loginError?.reason !== 'invalid-credentials') throw loginError
-          await authenticateParticipant(participants, { email, password })
-          account = await migrateLegacyParticipantAccount({ email, password })
-        }
+        if (mode === 'activate') throw new Error('Aktivasi akun lama dinonaktifkan karena PINTAR menggunakan database baru yang kosong. Buat akun baru untuk melanjutkan.')
+        account = await loginParticipantAccount({ email, password })
       }
 
       onLogin(account)
       showToast(mode === 'register'
         ? 'Akun berhasil dibuat. Lengkapi data peserta untuk melanjutkan.'
         : mode === 'activate'
-          ? 'Akun lama berhasil diaktifkan dan ditautkan ke data peserta.'
+          ? 'Akun lama berhasil diaktifkan.'
           : 'Berhasil masuk ke Portal Peserta.', 'success')
       setPassword('')
       setPasswordConfirmation('')

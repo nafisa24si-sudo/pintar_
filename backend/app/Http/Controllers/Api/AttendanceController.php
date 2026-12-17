@@ -19,15 +19,24 @@ class AttendanceController extends Controller
 
     private const OFFICE_RADIUS_METERS = 50;
 
-    public function index(AttendanceStatusService $attendanceStatus): JsonResponse
+    public function index(Request $request, AttendanceStatusService $attendanceStatus): JsonResponse
     {
+        if (! in_array($request->user()?->role, ['admin', 'participant'], true)) {
+            return response()->json(['records' => []]);
+        }
+
         $attendanceStatus->evaluateFinalStatuses();
 
-        return response()->json(['records' => $this->allRecords()]);
+        $records = $request->user()->role === 'admin'
+            ? $this->allRecords()
+            : $this->recordsForParticipant($request);
+
+        return response()->json(['records' => $records]);
     }
 
     public function scan(Request $request, AttendanceStatusService $attendanceStatus): JsonResponse
     {
+        abort_unless($request->user()?->role === 'admin', 403);
         $validated = $request->validate([
             'participantIdentifier' => ['required', 'string', 'min:1', 'max:160'],
             'distanceMeters' => ['required', 'numeric', 'min:0'],
@@ -65,7 +74,7 @@ class AttendanceController extends Controller
                 $checkOutBoundary = $isFriday ? '16:30:00' : '17:03:00';
                 $today = $now->toDateString();
                 $records = AttendanceRecord::query()
-                    ->where('participant_identifier', $identifier)
+                    ->where('participant_id', $participant->id)
                     ->where('date', $today)
                     ->lockForUpdate()
                     ->get();
@@ -107,7 +116,7 @@ class AttendanceController extends Controller
                     'distanceMeters' => (int) ceil((float) $validated['distanceMeters']),
                     'workMinutes' => $workMinutes,
                 ];
-                $record['participantIdentifier'] = $identifier;
+                $record['participantIdentifier'] = $participantData['participantCode'] ?? $participant->id;
 
                 if ($scanType === 'check-out' && $checkIn) {
                     $checkInData = $checkIn->data ?? [];
@@ -119,7 +128,7 @@ class AttendanceController extends Controller
 
                 AttendanceRecord::query()->create([
                     'id' => $record['id'],
-                    'participant_identifier' => $identifier,
+                    'participant_identifier' => $record['participantIdentifier'],
                     'participant_id' => $record['participantId'],
                     'participant_code' => $record['participantCode'],
                     'date' => $today,
@@ -145,7 +154,10 @@ class AttendanceController extends Controller
         } catch (QueryException $error) {
             if (
                 in_array($error->getCode(), ['23000', '23505'], true)
-                && str_contains($error->getMessage(), 'attendance_unique_daily_stage')
+                && (
+                    str_contains($error->getMessage(), 'attendance_unique_daily_stage')
+                    || str_contains($error->getMessage(), 'attendance_unique_participant_daily_stage')
+                )
             ) {
                 return $this->problem('duplicate', 'Absensi untuk tahap ini sudah tercatat hari ini.', 409);
             }
@@ -157,6 +169,23 @@ class AttendanceController extends Controller
     private function allRecords(): array
     {
         return AttendanceRecord::query()
+            ->orderBy('created_at')
+            ->orderBy('type')
+            ->get()
+            ->map(fn (AttendanceRecord $record) => $record->data)
+            ->values()
+            ->all();
+    }
+
+    private function recordsForParticipant(Request $request): array
+    {
+        $participant = $request->user()->participant;
+        if (! $participant) {
+            return [];
+        }
+
+        return AttendanceRecord::query()
+            ->where('participant_id', $participant->id)
             ->orderBy('created_at')
             ->orderBy('type')
             ->get()

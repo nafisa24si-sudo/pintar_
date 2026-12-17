@@ -1,16 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AlertCircle, CalendarCheck2, CheckCircle2, Clock3, FileText, MapPin, Send, UserRound } from 'lucide-react'
 import {
-  createLeaveRequest,
   findParticipantByIdentifier,
   formatLocalDate,
   getParticipantAttendanceSummary,
   getParticipantDayStatus,
   getParticipantIdentifier,
-  readAttendanceRecords,
-  readLeaveRequests,
 } from './attendanceUtils'
 import { ATTENDANCE_OFFICE } from './attendanceLocationUtils'
+import { getAttendanceRecords, getLeaveRequests, submitLeaveRequest as submitLeaveRequestApi } from '../services/pintarApi'
 
 const fieldClass = 'mt-1.5 w-full rounded-lg border border-[#dde1e5] bg-[#f9fbfc] px-3 py-2.5 text-sm text-[#222c35] outline-none focus:border-[#4f7dab] focus:ring-4 focus:ring-[#659fd8]/20'
 
@@ -33,8 +31,8 @@ function formatDateTime(value) {
 export function ParticipantAttendancePortal({ participants }) {
   const [code, setCode] = useState('')
   const [participant, setParticipant] = useState(null)
-  const [records, setRecords] = useState(() => readAttendanceRecords())
-  const [requests, setRequests] = useState(() => readLeaveRequests())
+  const [records, setRecords] = useState([])
+  const [requests, setRequests] = useState([])
   const [leaveDate, setLeaveDate] = useState(formatLocalDate(new Date()))
   const [reason, setReason] = useState('')
   const [evidence, setEvidence] = useState('')
@@ -42,13 +40,21 @@ export function ParticipantAttendancePortal({ participants }) {
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   useEffect(() => {
+    let cancelled = false
     const refresh = () => {
-      setRecords(readAttendanceRecords())
-      setRequests(readLeaveRequests())
+      Promise.all([getAttendanceRecords(), getLeaveRequests()]).then(([attendance, leave]) => {
+        if (cancelled) return
+        setRecords(attendance.records)
+        setRequests(leave.requests)
+      }).catch(() => {
+        if (!cancelled) setFeedback({ kind: 'error', text: 'Data absensi gagal dimuat dari server.' })
+      })
     }
+    refresh()
     window.addEventListener('pintar-attendance-updated', refresh)
     window.addEventListener('storage', refresh)
     return () => {
+      cancelled = true
       window.removeEventListener('pintar-attendance-updated', refresh)
       window.removeEventListener('storage', refresh)
     }
@@ -100,27 +106,27 @@ export function ParticipantAttendancePortal({ participants }) {
     reader.readAsDataURL(file)
   }
 
-  const submitLeaveRequest = (event) => {
+  const submitLeaveRequest = async (event) => {
     event.preventDefault()
     if (!participant) return
     setIsSubmitting(true)
-    const result = createLeaveRequest(participant, { date: leaveDate, reason, evidence })
-    setIsSubmitting(false)
-
-    if (!result.ok) {
+    try {
+      const { request } = await submitLeaveRequestApi({ date: leaveDate, endDate: leaveDate, type: 'izin', reason, evidence })
+      setRequests((current) => [request, ...current])
+      setReason('')
+      setEvidence('')
+      setFeedback({ kind: 'success', text: 'Pengajuan izin terkirim dan menunggu pemeriksaan admin.' })
+    } catch (error) {
       setFeedback({
         kind: 'error',
-        text: result.reason === 'duplicate'
+        text: error?.status === 409
           ? 'Pengajuan untuk tanggal ini sudah ada dan belum ditolak.'
-          : 'Pengajuan izin gagal disimpan. Periksa ruang penyimpanan browser.',
+          : `Pengajuan izin gagal disimpan ke server: ${error.message}`,
       })
-      return
+    } finally {
+      setIsSubmitting(false)
     }
 
-    setRequests(readLeaveRequests())
-    setReason('')
-    setEvidence('')
-    setFeedback({ kind: 'success', text: 'Pengajuan izin terkirim dan menunggu pemeriksaan admin.' })
   }
 
   return (
@@ -129,7 +135,7 @@ export function ParticipantAttendancePortal({ participants }) {
         <div className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#2f5a84]"><CalendarCheck2 size={15} /> Portal peserta</div>
         <h1 className="text-3xl font-extrabold tracking-[-0.04em] text-[#1f2830] sm:text-4xl">Riwayat & Izin Absensi</h1>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-[#757c83]">Masukkan kode peserta untuk melihat riwayat, statistik, dan mengajukan izin.</p>
-        <p className="mt-3 flex items-start gap-2 rounded-lg border border-[#e8e5d6] bg-[#fffdf4] p-3 text-xs leading-5 text-[#6b6857]"><AlertCircle className="mt-0.5 shrink-0" size={15} />Prototipe lokal: kode peserta bukan autentikasi aman. Data hanya ada di browser/perangkat ini. Jangan unggah bukti sensitif.</p>
+        <p className="mt-3 flex items-start gap-2 rounded-lg border border-[#e8e5d6] bg-[#fffdf4] p-3 text-xs leading-5 text-[#6b6857]"><AlertCircle className="mt-0.5 shrink-0" size={15} />Riwayat dan izin dimuat dari server setelah masuk ke Portal Peserta.</p>
       </header>
 
       <form className="flex flex-col gap-2 rounded-xl border border-[#dde1e5] bg-white p-4 sm:flex-row" onSubmit={findMyRecord}>

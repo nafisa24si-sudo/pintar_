@@ -7,14 +7,23 @@ use App\Models\Participant;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class ParticipantController extends Controller
 {
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
+        if ($request->user()?->role === 'admin') {
+            $query = Participant::query()->orderBy('position');
+        } elseif ($request->user()?->role === 'participant') {
+            $query = Participant::query()->where('user_id', $request->user()->id);
+        } else {
+            return response()->json(['participants' => []]);
+        }
+
         return response()->json([
-            'participants' => Participant::query()
-                ->orderBy('position')
+            'participants' => $query
                 ->get()
                 ->map(fn (Participant $participant) => $participant->data)
                 ->values(),
@@ -23,7 +32,12 @@ class ParticipantController extends Controller
 
     public function update(Request $request, string $participantId): JsonResponse
     {
-        $data = $this->validatedParticipant($request);
+        $participant = Participant::query()->findOrFail($participantId);
+        if ($request->user()?->role !== 'admin' && $participant->user_id !== $request->user()?->id) {
+            return response()->json(['message' => 'Tidak memiliki akses ke data peserta ini.'], 403);
+        }
+
+        $data = $this->validatedParticipant($request, $participant);
         if ($data['id'] !== $participantId) {
             return response()->json([
                 'message' => 'ID pada data peserta tidak sesuai dengan alamat API.',
@@ -31,35 +45,42 @@ class ParticipantController extends Controller
             ], 422);
         }
 
-        $participant = Participant::query()->findOrFail($participantId);
-        $participant->fill([
-            'participant_code' => $data['participantCode'] ?? null,
-            'name' => $data['name'],
-            'email' => $data['email'],
-            'phone' => $data['phone'] ?? null,
-            'institution' => $data['institution'] ?? null,
-            'education' => $data['education'] ?? null,
-            'major' => $data['major'] ?? null,
-            'division' => $data['division'] ?? null,
-            'start_date' => $data['startDate'] ?? null,
-            'end_date' => $data['endDate'] ?? null,
-            'photo' => $data['photo'] ?? null,
-            'photo_background' => $data['photoBackground'] ?? null,
-            'data' => $data,
-        ]);
-        $participant->save();
+        $data['email'] = mb_strtolower(trim($data['email']));
+        DB::transaction(function () use ($participant, $data): void {
+            $participant->fill([
+                'participant_code' => $data['participantCode'] ?? null,
+                'name' => $data['name'],
+                'email' => $data['email'],
+                'phone' => $data['phone'] ?? null,
+                'institution' => $data['institution'] ?? null,
+                'education' => $data['education'] ?? null,
+                'major' => $data['major'] ?? null,
+                'division' => $data['division'] ?? null,
+                'start_date' => $data['startDate'] ?? null,
+                'end_date' => $data['endDate'] ?? null,
+                'photo' => $data['photo'] ?? null,
+                'photo_background' => $data['photoBackground'] ?? null,
+                'data' => $data,
+            ]);
+            $participant->save();
+            if ($participant->user && $participant->user->email !== $data['email']) {
+                $participant->user->email = $data['email'];
+                $participant->user->save();
+            }
+        });
 
         return response()->json(['participant' => $participant->data]);
     }
 
-    private function validatedParticipant(Request $request): array
+    private function validatedParticipant(Request $request, Participant $existing): array
     {
+        $linkedUserId = $existing->user_id;
         $validated = $request->validate([
             'participant' => ['required', 'array'],
             'participant.id' => ['required', 'string', 'max:64'],
             'participant.name' => ['required', 'string', 'max:255'],
-            'participant.email' => ['required', 'string', 'max:255'],
-            'participant.participantCode' => ['nullable', 'string', 'max:160'],
+            'participant.email' => ['required', 'email', 'max:255', Rule::unique('participants', 'email')->ignore($existing->id), Rule::unique('users', 'email')->ignore($linkedUserId)],
+            'participant.participantCode' => ['nullable', 'string', 'max:160', Rule::unique('participants', 'participant_code')->ignore($existing->id)],
             'participant.phone' => ['nullable', 'string', 'max:40'],
             'participant.institution' => ['nullable', 'string', 'max:255'],
             'participant.education' => ['nullable', 'string', 'max:255'],

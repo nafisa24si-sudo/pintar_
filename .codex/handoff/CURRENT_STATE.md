@@ -197,7 +197,7 @@ Lint memiliki warning lama di AttendancePage.jsx.
 
 Warning tersebut tidak perlu disentuh jika tidak berkaitan dengan Landing Page.
 
-## Landing reference implementation update — 2026-12-03
+## Landing reference implementation update ï¿½ 2026-12-03
 
 - Adapted the pasted Stitch landing export into the existing React landing instead of importing its standalone HTML or Tailwind CDN setup.
 - Reworked the landing navigation into a compact desktop pill navigation with a responsive mobile menu. Existing app routes now connect the portal, activation, data form, admin, and attendance actions.
@@ -207,14 +207,14 @@ Warning tersebut tidak perlu disentuh jika tidak berkaitan dengan Landing Page.
 - `npm run build` passes. `npm run lint` passes with the same three existing warnings in `AttendancePage.jsx`. `git diff --check` passes (Git reports line-ending normalization notices only).
 - Production preview starts successfully, but browser inventory reports the browser access host unavailable. Visual screenshot QA has not been performed; only code-level layout review is available.
 
-## Full-screen hero update — 2026-12-03
+## Full-screen hero update ï¿½ 2026-12-03
 
 - Adapted the landing hero header and lower information/QR panels to the supplied `screen.png` reference: edge-to-edge, viewport-height hero, overlay navigation, centered large editorial headline, and paired lower panels.
 - Reused `public/pelindo-port-background.webp`; retained the current real participant summary, live QR, responsive layout, and existing route callbacks. No new image or dependency was added.
 - `npm run build` passed. `npm run lint` passed with the same three unrelated warnings in `AttendancePage.jsx`. `git diff --check` passed with line-ending notices.
 - Browser access was checked again and remains unavailable, so no direct screenshot or viewport QA is claimed.
 
-## Parallax and persistent glass navigation — 2026-12-03
+## Parallax and persistent glass navigation ï¿½ 2026-12-03
 
 - Landing hero now uses a restrained scroll parallax on the existing local port image. Image movement and the 5-second slideshow respect `prefers-reduced-motion`.
 - Landing navigation is now a fixed floating glass surface that stays visible during page scroll, with responsive mobile menu and existing navigation callbacks.
@@ -222,7 +222,7 @@ Warning tersebut tidak perlu disentuh jika tidak berkaitan dengan Landing Page.
 - No demo credentials, inert remember-me/forgot-password controls, third-party hotlinked photos, backend/auth changes, or dependencies were introduced.
 - Build passed. Lint passed with three existing warnings in `AttendancePage.jsx`. Browser preview was started, but browser host is unavailable; live visual QA remains pending.
 
-## Landing clean first screen and account-flow clarification — 2026-12-03
+## Landing clean first screen and account-flow clarification ï¿½ 2026-12-03
 
 - Desktop landing hero now occupies the first viewport with only the full-bleed port image, headline, copy, and scroll cue. Participant summary and live QR are moved to the next section and revealed on scroll. Existing scroll parallax remains active and respects reduced-motion preference.
 - Activation UI now clearly explains that participant email must already exist in Data Peserta; account activation does not create a duplicate participant record.
@@ -230,9 +230,9 @@ Warning tersebut tidak perlu disentuh jika tidak berkaitan dengan Landing Page.
 - Participant activation/login service smoke check passed: activation with normalized email, successful login, and rejection of a wrong password.
 - Build passed. Lint passed with the same three unrelated warnings in `AttendancePage.jsx`. Browser inventory still reports the browser access host unavailable; direct UI interaction was not verified.
 
-Correction — the Admin login panel explains that credentials are local demo credentials, but does not display their values. The previous wording that said values were shown was superseded before completion.
+Correction ï¿½ the Admin login panel explains that credentials are local demo credentials, but does not display their values. The previous wording that said values were shown was superseded before completion.
 
-## Admin UI consistency follow-up — 2026-12-03
+## Admin UI consistency follow-up ï¿½ 2026-12-03
 
 - Landing navbar active state now follows clicked/visible content sections, with a blue animated pill and a nested translucent navigation surface.
 - Admin dashboard and Data Peserta pages now use a restrained shared visual surface: Manrope, `#f3f4f6` background, white content surfaces, thin borders, and soft shadows. Heavy gradient/glass overlays were removed from these admin views.
@@ -240,7 +240,7 @@ Correction — the Admin login panel explains that credentials are local demo cred
 - Existing routing, localStorage, auth callbacks, forms, participant data, admin modules, and attendance logic were kept.
 - Build passed; lint has 3 existing warnings in `AttendancePage.jsx`; diff check passed. Browser host unavailable, so no direct visual pass is claimed.
 
-## Navbar animation correction — 2026-12-03
+## Navbar animation correction ï¿½ 2026-12-03
 
 - Landing navbar now uses one outer glass capsule; the extra inner capsule was removed. Only the active section receives the blue pill.
 - Scrollspy now uses a single threshold based on section position and requestAnimationFrame, avoiding rapid changes caused by competing intersection ratios. Clicked nav selection stays active while smooth scrolling; manual wheel/touch input returns control to the scroll position.
@@ -313,8 +313,37 @@ Correction — the Admin login panel explains that credentials are local demo cred
 
 ## Visual alignment - 2026-12-11
 
+
+## ID Card visual redesign - 2026-12-15
+
+- Updated the shared participant ID Card toward the supplied Premium Corporate Digital ID reference: 7:10 card proportions, sculpted white brand panel, layered blue SVG wave transition, framed dynamic photo, prominent participant name/division, double-border attendance QR, white-area footer, and layered blue footer wave.
+- Preserved Danantara and Pelindo logo assets, participant data/photo, QR payload generation, and print-to-PDF behavior.
+- Verification: `npm run build`, `npm run lint`, and `git diff --check` passed. Browser preview and screenshot comparison were unavailable in that environment; visual QA remained open.
+
 - Aligned the landing navigation and framed hero with the supplied Stitch reference while keeping the existing content, sections, routes, and interactions.
 - Portal surfaces now use solid white cards, quiet borders, and restrained shadows. The Admin dashboard banner uses the maritime primary color without a gradient.
 - Corrected relative imports in moved feature files. This restores the existing feature layout without changing behavior.
 - `npm run build` and `npm run lint` pass. `git diff --check` passes with a line-ending normalization notice for `LandingHome.jsx`.
 - No browser automation package/tool was available, so direct screenshot review and viewport visual QA remain outstanding.
+
+## Database/runtime reset â€” 2026-12-17 (current source of truth)
+
+- Repository code and runtime inspection supersede earlier handoff entries that refer to importing localStorage or using Laragon MySQL 8.0.30. No old participant/attendance data was recovered or imported.
+- New Laragon: `D:\laragon`; MySQL 8.4.3 uses only `D:\laragon\data\mysql-8.4`, bind `127.0.0.1`, port 3306. The old Laragon datadir and old `pintar_db` remain archived/inactive. MySQL X is also loopback-only on port 33060.
+- PHP 8.4.28 NTS x64 was installed under the new Laragon path because locked dependencies require PHP >=8.4.1. Required PHP extensions and Composer platform checks pass. Machine PATH still has the old PHP 8.2.23 entry; User PATH includes PHP 8.4.28, but changing Machine PATH needs Windows Administrator rights.
+- Created one application database, `pintar_db`, with `utf8mb4_0900_ai_ci`; it contains 12 InnoDB tables and 9 applied migrations. Runtime account `pintar_runtime` is limited to CRUD on this schema and `127.0.0.1`. No admin, participant, attendance, or leave rows exist. APP_KEY was retained; `.env` remains ignored.
+- MySQL is running from the new Laragon binary only. Laravel API is on `127.0.0.1:8000`; the existing Vite process on `127.0.0.1:5173` belongs to this repository.
+- Laravel defaults to MySQL. SQLite is configured only by `phpunit.xml` as `:memory:`. Bootstrap is read-only and no longer accepts browser data. Participant/admin/attendance/leave APIs use Laravel session and role access; leave requests are in MySQL. Browser business data is kept in session memory, not localStorage. Notification preferences remain browser-local.
+- Initial administrator command is `php artisan pintar:admin`; it validates strong interactive password input, hashes it, refuses duplicate email, and creates no default account. The command was not run against the application database; no admin credentials were supplied.
+- Verification: `npm test` 22/22; `npm run lint` passed; `npm run build` passed; `php artisan test --compact` 17 tests / 91 assertions using PHP 8.4.28; Composer non-dev platform check passed; migrations all `Ran`; API health and anonymous bootstrap passed; CORS `PATCH` preflight passed; backup script produced a timestamped, ACL-restricted SQL snapshot outside the repo/datadir; `git diff --check` passed. Vite stopped during final recheck and the attempt to relaunch it was rejected by command policy; Laravel API and MySQL remain running.
+- Remaining: root MySQL account has its initialization-time empty password; a password change attempt was rejected by the command policy and remains undone. MySQL is loopback-only. Full restore test needs a separate isolated MySQL instance and was not run. Production blockers include open unverified registration, static QR/GPS trust, retention/audit, and deployment controls.
+
+## QA dan stabilisasi menyeluruh â€” 2026-12-17 (status terbaru)
+
+- Kondisi aktual mengoreksi catatan sebelumnya: database aktif `pintar_db` memiliki 1 akun admin, 0 peserta, 0 absensi, 0 izin, dan 9 migration; terdapat 25 baris sesi. Probe GET anonim selama QA menambah 18 sesi melalui middleware web; tidak ada akun/data peserta/absensi/izin uji yang ditambahkan dan sesi tersebut tidak dihapus.
+- Satu MySQL Laragon 8.4.3 aktif pada datadir baru `D:\laragon\data\mysql-8.4`, loopback port 3306. PHP 8.4.28, Laravel 13.48.0, Node 24.14.1, npm 11.11.0, Vite 8.4.4. Machine PATH masih menemukan PHP/MySQL lama; proses aplikasi menggunakan instalasi baru.
+- Perbaikan: permintaan tamu tanpa `Accept: application/json` pada endpoint API sebelumnya menjadi 500 akibat redirect bawaan ke route `login` yang tidak tersedia. Redirect middleware API kini null; tes memastikan 401. File perubahan `backend/bootstrap/app.php`, `backend/tests/Feature/PintarApiTest.php`.
+- Dependency keamanan diperbarui dalam batas versi proyek: Laravel 13.45.0 â†’ 13.48.0, Vite 8.2.2 â†’ 8.4.4, plus transitive package patches. npm audit: 0 vulnerability. Composer audit tidak menampilkan advisory setelah update, tetapi Packagist timeout membuat metadata hasil audit perlu diverifikasi ulang.
+- Backup terbaru `D:\pintar-backups\pintar_db-20261217-100440.sql` (17,371 bytes) berhasil dipulihkan pada instance MySQL uji terpisah. Verifikasi: 12 tabel InnoDB, 9 migration, foreign-key checks aktif, counts match. Instance uji telah berhenti dan port 33317 tertutup; datadir sementara tetap ada karena penghapusan ditolak kebijakan tool.
+- Verifikasi: `npm test` 24/24, `npm run lint` pass, `npm run build` pass pada Vite 8.4.4, Laravel 19 tes / 111 assertions pada SQLite in-memory, migration status 9/9 Ran, MySQL/API health 200, Vite 200, guest private API 401, `git diff --check` pass.
+- Temuan publik: root MySQL masih bisa login tanpa password (loopback saja); registrasi belum diverifikasi; QR statis dan jarak GPS berasal dari client; admin MFA, reset/ubah password, dan audit actor belum ada; batas field edit profil peserta perlu persetujuan; APP_DEBUG development aktif; endpoint admin mengembalikan list data tanpa pagination; GET anonim membuat session database; belum ada browser E2E runner, load test, atau backup otomatis.

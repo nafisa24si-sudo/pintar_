@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { BellRing, BellOff, Volume2 } from 'lucide-react'
 import { getAttendanceNotifications, getParticipantAttendanceNotifications } from './attendanceReminderUtils'
-import { readAttendanceRecords, readLeaveRequests } from './attendanceUtils'
 
 const enabledStorageKey = 'pintar-attendance-reminder-enabled'
 const notifiedStorageKey = 'pintar-attendance-reminder-last-notified'
@@ -49,7 +48,7 @@ function playReminderChime(audioContext) {
   })
 }
 
-export function AttendanceReminder({ participant = null, compact = false }) {
+export function AttendanceReminder({ participant = null, attendanceRecords = [], leaveRequests = [], compact = false }) {
   const [initialState] = useState(() => getInitialReminderState(participant))
   const [enabled, setEnabled] = useState(initialState.enabled)
   const [soundReady, setSoundReady] = useState(false)
@@ -151,12 +150,10 @@ export function AttendanceReminder({ participant = null, compact = false }) {
       }
 
       if (participant) {
-        const participantRecords = readAttendanceRecords()
-        const participantLeaveRequests = readLeaveRequests()
         getParticipantAttendanceNotifications(
           participant,
-          participantRecords,
-          participantLeaveRequests,
+          attendanceRecords,
+          leaveRequests,
         ).forEach((reminder) => {
           const eventKey = `${participant.id}:${reminder.dateKey}:${reminder.phase}`
           if (notifiedEventsRef.current.has(eventKey)) return
@@ -242,7 +239,7 @@ export function AttendanceReminder({ participant = null, compact = false }) {
       window.clearInterval(intervalId)
       document.removeEventListener('visibilitychange', checkReminder)
     }
-  }, [enabled, participant])
+  }, [enabled, participant, attendanceRecords, leaveRequests])
 
   if (compact) {
     return (

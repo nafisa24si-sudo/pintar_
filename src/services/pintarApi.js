@@ -76,10 +76,15 @@ async function request(path, { method = 'GET', body, csrf = false } = {}) {
   return payload
 }
 
-export function bootstrapPintarData(participants, attendance) {
-  return request('/bootstrap', {
+export function bootstrapPintarData() {
+  return request('/bootstrap')
+}
+
+export function loginAdminAccount({ email, password }) {
+  return request('/auth/admin-login', {
     method: 'POST',
-    body: { participants, attendance },
+    csrf: true,
+    body: { email, password },
   })
 }
 
@@ -99,19 +104,15 @@ export function loginParticipantAccount({ email, password }) {
   })
 }
 
-export function migrateLegacyParticipantAccount({ email, password }) {
-  return request('/auth/legacy-migrate', {
-    method: 'POST',
-    csrf: true,
-    body: { email, password },
-  })
-}
-
 export function getCurrentParticipantAccount() {
   return request('/auth/me')
 }
 
 export function logoutParticipantAccount() {
+  return request('/auth/logout', { method: 'POST', csrf: true })
+}
+
+export function logoutAdminAccount() {
   return request('/auth/logout', { method: 'POST', csrf: true })
 }
 
@@ -140,4 +141,20 @@ export function submitAttendanceScan(participantIdentifier, distanceMeters) {
 
 export function getAttendanceRecords() {
   return request('/attendance')
+}
+
+export function getLeaveRequests() {
+  return request('/leave-requests')
+}
+
+export function submitLeaveRequest(leaveRequest) {
+  return request('/leave-requests', { method: 'POST', csrf: true, body: leaveRequest })
+}
+
+export function reviewLeaveRequest(requestId, status, reviewNote = '') {
+  return request(`/leave-requests/${encodeURIComponent(requestId)}`, {
+    method: 'PATCH',
+    csrf: true,
+    body: { status, reviewNote },
+  })
 }

@@ -5,16 +5,13 @@ import { CertificatePage } from '../../components/CertificatePage'
 import { AttendanceReminder } from '../../components/AttendanceReminder'
 import { formatCertificateDate, isCertificateAvailable, parseLocalDate } from '../../components/certificateUtils'
 import {
-  createLeaveRequest,
-  evaluateAttendanceRecords,
   formatLocalDate,
   getParticipantDayAttendance,
   getParticipantDayStatus,
   getParticipantIdentifier,
-  readAttendanceRecords,
-  readLeaveRequests,
 } from '../../components/attendanceUtils'
 import { ATTENDANCE_OFFICE } from '../../components/attendanceLocationUtils'
+import { getAttendanceRecords, getLeaveRequests, submitLeaveRequest as submitLeaveRequestApi } from '../../services/pintarApi'
 
 const fieldClass = 'mt-1.5 w-full rounded-xl border border-[#dce4eb] bg-[#f9fbfc] px-3 py-3 text-sm text-[#20354a] outline-none focus:border-[#4f7dab] focus:ring-4 focus:ring-[#659fd8]/20'
 
@@ -75,8 +72,8 @@ export function ParticipantPage({ participant, participantId, onLogout }) {
   const [calYear, setCalYear] = useState(() => new Date().getFullYear())
   const [calMonth, setCalMonth] = useState(() => new Date().getMonth())
   const [selectedDay, setSelectedDay] = useState(() => formatLocalDate(new Date()))
-  const [records, setRecords] = useState(() => readAttendanceRecords())
-  const [requests, setRequests] = useState(() => readLeaveRequests())
+  const [records, setRecords] = useState([])
+  const [requests, setRequests] = useState([])
   const [clock, setClock] = useState(() => new Date())
   const [leaveType, setLeaveType] = useState('izin')
   const [startDate, setStartDate] = useState(formatLocalDate(new Date()))
@@ -87,26 +84,31 @@ export function ParticipantPage({ participant, participantId, onLogout }) {
   const [successNotice, setSuccessNotice] = useState('')
 
   useEffect(() => {
+    let cancelled = false
     const refresh = () => {
-      setRecords(readAttendanceRecords())
-      setRequests(readLeaveRequests())
+      Promise.all([getAttendanceRecords(), getLeaveRequests()]).then(([attendance, leave]) => {
+        if (cancelled) return
+        setRecords(attendance.records)
+        setRequests(leave.requests)
+      }).catch(() => {})
     }
+    Promise.all([getAttendanceRecords(), getLeaveRequests()]).then(([attendance, leave]) => {
+      if (cancelled) return
+      setRecords(attendance.records)
+      setRequests(leave.requests)
+    }).catch(() => {
+      if (!cancelled) setAttendanceFeedback({ kind: 'error', text: 'Data absensi atau izin gagal dimuat dari server.' })
+    })
     window.addEventListener('pintar-attendance-updated', refresh)
     window.addEventListener('storage', refresh)
     return () => {
+      cancelled = true
       window.removeEventListener('pintar-attendance-updated', refresh)
       window.removeEventListener('storage', refresh)
     }
   }, [])
 
   useEffect(() => {
-    const initialEvaluation = evaluateAttendanceRecords(new Date())
-    if (!initialEvaluation.ok) {
-      window.setTimeout(() => {
-        setAttendanceFeedback({ kind: 'error', text: 'Status absensi lama gagal diperbarui. Periksa ruang penyimpanan browser.' })
-      }, 0)
-    }
-
     let evaluatedDate = formatLocalDate(new Date())
     const intervalId = window.setInterval(() => {
       const now = new Date()
@@ -115,12 +117,9 @@ export function ParticipantPage({ participant, participantId, onLogout }) {
       if (nextDate === evaluatedDate) return
 
       evaluatedDate = nextDate
-      const evaluation = evaluateAttendanceRecords(now)
-      if (!evaluation.ok) {
-        setAttendanceFeedback({ kind: 'error', text: 'Status absensi lama gagal diperbarui. Periksa ruang penyimpanan browser.' })
-        return
-      }
-      setRecords(evaluation.records)
+      getAttendanceRecords()
+        .then((attendance) => setRecords(attendance.records))
+        .catch(() => setAttendanceFeedback({ kind: 'error', text: 'Status absensi gagal diperbarui dari server.' }))
     }, 1000)
     return () => window.clearInterval(intervalId)
   }, [])
@@ -272,26 +271,21 @@ export function ParticipantPage({ participant, participantId, onLogout }) {
     reader.readAsDataURL(file)
   }
 
-  const submitLeaveRequest = (event) => {
+  const submitLeaveRequest = async (event) => {
     event.preventDefault()
-    const result = createLeaveRequest(participant, {
-      type: leaveType,
-      date: startDate,
-      endDate,
-      reason,
-      evidence,
-    })
-    if (!result.ok) {
-      setFeedback(result.reason === 'duplicate'
+    try {
+      const { request } = await submitLeaveRequestApi({ date: startDate, endDate, type: leaveType, reason, evidence })
+      setRequests((current) => [request, ...current])
+      setReason('')
+      setEvidence('')
+      setFeedback('')
+      setSuccessNotice('Pengajuan telah dikirim. Status pengajuan: Menunggu.')
+    } catch (error) {
+      setFeedback(error?.status === 409
         ? 'Sudah ada pengajuan yang belum ditolak untuk rentang tanggal ini.'
-        : 'Pengajuan gagal disimpan. Periksa tanggal dan ruang penyimpanan browser.')
+        : `Pengajuan gagal disimpan ke server: ${error.message}`)
       return
     }
-    setRequests(readLeaveRequests())
-    setReason('')
-    setEvidence('')
-    setFeedback('')
-    setSuccessNotice('Pengajuan telah dikirim. Status pengajuan: Menunggu.')
   }
 
   const selectTab = (tab) => {
@@ -319,7 +313,7 @@ export function ParticipantPage({ participant, participantId, onLogout }) {
         <div className="participant-portal-header mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
           <img alt="Pelindo Regional 1 Dumai" className="h-8 w-auto sm:h-9" height={108} src="/pelindo-logo.webp" width={324} />
           <div className="flex shrink-0 items-center gap-2">
-            <AttendanceReminder compact participant={participant} />
+            <AttendanceReminder attendanceRecords={records} compact leaveRequests={requests} participant={participant} />
             <button className="inline-flex items-center gap-2 rounded-full border border-[#dfe3e7] px-3 py-2 text-xs font-bold text-[#435b6e] transition hover:bg-[#f3f4f6] sm:px-4 sm:text-sm" onClick={onLogout} type="button"><LogOut size={15} /> Keluar</button>
           </div>
         </div>

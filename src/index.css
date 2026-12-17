@@ -1005,6 +1005,170 @@ button { transition-duration: 180ms; }
   outline-offset: 2px;
 }
 
+/* Isolated corporate ID Card layout. */
+.id-card-face {
+  width: min(100%, 340px);
+  aspect-ratio: 7 / 10;
+}
+.id-card-surface {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.9);
+  border-radius: 28px;
+  background:
+    radial-gradient(ellipse at 7% 72%, rgba(194,225,250,.55), transparent 30%),
+    radial-gradient(ellipse at 96% 68%, rgba(217,235,252,.8), transparent 27%),
+    linear-gradient(180deg, #fff 0%, #fff 42%, #f8fbff 100%);
+  box-shadow: 0 15px 35px rgba(15,45,75,.18), inset 0 1px 0 rgba(255,255,255,.96);
+  color: #0a2d55;
+  font-family: 'Manrope', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+.id-card-brand-row {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  height: 81px;
+  flex: 0 0 81px;
+  grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1.05fr);
+  align-items: center;
+  gap: 10px;
+  padding: 0 37px 8px;
+  background: transparent;
+}
+.id-card-brand-panel { position: absolute; z-index: 1; top: 0; left: 0; width: 100%; height: 81px; pointer-events: none; filter: drop-shadow(0 3px 4px rgba(8,69,125,.1)); }
+.id-card-danantara { display: flex; min-width: 0; align-items: center; gap: 5px; }
+.id-card-danantara-mark { position: relative; display: block; width: 29px; height: 27px; flex: 0 0 29px; overflow: hidden; }
+.id-card-danantara-mark img { position: absolute; top: -13px; left: -8px; width: 150px; max-width: none; height: 50px; object-fit: fill; }
+.id-card-danantara-name { color: #173754; font-size: 7px; font-weight: 800; line-height: 1.2; letter-spacing: .015em; white-space: nowrap; }
+.id-card-brand-divider { width: 1px; height: 25px; background: #d9e1e9; }
+.id-card-pelindo-logo { display: block; width: 100%; max-width: 116px; height: 34px; justify-self: end; object-fit: contain; }
+.id-card-portrait-zone {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  height: 118px;
+  flex: 0 0 118px;
+  justify-content: center;
+  overflow: hidden;
+  background: linear-gradient(132deg, #003b80 0%, #004c99 32%, #0065c5 68%, #0085db 100%);
+}
+.id-card-portrait-zone::before,
+.id-card-portrait-zone::after { position: absolute; content: ''; pointer-events: none; }
+.id-card-portrait-zone::before { inset: 0; background: radial-gradient(ellipse at 83% 21%, rgba(0,200,255,.32), transparent 43%), radial-gradient(ellipse at 20% 100%, rgba(0,73,148,.8), transparent 60%); }
+.id-card-portrait-zone::after { right: -72px; bottom: -113px; width: 280px; height: 180px; border: 1px solid rgba(255,255,255,.12); border-radius: 50%; box-shadow: 0 0 0 13px rgba(255,255,255,.035), 0 0 0 27px rgba(255,255,255,.025); }
+.id-card-portrait-waves { position: absolute; inset: 0; width: 100%; height: 100%; }
+.id-card-photo-frame {
+  position: relative;
+  z-index: 1;
+  width: 116px;
+  height: 112px;
+  margin-top: 2px;
+  overflow: hidden;
+  border: 4px solid #fff;
+  border-radius: 18px;
+  background: #e8f3ff;
+  box-shadow: 0 8px 20px rgba(3,31,65,.28), 0 0 0 2px rgba(151,222,255,.76);
+}
+.id-card-photo-image { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.id-card-photo-placeholder { position: relative; width: 100%; height: 100%; background: linear-gradient(155deg, #9bc8ed, #2466a5); }
+.id-card-photo-placeholder span { position: absolute; top: 18px; left: 50%; width: 34px; height: 34px; transform: translateX(-50%); border-radius: 50%; background: rgba(255,255,255,.6); }
+.id-card-photo-placeholder i { position: absolute; bottom: 0; left: 50%; width: 68px; height: 42px; transform: translateX(-50%); border-radius: 36px 36px 0 0; background: rgba(255,255,255,.48); }
+.id-card-identity {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  min-height: 94px;
+  flex: 0 0 94px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 13px 16px 5px;
+  background: linear-gradient(180deg, #fff 12%, rgba(247,251,255,.84) 100%);
+  text-align: center;
+}
+.id-card-name-accent { width: 48px; height: 3px; flex: 0 0 3px; border-radius: 999px; background: linear-gradient(90deg,#00c8ff,#0057b8); }
+.id-card-identity h2 {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  color: #07356d;
+  font-size: clamp(17px, 6.1vw, 25px);
+  font-weight: 900;
+  line-height: 1.08;
+  letter-spacing: .01em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.id-card-identity p {
+  max-width: 100%;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.25);
+  border-radius: 999px;
+  background: linear-gradient(100deg, #0068c9, #007bdf 72%, #009de2);
+  padding: 6px 20px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  box-shadow: 0 5px 12px rgba(0,75,160,.25), inset 0 1px 0 rgba(255,255,255,.35);
+}
+.id-card-qr-frame {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: 180px;
+  height: 180px;
+  flex: 0 0 180px;
+  place-items: center;
+  align-self: center;
+  border: 1px solid #fff;
+  border-radius: 18px;
+  background: #fff;
+  padding: 8px;
+  box-shadow: 0 8px 20px rgba(0,45,100,.18), inset 0 0 0 2px #00a9ed, inset 0 0 0 5px #fff;
+}
+.id-card-qr-code { display: block; width: 100%; height: 100%; shape-rendering: crispEdges; }
+.id-card-qr-empty { color: #526779; font-size: 10px; }
+.id-card-footer-waves { position: absolute; z-index: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 42px; }
+.id-card-footer {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: 48px;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 23px;
+  color: #123f76;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .17em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.id-card-footer span { display: flex; width: 100%; align-items: center; justify-content: center; gap: 10px; }
+.id-card-footer span i { height: 1px; flex: 1; background: #79c9fa; }
+.id-card-footer b { color: #123f76; font-weight: 800; }
+
+@media (max-width: 360px) {
+  .id-card-brand-row { gap: 6px; padding-inline: 29px; }
+  .id-card-pelindo-logo { max-width: 98px; }
+  .id-card-qr-frame { width: 168px; height: 168px; flex-basis: 168px; }
+}
+
 @layer components {
   .pintar-card {
     background: var(--pintar-surface);

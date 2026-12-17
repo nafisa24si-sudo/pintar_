@@ -49,7 +49,21 @@ export function InternshipForm({ onSubmit, initialEmail = '' }) {
           </span>
         </label>
           <Field icon={BriefcaseBusiness} label="Jurusan / program studi" name="major" onChange={update} placeholder="Contoh: Desain Komunikasi Visual" value={data.major} />
-        <Field icon={BriefcaseBusiness} label="Divisi magang" name="division" onChange={update} placeholder="Contoh: Digital Marketing" value={data.division} />
+          <label className="block">
+            <span className="mb-2 block text-sm font-bold text-[#384858]">Divisi magang<b className="ml-1 text-[#4376a9]">*</b></span>
+            <span className="flex items-center rounded-xl border border-[#dde1e5] bg-[#f9fbfc] transition focus-within:border-[#4f7dab] focus-within:bg-white focus-within:ring-4 focus-within:ring-[#659fd8]/20">
+              <BriefcaseBusiness className="ml-3.5 shrink-0 text-[#9aa0a6]" size={18} />
+              <select className="w-full appearance-none bg-transparent px-3 py-3.5 text-sm text-[#222c35] outline-none" name="division" onChange={update} required value={data.division}>
+                <option disabled value="">Pilih divisi magang</option>
+                <option>Sistem Manajemen</option>
+                <option>Teknik</option>
+                <option>IT</option>
+                <option>Umum</option>
+                <option>Keuangan</option>
+              </select>
+              <span aria-hidden="true" className="pointer-events-none mr-4 border-b-2 border-r-2 border-[#718294] p-[3px] -rotate-45" />
+            </span>
+          </label>
         <Field icon={CalendarDays} label="Tanggal mulai magang" name="startDate" onChange={update} placeholder="dd/mm/yyyy" type="date" value={data.startDate} />
         <Field icon={CalendarDays} label="Tanggal akhir magang" name="endDate" onChange={update} placeholder="dd/mm/yyyy" type="date" value={data.endDate} />
 

@@ -11,7 +11,7 @@ import {
   bootstrapPintarData,
   completeParticipantProfile,
   getCurrentParticipantAccount,
-  getAttendanceRecords,
+  logoutAdminAccount,
   logoutParticipantAccount,
   updateParticipant as updateParticipantInApi,
 } from './services/pintarApi'
@@ -70,14 +70,6 @@ function readParticipantSession() {
   } catch {
     return null
   }
-}
-
-function readCachedAttendanceRecords(storageKey) {
-  const saved = window.localStorage.getItem(storageKey)
-  if (!saved) return []
-  const records = JSON.parse(saved)
-  if (!Array.isArray(records)) throw new Error('Data absensi lokal tidak valid.')
-  return records
 }
 
 /**
@@ -194,18 +186,7 @@ function App() {
   const reduceMotion = useReducedMotion()
   const [splashVisible, setSplashVisible] = useState(true)
   // ── Shared state ──────────────────────────────────────────────────────────
-  const [participants, setParticipants] = useState(() => {
-    try {
-      const saved = window.localStorage.getItem('pintar-participants')
-      const parsed = saved ? JSON.parse(saved) : []
-      return Array.isArray(parsed) ? parsed.map(withoutLegacyStudentNumber) : []
-    } catch {
-      return []
-    }
-  })
-  const initialParticipants = useRef(participants)
-  const attendanceUtilsRef = useRef(null)
-  const [apiReady, setApiReady] = useState(false)
+  const [participants, setParticipants] = useState([])
 
   const [participantSession, setParticipantSession] = useState(null)
   const [participantAccount, setParticipantAccount] = useState(null)
@@ -244,84 +225,53 @@ function App() {
     return () => window.clearTimeout(timer)
   }, [])
 
-  useEffect(() => {
-    if (!apiReady) return undefined
-
-    let cancelled = false
-    let hasShownConnectionError = false
-    const refreshAttendance = async () => {
-      try {
-        const data = await getAttendanceRecords()
-        if (!Array.isArray(data.records)) throw new Error('Bentuk data absensi dari API tidak valid.')
-        const cached = attendanceUtilsRef.current?.replaceAttendanceRecords(data.records)
-        if (!cached) throw new Error('Cache absensi belum siap.')
-        if (!cached.ok) throw new Error('Cache absensi lokal gagal diperbarui.')
-        if (hasShownConnectionError) showToast('Koneksi database kembali tersedia.', 'success')
-        hasShownConnectionError = false
-      } catch (error) {
-        if (cancelled) return
-        if (!hasShownConnectionError) {
-          showToast(`Pembaruan absensi dari database gagal: ${error instanceof Error ? error.message : String(error)}`, 'error')
-        }
-        hasShownConnectionError = true
-      }
-    }
-
-    const intervalId = window.setInterval(refreshAttendance, 60_000)
-    window.addEventListener('focus', refreshAttendance)
-    return () => {
-      cancelled = true
-      window.clearInterval(intervalId)
-      window.removeEventListener('focus', refreshAttendance)
-    }
-  }, [apiReady])
-
   // ── Persist participants ──────────────────────────────────────────────────
   useEffect(() => {
-    try {
-      window.localStorage.setItem('pintar-participants', JSON.stringify(participants))
-    } catch (error) {
-      showToast(`Cache data peserta gagal disimpan di browser: ${error instanceof Error ? error.message : String(error)}`, 'error')
-    }
-  }, [participants])
-
-  useEffect(() => {
     let cancelled = false
+    let connected = false
+    let requestInFlight = false
+    let retryTimer
+    let hasShownConnectionError = false
 
     const bootstrap = async () => {
+      if (cancelled || connected || requestInFlight) return
+      requestInFlight = true
       try {
-        const attendanceUtils = await import('./components/attendanceUtils')
-        attendanceUtilsRef.current = attendanceUtils
-        const data = await bootstrapPintarData(
-          initialParticipants.current,
-          readCachedAttendanceRecords(attendanceUtils.ATTENDANCE_STORAGE_KEY),
-        )
-        if (!Array.isArray(data.participants) || !Array.isArray(data.attendance)) {
+        const data = await bootstrapPintarData()
+        if (!Array.isArray(data.participants)) {
           throw new Error('Bentuk data dari API PINTAR tidak valid.')
         }
 
-        const syncedParticipants = data.participants.map(withoutLegacyStudentNumber)
-        window.localStorage.setItem('pintar-participants', JSON.stringify(syncedParticipants))
-        const cachedAttendance = attendanceUtils.replaceAttendanceRecords(data.attendance)
-        if (!cachedAttendance.ok) throw new Error('Cache absensi lokal gagal diperbarui.')
-
         if (cancelled) return
-        setParticipants(syncedParticipants)
-        setApiReady(true)
-        if (data.imported?.participants || data.imported?.attendance) {
-          showToast('Data lokal lama berhasil disalin ke database Laragon.', 'success')
+        connected = true
+        if (data.authenticated) {
+          const syncedParticipants = data.participants.map(withoutLegacyStudentNumber)
+          setParticipants(syncedParticipants)
         }
+        if (hasShownConnectionError) showToast('Koneksi database kembali tersedia.', 'success')
       } catch (error) {
         if (cancelled) return
-        showToast(
-          `Database/API belum tersambung. Data cache tetap dapat dilihat, tetapi perubahan baru belum bisa disimpan. ${error instanceof Error ? error.message : String(error)}`,
-          'error',
-        )
+        if (!hasShownConnectionError) {
+          showToast(
+            `Database/API belum tersambung. Coba kembali setelah koneksi pulih. ${error instanceof Error ? error.message : String(error)}`,
+            'error',
+          )
+          hasShownConnectionError = true
+        }
+      } finally {
+        requestInFlight = false
+        if (!cancelled && !connected) retryTimer = window.setTimeout(bootstrap, 15_000)
       }
     }
 
+    const retryWhenFocused = () => { if (!connected) void bootstrap() }
+    window.addEventListener('focus', retryWhenFocused)
     bootstrap()
-    return () => { cancelled = true }
+    return () => {
+      cancelled = true
+      window.clearTimeout(retryTimer)
+      window.removeEventListener('focus', retryWhenFocused)
+    }
   }, [])
 
   useEffect(() => {
@@ -332,6 +282,24 @@ function App() {
       try {
         const account = await getCurrentParticipantAccount()
         if (cancelled) return
+        if (account.user?.role === 'admin') {
+          setAdminAuthenticated(true)
+          setAttendanceAuthenticated(true)
+          const data = await bootstrapPintarData()
+          if (cancelled) return
+          setParticipants(data.participants.map(withoutLegacyStudentNumber))
+          const pathname = window.location.pathname
+          if (pathname.startsWith('/absensi')) {
+            window.history.replaceState({}, '', '/absensi/scan')
+            setAreaAndPage('attendance', 'attendance-scan')
+          } else if (pathname.startsWith('/admin')) {
+            window.history.replaceState({}, '', '/admin/dashboard')
+            setAreaAndPage('admin', 'admin-dashboard')
+          } else {
+            setAreaAndPage('participant', 'welcome')
+          }
+          return
+        }
         if (account.user?.role !== 'participant') throw new Error('Sesi bukan akun peserta.')
 
         const nextSession = {
@@ -561,10 +529,6 @@ function App() {
 
   // ── Participant actions ───────────────────────────────────────────────────
   const handleCompleteProfile = async (participant) => {
-    if (!apiReady) {
-      showToast('Database belum tersambung. Nyalakan MySQL dan Laravel API sebelum menyimpan data peserta.', 'error')
-      return
-    }
     if (!participantSession?.userId) {
       showToast('Masuk atau buat akun peserta sebelum melengkapi data.', 'error')
       openParticipantLogin()
@@ -600,11 +564,6 @@ function App() {
   }
 
   const updateParticipant = async (updated) => {
-    if (!apiReady) {
-      showToast('Database belum tersambung. Perubahan data peserta belum bisa disimpan.', 'error')
-      return
-    }
-
     try {
       const participant = await updateParticipantInApi(withoutLegacyStudentNumber(updated))
       setParticipants((cur) => cur.map((p) => (p.id === participant.id ? participant : p)))
@@ -743,29 +702,59 @@ function App() {
   }
 
   // ── Admin actions ─────────────────────────────────────────────────────────
-  const loginAdmin = () => {
+  const loginAdmin = async () => {
+    try {
+      const data = await bootstrapPintarData()
+      setParticipants(data.participants.map(withoutLegacyStudentNumber))
+    } catch (error) {
+      showToast(`Sesi admin berhasil dibuat, tetapi data server belum termuat: ${error instanceof Error ? error.message : String(error)}`, 'error')
+    }
     setAdminAuthenticated(true)
     window.history.pushState({}, '', '/admin/dashboard')
     setAreaAndPage('admin', 'admin-dashboard')
     showToast('Berhasil masuk ke dashboard admin.', 'success')
   }
 
-  const logoutAdmin = () => {
+  const logoutAdmin = async () => {
+    try {
+      await logoutAdminAccount()
+    } catch (error) {
+      if (error?.status !== 401) {
+        showToast(`Keluar dari Admin gagal: ${error instanceof Error ? error.message : String(error)}`, 'error')
+        return
+      }
+    }
     setAdminAuthenticated(false)
+    setParticipants([])
     window.history.pushState({}, '', '/admin')
     setAreaAndPage('admin', 'admin-login')
   }
 
   // ── Attendance actions ────────────────────────────────────────────────────
-  const loginAttendance = () => {
+  const loginAttendance = async () => {
+    try {
+      const data = await bootstrapPintarData()
+      setParticipants(data.participants.map(withoutLegacyStudentNumber))
+    } catch (error) {
+      showToast(`Sesi absensi berhasil dibuat, tetapi data server belum termuat: ${error instanceof Error ? error.message : String(error)}`, 'error')
+    }
     setAttendanceAuthenticated(true)
     window.history.pushState({}, '', '/absensi/scan')
     setAreaAndPage('attendance', 'attendance-scan')
     showToast('Area absensi siap digunakan.', 'success')
   }
 
-  const logoutAttendance = () => {
+  const logoutAttendance = async () => {
+    try {
+      await logoutAdminAccount()
+    } catch (error) {
+      if (error?.status !== 401) {
+        showToast(`Keluar dari Absensi gagal: ${error instanceof Error ? error.message : String(error)}`, 'error')
+        return
+      }
+    }
     setAttendanceAuthenticated(false)
+    setParticipants([])
     window.history.pushState({}, '', '/absensi')
     setAreaAndPage('attendance', 'attendance-login')
   }

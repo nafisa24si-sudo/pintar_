@@ -1,58 +1,61 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# PINTAR Laravel API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Backend API Laravel untuk React di repository induk. Database bisnis aktif adalah MySQL `pintar_db`; jangan arahkan runtime ke arsip database Laragon lama atau SQLite.
 
-## About Laravel
+## Environment lokal yang diverifikasi
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Laragon baru: `D:\laragon`
+- MySQL: 8.4.3, hanya mendengarkan pada `127.0.0.1:3306`
+- Datadir baru: `D:\laragon\data\mysql-8.4`
+- Database: `pintar_db`, `utf8mb4` / `utf8mb4_0900_ai_ci`
+- PHP: 8.4.28 NTS x64; `composer.lock` meminta PHP minimal 8.4.1
+- Laravel: 13.45.0
+- Kredensial runtime disimpan di `.env` lokal yang diabaikan Git. Jangan salin ke frontend atau dokumentasi.
+- Akun `root@localhost` pada MySQL baru masih memakai kondisi password awal yang kosong; server hanya terikat loopback, tetapi root perlu diamankan manual sebelum komputer dipakai bersama.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Menyiapkan database pada instalasi baru
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+1. Pastikan MySQL Laragon menggunakan datadir baru dan bind `127.0.0.1`; jangan Start All sebelum memeriksa service dan port yang sudah aktif.
+2. Pastikan `pintar_db` belum ada atau benar-benar kosong pada instance yang dipilih. Jangan menghapus atau mengimpor data arsip.
+3. Buat schema `pintar_db` dengan `utf8mb4` dan `utf8mb4_0900_ai_ci`.
+4. Buat user runtime khusus pada host loopback dan berikan hanya `SELECT, INSERT, UPDATE, DELETE` pada `pintar_db.*`. Jangan gunakan `root` dari Laravel.
+5. Salin `.env.example` menjadi `.env`, pertahankan `APP_KEY` yang sudah ada, lalu isi koneksi MySQL. Jangan commit `.env`.
+6. Periksa database dan migration, lalu jalankan `php artisan migrate` dengan akun migrasi sementara yang hanya memiliki hak DDL pada `pintar_db.*`. Hapus akun migrasi sementara setelah selesai. Jangan gunakan `migrate:fresh`, `migrate:reset`, `db:wipe`, atau seeder.
+7. Buat akun administrator melalui `php artisan pintar:admin`. Perintah meminta nama, email, dan kata sandi secara interaktif; kata sandi minimal 8 karakter, kata sandi umum ditolak, password tidak dicetak dan di-hash oleh Laravel. Perintah menolak email yang sudah ada.
 
-## Learning Laravel
+Untuk laptop ini `.env` sudah menunjuk ke schema baru dan user runtime dengan hak CRUD terbatas. Status migration dapat diperiksa dengan `php artisan migrate:status`.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Menjalankan lokal
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```powershell
+   $env:PATH = 'D:\laragon\bin\php\php-8.4.28-nts-Win32-vs17-x64;' + $env:PATH
+Set-Location D:\pintar\backend
+php artisan serve --host=127.0.0.1 --port=8000
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Di terminal terpisah pada `D:\pintar`, jalankan `npm run dev -- --host 127.0.0.1`. Frontend hanya memanggil Laravel API; MySQL tidak diekspos ke browser. Ketika MySQL tidak tersedia, API mengembalikan error dan tidak beralih ke SQLite.
 
-## Contributing
+SQLite `:memory:` pada `phpunit.xml` hanya untuk automated tests dan bukan fallback aplikasi. Machine PATH Windows masih mempunyai satu entri PHP lama; sampai entri itu dihapus dengan hak Administrator, awali sesi terminal dengan PATH di atas.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Data browser
 
-## Code of Conduct
+Data peserta, akun, absensi, dan izin disimpan di MySQL dan dipertahankan di memori browser selama sesi. Browser tidak menulis riwayat bisnis ke localStorage; bootstrap tidak menerima payload localStorage dan tidak mengimpor data lama. Preferensi pengingat/notifikasi browser tetap berada di localStorage. Arsip localStorage dan file SQLite lama tidak dihapus.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Backup dan pemulihan
 
-## Security Vulnerabilities
+Jalankan dari PowerShell:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```powershell
+Set-Location D:\pintar\backend
+.\scripts\backup-mysql.ps1
+```
 
-## License
+Backup bertimestamp berada di `D:\pintar-backups`, di luar repository dan datadir, dengan ACL Windows terbatas. Langkah pemulihan serta uji pemulihan terisolasi ada di [docs/DATABASE-BACKUP.md](docs/DATABASE-BACKUP.md).
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Batas kesiapan publik
+
+Environment ini hanya untuk pengembangan lokal. Pendaftaran akun masih terbuka tanpa verifikasi email atau bukti identitas; kode QR peserta statis; jarak GPS absensi masih dikirim oleh browser; kebijakan retensi bukti izin, audit trail, pemulihan akun, dan monitoring belum ditetapkan. Jangan menganggap aplikasi siap produksi sebelum kontrol tersebut ditinjau dan dilengkapi.
+
+Kebijakan kata sandi akun baru adalah minimal 8 karakter untuk semua role, tanpa batas maksimum yang ditetapkan aplikasi dan tanpa persyaratan komposisi karakter; beberapa kata sandi umum ditolak. Login tetap menerima password akun yang sudah tersimpan tanpa mengubahnya. Form perubahan dan reset password belum tersedia. MFA belum diimplementasikan; sebelum publikasi, utamakan TOTP wajib untuk administrator, kode pemulihan sekali pakai yang disimpan dalam bentuk hash, pembatasan percobaan, dan uji pemulihan akun.
+
+Temuan audit awal dengan tingkat risiko dan batasnya ada di [docs/SECURITY-AUDIT.md](docs/SECURITY-AUDIT.md).

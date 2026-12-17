@@ -15,9 +15,7 @@ import {
   getAttendanceSchedule,
   getJakartaDateTimeParts,
   getParticipantIdentifier,
-  logAttendanceAttempt,
   parseAttendanceQrValue,
-  replaceAttendanceRecords,
 } from './attendanceUtils'
 import {
   ATTENDANCE_OFFICE,
@@ -323,10 +321,6 @@ export function AttendancePage({ participants, onBack }) {
     const withinRadius = distance <= ATTENDANCE_OFFICE.radiusMeters
 
     if (!withinRadius) {
-      logAttendanceAttempt(getParticipantIdentifier(participant), 'outside-radius', {
-        distanceMeters: distance,
-        detail: `Jarak ${Math.ceil(distance)} meter melebihi radius absensi.`,
-      })
       setResult({
         kind: 'error',
         text: `Lokasi Anda ${Math.ceil(distance)} meter dari kantor. Batas radius absensi ${ATTENDANCE_OFFICE.radiusMeters} meter.`,
@@ -352,10 +346,7 @@ export function AttendancePage({ participants, onBack }) {
       return
     }
 
-    const cacheResult = replaceAttendanceRecords(attendanceResult.records)
-    if (!cacheResult.ok) {
-      showToast('Absensi sudah tercatat di database, tetapi cache browser gagal diperbarui.', 'error')
-    }
+    window.dispatchEvent(new Event('pintar-attendance-updated'))
 
     const { record, scanType, workMinutes } = attendanceResult
     const now = new Date(record.scannedAt)

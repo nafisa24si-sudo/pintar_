@@ -2,6 +2,7 @@ import { Eye, EyeOff, LogIn } from 'lucide-react'
 import { useState } from 'react'
 import { LoginVisual } from '../../components/LoginVisual'
 import { showToast } from '../../components/toastEvents'
+import { loginAdminAccount } from '../../services/pintarApi'
 
 /**
  * Login form dipakai di area Admin dan area Absensi.
@@ -31,15 +32,18 @@ export function AdminLogin({
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
-    if (username.trim().toLowerCase() === 'admin' && password === 'pintar123') {
+    setError('')
+    try {
+      await loginAdminAccount({ email: username.trim(), password })
       setError('')
       onLogin()
-      return
+    } catch (loginError) {
+      const message = loginError instanceof Error ? loginError.message : 'Email atau kata sandi tidak sesuai.'
+      setError(message)
+      showToast(message, 'error')
     }
-    setError('Username atau password tidak sesuai.')
-    showToast('Username atau password tidak sesuai.', 'error')
   }
 
   return (
@@ -55,12 +59,12 @@ export function AdminLogin({
       <form className="login-form" onSubmit={handleSubmit}>
         <div className="login-fields">
           <label className="block text-sm font-bold text-[#344a5f]">
-            Username
+            Email
             <input
-              autoComplete="username"
+              autoComplete="email"
               className="mt-2 w-full rounded-full border border-[#dfe3e7] bg-[#f9fbfc] px-5 py-3.5 text-sm text-[#222c35] outline-none transition-colors duration-150 focus:border-[#4f7dab] focus:bg-white focus:ring-2 focus:ring-[#4f7dab]/20"
               onChange={(e) => setUsername(e.target.value)}
-              placeholder="admin"
+              placeholder="admin@pintar.local"
               required
               type="text"
               value={username}
@@ -89,7 +93,7 @@ export function AdminLogin({
           <p className="login-error" role="alert">{error}</p>
         )}
 
-        {eyebrow === 'Area Admin' && <p className="rounded-xl border border-[#dfe3e7] bg-[#f9fbfc] px-4 py-3 text-xs leading-5 text-[#526779]" role="note">Login admin saat ini memakai kredensial demo lokal; autentikasi belum terhubung ke server.</p>}
+        {eyebrow === 'Area Admin' && <p className="rounded-xl border border-[#dfe3e7] bg-[#f9fbfc] px-4 py-3 text-xs leading-5 text-[#526779]" role="note">Gunakan email dan kata sandi akun administrator yang dibuat di server.</p>}
 
         <button className="login-submit" type="submit">
           <LogIn size={17} /> {submitLabel}
