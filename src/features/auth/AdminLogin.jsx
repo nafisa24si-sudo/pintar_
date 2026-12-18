@@ -2,7 +2,7 @@ import { Eye, EyeOff, LogIn } from 'lucide-react'
 import { useState } from 'react'
 import { LoginVisual } from '../../components/LoginVisual'
 import { showToast } from '../../components/toastEvents'
-import { loginAdminAccount } from '../../services/pintarApi'
+import { loginAdminAccount, verifyMfaLogin } from '../../services/pintarApi'
 
 /**
  * Login form dipakai di area Admin dan area Absensi.
@@ -31,15 +31,26 @@ export function AdminLogin({
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
+  const [mfaRequired, setMfaRequired] = useState(false)
+  const [mfaCode, setMfaCode] = useState('')
 
   const handleSubmit = async (event) => {
     event.preventDefault()
     setError('')
     try {
-      await loginAdminAccount({ email: username.trim(), password })
+      if (mfaRequired) {
+        await verifyMfaLogin(mfaCode.trim())
+      } else {
+        await loginAdminAccount({ email: username.trim(), password })
+      }
       setError('')
       onLogin()
     } catch (loginError) {
+      if (loginError?.reason === 'mfa-required') {
+        setMfaRequired(true)
+        setError('Masukkan kode dari aplikasi authenticator atau recovery code.')
+        return
+      }
       const message = loginError instanceof Error ? loginError.message : 'Email atau kata sandi tidak sesuai.'
       setError(message)
       showToast(message, 'error')
@@ -58,7 +69,7 @@ export function AdminLogin({
     >
       <form className="login-form" onSubmit={handleSubmit}>
         <div className="login-fields">
-          <label className="block text-sm font-bold text-[#344a5f]">
+          {!mfaRequired && <label className="block text-sm font-bold text-[#344a5f]">
             Email
             <input
               autoComplete="email"
@@ -69,7 +80,10 @@ export function AdminLogin({
               type="text"
               value={username}
             />
-          </label>
+          </label>}
+          {mfaRequired && <label className="block text-sm font-bold text-[#344a5f]">Kode MFA
+            <input autoComplete="one-time-code" className="mt-2 w-full rounded-full border border-[#dfe3e7] bg-[#f9fbfc] px-5 py-3.5 text-sm tracking-[0.3em] text-[#222c35] outline-none focus:border-[#4f7dab] focus:bg-white focus:ring-2 focus:ring-[#4f7dab]/20" inputMode="numeric" onChange={(e) => setMfaCode(e.target.value)} placeholder="123456 atau recovery code" required value={mfaCode} />
+          </label>}
           <label className="block text-sm font-bold text-[#344a5f]">
             Password
             <span className="relative block">
@@ -93,10 +107,10 @@ export function AdminLogin({
           <p className="login-error" role="alert">{error}</p>
         )}
 
-        {eyebrow === 'Area Admin' && <p className="rounded-xl border border-[#dfe3e7] bg-[#f9fbfc] px-4 py-3 text-xs leading-5 text-[#526779]" role="note">Gunakan email dan kata sandi akun administrator yang dibuat di server.</p>}
+        {eyebrow === 'Area Admin' && !mfaRequired && <p className="rounded-xl border border-[#dfe3e7] bg-[#f9fbfc] px-4 py-3 text-xs leading-5 text-[#526779]" role="note">Gunakan email dan kata sandi akun administrator yang dibuat di server.</p>}
 
         <button className="login-submit" type="submit">
-          <LogIn size={17} /> {submitLabel}
+          <LogIn size={17} /> {mfaRequired ? 'Verifikasi MFA' : submitLabel}
         </button>
       </form>
     </LoginVisual>

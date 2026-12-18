@@ -1,93 +1,92 @@
-import { ArrowLeft, ClipboardCheck, MonitorUp, ShieldCheck, Sparkles, UserRound } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 
 export function LoginVisual({
   eyebrow,
   title,
   description,
-  accentFrom = '#123c63',
-  accentTo = '#2f6d9d',
   onBack,
   children,
-  mode = 'login',
-  flow = 'login',
-  participants = [],
 }) {
-  const VisualIcon = mode === 'attendance'
-    ? ClipboardCheck
-    : mode === 'admin'
-      ? ShieldCheck
-      : UserRound
-
   return (
-    <section className={`login-screen ${mode === 'participant' ? `login-screen--participant login-screen--participant-${flow}` : ''}`}>
-      <div className="login-card">
-        <aside
-          className="login-visual"
-          style={{ '--login-accent-from': accentFrom, '--login-accent-to': accentTo }}
-        >
-          <button className="login-back" onClick={onBack} type="button">
-            <ArrowLeft size={16} /> Kembali
-          </button>
+    <section className="min-h-screen min-h-[100dvh] bg-[#f3f4f6] px-4 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))] sm:grid sm:place-items-center sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-[960px] overflow-hidden rounded-[22px] border border-[#dfe3e7] bg-white shadow-[0_20px_50px_rgba(15,38,60,0.10)] lg:grid lg:min-h-[560px] lg:grid-cols-[42%_58%]">
+        <aside className="relative hidden flex-col justify-between overflow-hidden bg-[#071c2c] p-8 text-white lg:flex">
+          <img
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 h-full w-full object-cover object-center"
+            src="/pelindo-port-background.webp"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-b from-[#071c2c]/85 via-[#0b2940]/70 to-[#071c2c]/92"
+          />
 
-          {mode === 'participant' && <div className="login-participant-proof" aria-label={`${participants.length} peserta terdata`}>
-            <div className="login-participant-avatars" aria-hidden="true">
-              {[...participants].slice(-3).reverse().map((participant) => participant.photo
-                ? <img alt="" key={participant.id} src={participant.photo} />
-                : <span key={participant.id}>{(participant.name || 'P').trim().split(/\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase()).join('')}</span>)}
-            </div>
-            <strong>{participants.length.toLocaleString('id-ID')}</strong>
-            <span>Peserta terdata</span>
-          </div>}
-
-          <div className="login-visual-copy">
-            <span className="login-visual-eyebrow"><Sparkles size={14} /> PINTAR Pelindo</span>
-            <h2>{mode === 'participant'
-              ? flow === 'activate' ? 'Aktifkan akun peserta yang telah terdata.' : 'Akses informasi magang dalam satu portal.'
-              : 'Pendataan peserta magang lebih mudah dan terhubung.'}</h2>
-            <p>{description}</p>
+          <div className="relative z-10">
+            {onBack && (
+              <button
+                className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 text-xs font-semibold text-white/90 backdrop-blur-sm transition hover:bg-white/20 hover:text-white"
+                onClick={onBack}
+                type="button"
+              >
+                <ArrowLeft size={15} /> Kembali ke beranda
+              </button>
+            )}
           </div>
 
-          <div className="login-illustration" aria-hidden="true">
-            <div className="login-orbit login-orbit-one" />
-            <div className="login-orbit login-orbit-two" />
-            <div className="login-monitor">
-              <div className="login-monitor-bar">
-                <span />
-                <span />
-                <span />
-              </div>
-              <MonitorUp size={55} strokeWidth={1.35} />
-            </div>
-            <div className="login-person login-person-main">
-              <span className="login-person-head" />
-              <span className="login-person-body">
-                <VisualIcon size={21} />
-              </span>
-            </div>
-            <div className="login-person login-person-side">
-              <span className="login-person-head" />
-              <span className="login-person-body" />
-            </div>
-            <div className="login-card-floating login-card-floating-one"><ClipboardCheck size={16} /></div>
-            <div className="login-card-floating login-card-floating-two"><ShieldCheck size={16} /></div>
+          <div className="relative z-10 mt-auto">
+            <h2 className="text-[28px] font-extrabold leading-[1.18] tracking-[-0.02em] text-white">
+              Administrasi magang dalam satu portal.
+            </h2>
+            <p className="mt-3 text-sm font-medium text-white/80">
+              Pelindo Regional 1 Dumai
+            </p>
           </div>
         </aside>
 
-        <div className="login-form-panel">
-          <div className="login-form-brand">
-            <img alt="Logo Pelindo Regional 1 Dumai" height={108} src="/pelindo-logo.webp" width={324} />
-            <span>PINTAR</span>
+        <div className="flex flex-col justify-center p-5 sm:p-8 lg:p-10">
+          <div className="mx-auto w-full max-w-[380px]">
+            {onBack && (
+              <button
+                className="mb-4 inline-flex min-h-11 items-center gap-1.5 text-xs font-bold text-[#526779] transition hover:text-[#16466b] lg:hidden"
+                onClick={onBack}
+                type="button"
+              >
+                <ArrowLeft size={15} /> Kembali ke beranda
+              </button>
+            )}
+
+            <div className="mb-5 flex items-center gap-2.5">
+              <img
+                alt="Logo Pelindo Regional 1 Dumai"
+                className="h-7 w-auto object-contain"
+                height={108}
+                src="/pelindo-logo.webp"
+                width={324}
+              />
+              <span className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#16466b]">
+                PINTAR
+              </span>
+            </div>
+
+            <div className="mb-5">
+              {eyebrow && (
+                <p className="mb-1 text-[11px] font-bold uppercase tracking-[0.16em] text-[#497aa2]">
+                  {eyebrow}
+                </p>
+              )}
+              <h1 className="text-[24px] font-extrabold leading-tight tracking-[-0.03em] text-[#183b5b] sm:text-[28px]">
+                {title}
+              </h1>
+              {description && (
+                <p className="mt-1.5 text-sm leading-5 text-[#526779]">
+                  {description}
+                </p>
+              )}
+            </div>
+
+            {children}
           </div>
-          <div className="login-form-heading">
-            <p>{eyebrow}</p>
-            <h1>{title}</h1>
-          <span>{flow === 'activate'
-            ? 'Gunakan email yang sudah tercatat pada data peserta.'
-            : flow === 'register'
-              ? 'Akun lebih dahulu, lengkapi data peserta setelahnya.'
-              : 'Masuk dengan akun peserta yang sudah dibuat.'}</span>
-          </div>
-          {children}
         </div>
       </div>
     </section>

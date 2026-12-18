@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Activity, Award, ArrowLeft, ArrowRight, BadgeCheck, CalendarClock, CalendarDays, ClipboardCheck, Clock3, Download, FileText, IdCard, LayoutDashboard, LogOut, Pencil, Search, Sparkles, TrendingUp, Users, X } from 'lucide-react'
+import { Activity, Award, ArrowLeft, ArrowRight, BadgeCheck, CalendarClock, CalendarDays, ChevronDown, ClipboardCheck, Clock3, Download, FileSpreadsheet, FileText, IdCard, LayoutDashboard, LogOut, Pencil, Search, Sparkles, TrendingUp, Users, X } from 'lucide-react'
 import { CertificateDirectory } from '../../components/CertificateDirectory'
 import { CertificatePage } from '../../components/CertificatePage'
 import { isCertificateAvailable } from '../../components/certificateUtils'
@@ -14,7 +14,8 @@ import {
 import { createParticipantReportXlsx } from '../../components/participantReportUtils'
 import { IdCardFrame } from '../../components/IdCardPage'
 import { showToast } from '../../components/toastEvents'
-import { getAttendanceRecords, getLeaveRequests, reviewLeaveRequest as reviewLeaveRequestApi } from '../../services/pintarApi'
+import { confirmMfaEnrollment, disableMfa, getAttendanceRecords, getCurrentParticipantAccount, getLeaveRequests, regenerateMfaRecoveryCodes, reviewLeaveRequest as reviewLeaveRequestApi, startMfaEnrollment } from '../../services/pintarApi'
+import { QRCodeSVG } from 'qrcode.react'
 
 function formatAttendanceTime(value) {
   if (!value) return '-'
@@ -26,6 +27,61 @@ function formatAttendanceTime(value) {
     minute: '2-digit',
     hourCycle: 'h23',
   }).format(date) + ' WIB'
+}
+
+function ExportDropdown({ disabled = false, onExportPdf, onExportExcel }) {
+  const [open, setOpen] = useState(false)
+  const [busy, setBusy] = useState(false)
+
+  const handleAction = async (fn) => {
+    if (disabled || busy) return
+    setBusy(true)
+    setOpen(false)
+    try {
+      await fn()
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="relative inline-block text-left">
+      <button
+        aria-expanded={open}
+        aria-haspopup="menu"
+        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#16466b] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#103b5b] disabled:cursor-not-allowed disabled:opacity-50"
+        disabled={disabled || busy}
+        onClick={() => setOpen((prev) => !prev)}
+        type="button"
+      >
+        <Download size={16} />
+        <span>{busy ? 'Menyiapkan...' : 'Ekspor Data'}</span>
+        <ChevronDown size={15} />
+      </button>
+      {open && (
+        <div className="absolute right-0 z-30 mt-2 w-52 overflow-hidden rounded-xl border border-[#dfe3e7] bg-white py-1.5 shadow-lg" role="menu">
+          <button
+            className="flex min-h-11 w-full items-center gap-2.5 px-4 py-2.5 text-left text-sm font-semibold text-[#222c35] transition hover:bg-[#f3f7fa]"
+            onClick={() => handleAction(onExportPdf)}
+            role="menuitem"
+            type="button"
+          >
+            <FileText className="text-[#dc2626]" size={16} />
+            <span>Ekspor PDF (.pdf)</span>
+          </button>
+          <button
+            className="flex min-h-11 w-full items-center gap-2.5 px-4 py-2.5 text-left text-sm font-semibold text-[#222c35] transition hover:bg-[#f3f7fa]"
+            onClick={() => handleAction(onExportExcel)}
+            role="menuitem"
+            type="button"
+          >
+            <FileSpreadsheet className="text-[#16a34a]" size={16} />
+            <span>Ekspor Excel (.xlsx)</span>
+          </button>
+        </div>
+      )}
+    </div>
+  )
 }
 
 export function AdminPage({ participants, onBack, onOpenParticipants, onUpdateParticipant, onLogout }) {
@@ -50,6 +106,13 @@ export function AdminPage({ participants, onBack, onOpenParticipants, onUpdatePa
   const [rekapYear, setRekapYear] = useState(initialJakartaDate.year)
   const [rekapMonth, setRekapMonth] = useState(String(Number(initialJakartaDate.month) - 1))
   const [selectedAttendanceParticipantId, setSelectedAttendanceParticipantId] = useState(null)
+  const [mfaStatus, setMfaStatus] = useState(null)
+  const [mfaEnrollmentUrl, setMfaEnrollmentUrl] = useState('')
+  const [mfaCode, setMfaCode] = useState('')
+  const [mfaRecoveryCodes, setMfaRecoveryCodes] = useState([])
+  const [mfaFeedback, setMfaFeedback] = useState('')
+  const [mfaReauthPassword, setMfaReauthPassword] = useState('')
+  const [mfaReauthCode, setMfaReauthCode] = useState('')
 
   useEffect(() => {
     let cancelled = false
@@ -78,6 +141,10 @@ export function AdminPage({ participants, onBack, onOpenParticipants, onUpdatePa
     }
   }, [])
 
+  useEffect(() => {
+    getCurrentParticipantAccount().then((account) => setMfaStatus(Boolean(account.user?.mfaEnabled))).catch(() => setMfaStatus(null))
+  }, [])
+
   const menuItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'participants', label: 'Data Peserta', icon: Users },
@@ -85,6 +152,7 @@ export function AdminPage({ participants, onBack, onOpenParticipants, onUpdatePa
     { id: 'id-card', label: 'Kelola ID Card', icon: IdCard },
     { id: 'attendance', label: 'Absensi', icon: ClipboardCheck },
     { id: 'reports', label: 'Rekap', icon: FileText },
+    { id: 'security', label: 'Keamanan Akun', icon: ClipboardCheck },
   ]
 
   const parseDate = (value) => {
@@ -473,7 +541,7 @@ export function AdminPage({ participants, onBack, onOpenParticipants, onUpdatePa
 
         {activeSection === 'dashboard' && (
           <>
-            <div className="mb-6 flex flex-col justify-between gap-5 rounded-2xl bg-[#16466b] p-6 text-white shadow-[0_4px_16px_rgba(22,70,107,0.12)] sm:flex-row sm:items-center sm:p-7">
+            <div className="admin-hero-banner mb-6 flex flex-col justify-between gap-5 rounded-2xl bg-[#16466b] p-6 text-white shadow-[0_4px_16px_rgba(22,70,107,0.12)] sm:flex-row sm:items-center sm:p-7">
               <div>
                 <div className="mb-2 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-white/80"><Sparkles size={14} /> Dashboard</div>
                 <h1 className="text-2xl font-extrabold tracking-[-0.03em] text-white sm:text-3xl">Dashboard Admin PINTAR</h1>
@@ -717,6 +785,46 @@ export function AdminPage({ participants, onBack, onOpenParticipants, onUpdatePa
           </>
         )}
 
+        {activeSection === 'security' && (
+          <section className="space-y-5">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#16466b]">Pengaturan akun</p>
+              <h1 className="mt-1.5 text-2xl font-extrabold tracking-[-0.03em] text-[#222c35]">Keamanan Administrator</h1>
+              <p className="mt-1 text-sm text-[#687887]">Aktifkan verifikasi dua langkah tanpa mengubah alur kerja dashboard.</p>
+            </div>
+            <div className="rounded-2xl border border-[#dfe3e7] bg-white p-5 shadow-[var(--shadow-card)]">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div><h2 className="font-extrabold text-[#222c35]">MFA administrator</h2><p className="mt-1 text-sm text-[#687887]">{mfaStatus === null ? 'Status sedang dimuat.' : mfaStatus ? 'Aktif. Login admin memerlukan kode authenticator.' : 'Belum aktif.'}</p></div>
+                {!mfaStatus && <button className="pintar-btn pintar-btn-primary" onClick={async () => { try { const result = await startMfaEnrollment(); setMfaEnrollmentUrl(result.otpauthUrl); setMfaFeedback('Pindai QR, lalu masukkan kode 6 digit untuk mengonfirmasi.') } catch (error) { setMfaFeedback(error instanceof Error ? error.message : 'Enrollment MFA gagal.') } }} type="button">Aktifkan MFA</button>}
+              </div>
+              {mfaEnrollmentUrl && !mfaStatus && (
+                <div className="mt-5 grid gap-5 border-t border-[#edf1f4] pt-5 sm:grid-cols-[160px_1fr]">
+                  <div className="flex justify-center rounded-xl bg-white p-2"><QRCodeSVG aria-label="QR enrollment MFA" size={144} value={mfaEnrollmentUrl} /></div>
+                  <form className="space-y-3" onSubmit={async (event) => { event.preventDefault(); try { const result = await confirmMfaEnrollment(mfaCode); setMfaRecoveryCodes(result.recoveryCodes || []); setMfaStatus(true); setMfaEnrollmentUrl(''); setMfaFeedback('MFA aktif. Simpan recovery codes di tempat aman.') } catch (error) { setMfaFeedback(error instanceof Error ? error.message : 'Kode MFA tidak sesuai.') } }}>
+                    <label className="block text-sm font-bold text-[#405a70]">Kode authenticator<input className="mt-1.5 w-full rounded-xl border border-[#dce4eb] px-3 py-3 text-sm tracking-[0.3em]" inputMode="numeric" maxLength={6} onChange={(event) => setMfaCode(event.target.value)} required value={mfaCode} /></label>
+                    <button className="pintar-btn pintar-btn-primary" type="submit">Konfirmasi aktivasi</button>
+                  </form>
+                </div>
+              )}
+              {mfaRecoveryCodes.length > 0 && <div className="mt-5 rounded-xl border border-[#f0d99a] bg-[#fffaf0] p-4"><p className="text-sm font-bold text-[#765b16]">Recovery codes — tampilkan sekali</p><div className="mt-3 grid grid-cols-2 gap-2 font-mono text-sm text-[#4c3d16] sm:grid-cols-4">{mfaRecoveryCodes.map((code) => <span key={code}>{code}</span>)}</div></div>}
+              {mfaStatus && <div className="mt-5 grid gap-4 border-t border-[#edf1f4] pt-5 sm:grid-cols-2">
+                <form className="space-y-3" onSubmit={async (event) => { event.preventDefault(); try { const result = await regenerateMfaRecoveryCodes({ currentPassword: mfaReauthPassword, code: mfaReauthCode }); setMfaRecoveryCodes(result.recoveryCodes || []); setMfaFeedback('Recovery codes dibuat ulang. Simpan daftar terbaru.'); setMfaReauthPassword(''); setMfaReauthCode('') } catch (error) { setMfaFeedback(error instanceof Error ? error.message : 'Recovery codes gagal dibuat ulang.') } }}>
+                  <h3 className="text-sm font-extrabold text-[#405a70]">Buat ulang recovery codes</h3>
+                  <input className="w-full rounded-xl border border-[#dce4eb] px-3 py-2.5 text-sm" onChange={(event) => setMfaReauthPassword(event.target.value)} placeholder="Password saat ini" required type="password" value={mfaReauthPassword} />
+                  <input className="w-full rounded-xl border border-[#dce4eb] px-3 py-2.5 text-sm tracking-[0.3em]" inputMode="numeric" maxLength={6} onChange={(event) => setMfaReauthCode(event.target.value)} placeholder="OTP saat ini" required value={mfaReauthCode} />
+                  <button className="pintar-btn pintar-btn-secondary" type="submit">Regenerasi recovery codes</button>
+                </form>
+                <form className="space-y-3" onSubmit={async (event) => { event.preventDefault(); try { await disableMfa({ currentPassword: mfaReauthPassword, code: mfaReauthCode }); setMfaStatus(false); setMfaFeedback('MFA dinonaktifkan setelah verifikasi ulang.') } catch (error) { setMfaFeedback(error instanceof Error ? error.message : 'MFA gagal dinonaktifkan.') } }}>
+                  <h3 className="text-sm font-extrabold text-[#405a70]">Nonaktifkan MFA</h3>
+                  <p className="text-xs leading-5 text-[#718293]">Masukkan password dan OTP saat ini untuk menonaktifkan MFA.</p>
+                  <button className="pintar-btn pintar-btn-secondary" type="submit">Nonaktifkan MFA</button>
+                </form>
+              </div>}
+              {mfaFeedback && <p className="mt-4 text-sm font-semibold text-[#2c5e85]" role="status">{mfaFeedback}</p>}
+            </div>
+          </section>
+        )}
+
         {activeSection === 'attendance' && (
           <section className="space-y-6">
             <div>
@@ -890,9 +998,11 @@ export function AdminPage({ participants, onBack, onOpenParticipants, onUpdatePa
                     <h2 className="text-2xl font-extrabold tracking-[-0.04em] text-[#1f2830]">Peserta Magang per Tahun</h2>
                     <p className="mt-1 text-sm text-[#757c83]">Rekap peserta dikelompokkan berdasarkan tahun mulai magang.</p>
                   </div>
-                  <button className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#222c35] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#303e4c] disabled:cursor-not-allowed disabled:opacity-50" disabled={participants.length === 0} onClick={exportParticipantReport} type="button">
-                    <Download size={17} /> Ekspor ke Excel
-                  </button>
+                  <ExportDropdown
+                    disabled={participants.length === 0}
+                    onExportExcel={exportParticipantReport}
+                    onExportPdf={() => window.print()}
+                  />
                 </div>
 
                 {reportExportError && <p className="rounded-xl border border-[#f2c7bd] bg-[#fff1ed] px-4 py-3 text-sm font-semibold text-[#a74636]" role="alert">{reportExportError}</p>}

@@ -104,6 +104,50 @@ export function loginParticipantAccount({ email, password }) {
   })
 }
 
+export function requestPasswordReset(email) {
+  return request('/auth/forgot-password', {
+    method: 'POST',
+    csrf: true,
+    body: { email },
+  })
+}
+
+export function changePassword({ currentPassword, password, passwordConfirmation }) {
+  return request('/auth/password', {
+    method: 'POST',
+    csrf: true,
+    body: { current_password: currentPassword, password, password_confirmation: passwordConfirmation },
+  })
+}
+
+export function resetPassword({ email, token, password, passwordConfirmation }) {
+  return request('/auth/reset-password', {
+    method: 'POST',
+    csrf: true,
+    body: { email, token, password, password_confirmation: passwordConfirmation },
+  })
+}
+
+export function verifyMfaLogin(code) {
+  return request('/auth/mfa/login', { method: 'POST', csrf: true, body: { code } })
+}
+
+export function startMfaEnrollment() {
+  return request('/auth/mfa/enroll/start', { method: 'POST', csrf: true })
+}
+
+export function confirmMfaEnrollment(code) {
+  return request('/auth/mfa/enroll/confirm', { method: 'POST', csrf: true, body: { code } })
+}
+
+export function disableMfa({ currentPassword, code }) {
+  return request('/auth/mfa/disable', { method: 'POST', csrf: true, body: { current_password: currentPassword, code } })
+}
+
+export function regenerateMfaRecoveryCodes({ currentPassword, code }) {
+  return request('/auth/mfa/recovery-codes', { method: 'POST', csrf: true, body: { current_password: currentPassword, code } })
+}
+
 export function getCurrentParticipantAccount() {
   return request('/auth/me')
 }
@@ -132,10 +176,15 @@ export async function updateParticipant(participant) {
   return result.participant
 }
 
-export function submitAttendanceScan(participantIdentifier, distanceMeters) {
+export function submitAttendanceScan(participantIdentifier, location) {
   return request('/attendance/scan', {
     method: 'POST',
-    body: { participantIdentifier, distanceMeters },
+    body: {
+      participantIdentifier,
+      latitude: location.latitude,
+      longitude: location.longitude,
+      accuracyMeters: location.accuracyMeters,
+    },
   })
 }
 

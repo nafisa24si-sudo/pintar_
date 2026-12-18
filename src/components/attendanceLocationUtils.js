@@ -52,6 +52,9 @@ export async function getCurrentAttendanceDistance() {
 
   return {
     ok: true,
+    latitude: position.coords.latitude,
+    longitude: position.coords.longitude,
+    accuracyMeters: Number.isFinite(position.coords.accuracy) ? position.coords.accuracy : null,
     distanceMeters: getDistanceFromAttendanceOffice(
       position.coords.latitude,
       position.coords.longitude,

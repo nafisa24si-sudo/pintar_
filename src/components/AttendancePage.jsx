@@ -331,7 +331,7 @@ export function AttendancePage({ participants, onBack }) {
 
     let attendanceResult
     try {
-      attendanceResult = await submitAttendanceScan(getParticipantIdentifier(participant), distance)
+      attendanceResult = await submitAttendanceScan(getParticipantIdentifier(participant), locationResult)
     } catch (error) {
       const errorMessages = {
         'non-working-day': 'Absensi tidak tersedia pada akhir pekan.',

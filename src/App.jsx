@@ -1,6 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { ArrowRight, CheckCircle2, ChevronDown, ClipboardCheck, ClipboardList, LogOut, Menu, Users, X } from 'lucide-react'
+import { ArrowRight, CheckCircle2, ChevronDown, ClipboardCheck, ClipboardList, LogOut, MapPin, Menu, Users, X } from 'lucide-react'
 import { BrandMark } from './components/BrandMark'
 import { LandingHome } from './components/LandingHome'
 import { isCertificateAvailable } from './components/certificateUtils'
@@ -48,7 +48,6 @@ const landingSections = [
   { label: 'Beranda', id: 'beranda' },
   { label: 'Peserta', id: 'peserta-terdata' },
   { label: 'Aturan', id: 'informasi' },
-  { label: 'Absensi', id: 'absensi' },
 ]
 
 // ---------------------------------------------------------------------------
@@ -134,6 +133,10 @@ function resolveInitialState(participants, participantSession) {
     return { area: 'participant', page: 'participant-login' }
   }
 
+  if (path === '/reset-password') {
+    return { area: 'participant', page: 'participant-reset' }
+  }
+
   if (path === '/buat-akun') {
     if (participantSession) {
       const target = participantHome === 'participant' ? '/peserta' : '/lengkapi-data'
@@ -214,6 +217,7 @@ function App() {
   const [certificateAutoPrint, setCertificateAutoPrint] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [isScrolled, setIsScrolled] = useState(false)
+  const [isLandingScrolled, setIsLandingScrolled] = useState(false)
   const [activeLandingSection, setActiveLandingSection] = useState('beranda')
   const pendingLandingSection = useRef(null)
   const [homeDropdownOpen, setHomeDropdownOpen] = useState(false)
@@ -474,7 +478,11 @@ function App() {
 
   // ── Scroll detection ──────────────────────────────────────────────────────
   useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 12)
+    const handleScroll = () => {
+      const y = window.scrollY
+      setIsScrolled(y > 12)
+      setIsLandingScrolled(y > 72)
+    }
     window.addEventListener('scroll', handleScroll)
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
@@ -765,7 +773,9 @@ function App() {
   // ── Render helpers ────────────────────────────────────────────────────────
   const headerBase = `sticky top-4 z-20 mx-4 flex w-[calc(100%-2rem)] items-center justify-between rounded-full border px-4 py-3 transition-all duration-300 sm:top-5 sm:mx-6 sm:w-[calc(100%-3rem)] sm:px-6 lg:mx-10 lg:w-[calc(100%-5rem)] lg:px-8`
   const isLandingPage = page === 'welcome'
-  const landingHeaderBase = 'fixed left-0 top-0 z-50 w-full border-b border-[#dfe3e7]/90 bg-white/90 shadow-[0_2px_10px_rgba(34,44,53,0.04)] backdrop-blur-md'
+  const landingHeaderBase = isLandingScrolled
+    ? 'fixed inset-x-3 top-3 z-50 mx-auto max-w-[1440px] rounded-full border border-[#b8d8ee]/80 bg-gradient-to-r from-[#f7fbff]/88 via-[#eaf4fc]/86 to-[#f7fbff]/88 shadow-[0_12px_32px_rgba(21,87,121,0.12)] backdrop-blur-[20px] backdrop-saturate-[160%] transition-all duration-300 ease-out sm:inset-x-6 lg:inset-x-8'
+    : 'fixed inset-x-0 top-0 z-50 w-full border-b border-white/20 bg-[#0f4c73]/22 backdrop-blur-[14px] backdrop-saturate-150 transition-all duration-300 ease-out'
   const headerScroll = isLandingPage
     ? isScrolled
       ? 'border-white/35 bg-white/50 shadow-[0_8px_24px_rgba(14,42,66,0.08)] backdrop-blur-xl backdrop-saturate-150'
@@ -938,29 +948,29 @@ function App() {
       {splashVisible && <div aria-hidden="true" className="initial-splash"><img alt="Pelindo Regional 1 Dumai" height={108} src="/pelindo-logo.webp" width={324} /></div>}
       {page !== 'participant-login' && page !== 'participant-register' && page !== 'participant-activation' && page !== 'participant-profile' && page !== 'participant' && (isLandingPage ? (
       <header className={landingHeaderBase}>
-        <div className="relative mx-auto grid h-16 grid-cols-[1fr_auto] items-center gap-3 px-3 sm:px-6 lg:h-[4.5rem] lg:grid-cols-[1fr_auto_1fr] lg:px-7">
+        <div className={`relative mx-auto grid grid-cols-[1fr_auto] items-center gap-3 px-4 transition-all duration-300 sm:px-6 lg:grid-cols-[1fr_auto_1fr] lg:px-7 ${isLandingScrolled ? 'h-14 lg:h-16' : 'h-16 lg:h-[4.5rem]'}`}>
           <button aria-label="Kembali ke beranda" className="flex w-fit items-center gap-2.5 rounded-sm text-[#222c35] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4f7dab]" onClick={navigateToHome} type="button">
-            <span className="rounded-md bg-white px-2 py-1.5">
+            <span className="rounded-md bg-white px-2 py-1.5 shadow-sm">
               <img alt="Pelindo Regional 1 Dumai" className="block h-6 w-auto object-contain" height={108} src="/pelindo-logo.webp" width={324} />
             </span>
           </button>
-          <nav aria-label="Navigasi utama" className="hidden items-center gap-1 rounded-full border border-[#dfe3e7] bg-[#f9fbfc] p-1 lg:flex">
+          <nav aria-label="Navigasi utama" className={`hidden items-center gap-1 rounded-full border p-1 transition-colors duration-300 lg:flex ${isLandingScrolled ? 'border-[#dfe3e7] bg-[#f9fbfc]/85' : 'border-white/20 bg-white/10'}`}>
             {landingSections.map((section) => {
               const isActive = activeLandingSection === section.id
-              return <button aria-current={isActive ? 'location' : undefined} className={`relative rounded-full px-4 py-2 text-xs font-semibold transition-colors duration-200 ${isActive ? 'text-white' : 'text-[#435b6e] hover:bg-[#eceef0] hover:text-[#222c35]'}`} key={section.id} onClick={() => {
+              return <button aria-current={isActive ? 'location' : undefined} className={`relative rounded-full px-4 py-2 text-xs font-semibold transition-colors duration-200 ${isActive ? 'text-white' : isLandingScrolled ? 'text-[#435b6e] hover:bg-[#eceef0] hover:text-[#222c35]' : 'text-white/90 hover:bg-white/15 hover:text-white'}`} key={section.id} onClick={() => {
                 if (section.id === 'absensi') { openAttendancePortal(); return }
                 pendingLandingSection.current = section.id
                 setActiveLandingSection(section.id)
                 scrollToHomeSection(section.id)
-              }} type="button">{isActive && <motion.span className="absolute inset-0 z-0 rounded-full bg-[#16466b] shadow-[0_3px_10px_rgba(5,24,39,.2)]" layoutId="landing-nav-active" transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 340, damping: 32, mass: .8 }} />}<span className="relative z-10">{section.label}</span></button>
+              }} type="button">{isActive && <motion.span className={`absolute inset-0 z-0 rounded-full ${isLandingScrolled ? 'bg-[#16466b] shadow-[0_3px_10px_rgba(5,24,39,.2)]' : 'bg-white/25 shadow-[0_2px_8px_rgba(7,28,44,0.2)]'}`} layoutId="landing-nav-active" transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 340, damping: 32, mass: .8 }} />}<span className="relative z-10">{section.label}</span></button>
             })}
           </nav>
           <div className="hidden items-center justify-self-end gap-3 lg:flex">
-            <button className="rounded-full px-3 py-2 text-sm font-semibold text-[#435b6e] transition hover:text-[#16466b]" onClick={openParticipantLogin} type="button">Portal Peserta</button>
-            <button className="rounded-full bg-[#16466b] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#103b5b]" onClick={openParticipantRegistration} type="button">Buat akun peserta</button>
+            <button className={`rounded-full px-3 py-2 text-sm font-semibold transition ${isLandingScrolled ? 'text-[#435b6e] hover:text-[#16466b]' : 'text-white/90 hover:text-white'}`} onClick={openParticipantLogin} type="button">Portal Peserta</button>
+            <button className={`rounded-full px-5 py-2.5 text-sm font-semibold transition ${isLandingScrolled ? 'bg-[#16466b] text-white hover:bg-[#103b5b]' : 'bg-white text-[#0f3654] shadow-sm hover:bg-sky-50'}`} onClick={openParticipantRegistration} type="button">Buat akun peserta</button>
           </div>
-          <button aria-expanded={mobileMenuOpen} aria-label={mobileMenuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'} className="grid h-10 w-10 place-items-center justify-self-end rounded-md border border-[#dfe3e7] bg-white text-[#435b6e] transition hover:bg-[#f3f4f6] lg:hidden" onClick={() => setMobileMenuOpen((open) => !open)} type="button">{mobileMenuOpen ? <X size={19} /> : <Menu size={19} />}</button>
-          {mobileMenuOpen && <div className="absolute left-4 right-4 top-[calc(100%-1px)] z-50 rounded-b-xl border border-t-0 border-[#dfe3e7] bg-white p-3 text-[#222c35] shadow-lg lg:hidden"><nav aria-label="Navigasi mobile" className="flex flex-col">{landingSections.map((section) => <button className="rounded-lg px-3 py-3 text-left text-sm font-semibold text-[#526779] hover:bg-[#f3f4f6]" key={section.id} onClick={() => section.id === 'absensi' ? openAttendancePortal() : scrollToHomeSection(section.id)} type="button">{section.label}</button>)}</nav><div className="mt-2 grid gap-2 border-t border-[#dfe3e7] pt-3"><button className="rounded-lg border border-[#dfe3e7] px-4 py-3 text-sm font-bold text-[#16466b]" onClick={() => { setMobileMenuOpen(false); openParticipantLogin() }} type="button">Portal Peserta</button><button className="rounded-lg bg-[#16466b] px-4 py-3 text-sm font-bold text-white" onClick={() => { setMobileMenuOpen(false); openParticipantRegistration() }} type="button">Buat akun peserta</button><button className="rounded-lg px-4 py-3 text-left text-sm font-semibold text-[#526779]" onClick={() => { setMobileMenuOpen(false); openParticipantActivation() }} type="button">Aktivasi akun lama</button></div></div>}
+          <button aria-expanded={mobileMenuOpen} aria-label={mobileMenuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'} className={`grid h-11 w-11 place-items-center justify-self-end rounded-full border transition lg:hidden ${isLandingScrolled ? 'border-[#dfe3e7] bg-white/90 text-[#435b6e] hover:bg-[#f3f4f6]' : 'border-white/25 bg-white/15 text-white hover:bg-white/25'}`} onClick={() => setMobileMenuOpen((open) => !open)} type="button">{mobileMenuOpen ? <X size={19} /> : <Menu size={19} />}</button>
+          {mobileMenuOpen && <div className="absolute left-2 right-2 top-[calc(100%+0.5rem)] z-50 rounded-2xl border border-white/70 bg-white/92 p-3 text-[#222c35] shadow-xl backdrop-blur-xl lg:hidden"><nav aria-label="Navigasi mobile" className="flex flex-col">{landingSections.map((section) => <button className="min-h-11 rounded-xl px-3 py-3 text-left text-sm font-semibold text-[#526779] hover:bg-[#f3f4f6]" key={section.id} onClick={() => section.id === 'absensi' ? openAttendancePortal() : scrollToHomeSection(section.id)} type="button">{section.label}</button>)}</nav><div className="mt-2 grid gap-2 border-t border-[#dfe3e7] pt-3"><button className="min-h-11 rounded-xl border border-[#dfe3e7] px-4 py-3 text-sm font-bold text-[#16466b]" onClick={() => { setMobileMenuOpen(false); openParticipantLogin() }} type="button">Portal Peserta</button><button className="min-h-11 rounded-xl bg-[#16466b] px-4 py-3 text-sm font-bold text-white" onClick={() => { setMobileMenuOpen(false); openParticipantRegistration() }} type="button">Buat akun peserta</button><button className="min-h-11 rounded-xl px-4 py-3 text-left text-sm font-semibold text-[#526779]" onClick={() => { setMobileMenuOpen(false); openParticipantActivation() }} type="button">Aktivasi akun lama</button></div></div>}
         </div>
       </header>
       ) : (
@@ -1041,12 +1051,12 @@ function App() {
 
       {/* ── Page content ── */}
       <Suspense fallback={<PageLoadingFallback />}>
-      {page === 'welcome' && <LandingHome onAdmin={() => { window.history.pushState({}, '', '/admin'); setAreaAndPage('admin', 'admin-login') }} onPortal={openParticipantLogin} onStart={openParticipantRegistration} participants={participants} />}
+      {page === 'welcome' && <LandingHome onAttendance={openAttendancePortal} onPortal={openParticipantLogin} onStart={openParticipantRegistration} participants={participants} />}
 
-      {(page === 'participant-login' || page === 'participant-register' || page === 'participant-activation') && (
+      {(page === 'participant-login' || page === 'participant-register' || page === 'participant-activation' || page === 'participant-reset') && (
         <ParticipantLogin
           key={page}
-          initialMode={page === 'participant-register' ? 'register' : page === 'participant-activation' ? 'activate' : 'login'}
+          initialMode={page === 'participant-register' ? 'register' : page === 'participant-activation' ? 'activate' : page === 'participant-reset' ? 'reset' : 'login'}
           onAdminLogin={() => {
             window.history.pushState({}, '', '/admin')
             setAreaAndPage('admin', 'admin-login')
@@ -1150,11 +1160,73 @@ function App() {
       )}
       </Suspense>
 
-      {page === 'welcome' ? <footer className="border-t border-[#dfe3e7] bg-white" id="kontak">
-        <div className="mx-auto grid w-full max-w-7xl gap-8 px-4 py-10 sm:px-8 md:grid-cols-[1fr_auto] md:items-center lg:px-10">
-          <div><p className="text-lg font-extrabold tracking-[-0.04em] text-[#222c35]">PINTAR</p><p className="mt-2 max-w-lg text-sm leading-6 text-[#626c75]">Pelindo Internship &amp; Talent Administration Resource untuk pendataan dan administrasi peserta magang.</p></div>
-          <nav aria-label="Navigasi footer" className="flex flex-wrap gap-x-5 gap-y-3 text-sm font-semibold text-[#526779]"><button className="hover:text-[#16466b]" onClick={openParticipantRegistration} type="button">Buat akun peserta</button><button className="hover:text-[#16466b]" onClick={openParticipantActivation} type="button">Aktivasi akun lama</button><button className="hover:text-[#16466b]" onClick={openParticipantLogin} type="button">Portal Peserta</button><button className="hover:text-[#16466b]" onClick={() => { window.history.pushState({}, '', '/admin'); setAreaAndPage('admin', 'admin-login') }} type="button">Admin</button><button className="hover:text-[#16466b]" onClick={openAttendancePortal} type="button">Absensi</button></nav>
-          <div className="flex justify-between border-t border-[#dfe3e7] pt-4 text-xs text-[#626c75] md:col-span-2"><span>© 2026 Pelindo Internship</span><span>Data kamu kami jaga.</span></div>
+      {page === 'welcome' ? <footer className="border-t border-[#c9dff0] text-[#123D58]" id="kontak" style={{ background: 'linear-gradient(135deg, #F7FBFF 0%, #EAF4FC 55%, #D9EBF8 100%)' }}>
+        <div className="mx-auto w-full max-w-7xl px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-12 sm:px-8 lg:px-10">
+          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            <div>
+              <div className="flex items-center gap-2.5">
+                <img alt="Pelindo Regional 1 Dumai" className="h-7 w-auto object-contain" height={108} src="/pelindo-logo.webp" width={324} />
+                <span className="text-sm font-extrabold tracking-[0.08em] text-[#155779]">PINTAR</span>
+              </div>
+              <p className="mt-3 text-xs font-bold uppercase tracking-[0.12em] text-[#155779]">Pelindo Internship &amp; Talent Administration Resource</p>
+              <p className="mt-2 text-sm leading-6 text-[#435b6e]">Sistem pendataan dan administrasi peserta magang Pelindo Regional 1 Dumai.</p>
+            </div>
+
+            <div>
+              <h3 className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#155779]">Navigasi</h3>
+              <nav aria-label="Navigasi footer" className="mt-3 flex flex-col items-start gap-1 text-sm font-semibold text-[#435b6e]">
+                <button className="inline-flex min-h-11 items-center transition hover:text-[#155779]" onClick={openParticipantRegistration} type="button">Buat akun peserta</button>
+                <button className="inline-flex min-h-11 items-center transition hover:text-[#155779]" onClick={openParticipantActivation} type="button">Aktivasi akun lama</button>
+                <button className="inline-flex min-h-11 items-center transition hover:text-[#155779]" onClick={openParticipantLogin} type="button">Portal Peserta</button>
+                <button className="inline-flex min-h-11 items-center transition hover:text-[#155779]" onClick={openAttendancePortal} type="button">Absensi</button>
+              </nav>
+            </div>
+
+            <div>
+              <h3 className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#155779]">Alamat Kantor</h3>
+              <div className="mt-3 flex items-start gap-2.5 text-sm leading-6 text-[#435b6e]">
+                <MapPin className="mt-1 shrink-0 text-[#155779]" size={17} />
+                <div>
+                  <p className="font-bold text-[#123D58]">Pelindo Regional 1 Dumai</p>
+                  <p className="mt-1">Jl. Sultan Syarif Kasim No. 1, Teluk Binjai, Kec. Dumai Timur, Kota Dumai, Riau 28826.</p>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <h3 className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#155779]">Media Sosial Resmi</h3>
+              <ul className="mt-3 flex flex-col gap-1 text-sm font-semibold text-[#435b6e]">
+                <li>
+                  <a className="inline-flex min-h-11 items-center gap-2.5 transition hover:text-[#155779]" href="https://www.instagram.com/pelindo_dumai/" rel="noopener noreferrer" target="_blank">
+                    <svg aria-hidden="true" className="h-4 w-4 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M7.75 2h8.5A5.75 5.75 0 0 1 22 7.75v8.5A5.75 5.75 0 0 1 16.25 22h-8.5A5.75 5.75 0 0 1 2 16.25v-8.5A5.75 5.75 0 0 1 7.75 2Zm0 1.5A4.25 4.25 0 0 0 3.5 7.75v8.5A4.25 4.25 0 0 0 7.75 20.5h8.5a4.25 4.25 0 0 0 4.25-4.25v-8.5A4.25 4.25 0 0 0 16.25 3.5h-8.5ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 1.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm5.25-2.1a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2Z" /></svg>
+                    <span>Instagram · @pelindo_dumai</span>
+                  </a>
+                </li>
+                <li>
+                  <a className="inline-flex min-h-11 items-center gap-2.5 transition hover:text-[#155779]" href="https://www.tiktok.com/@pelindo_dumai" rel="noopener noreferrer" target="_blank">
+                    <svg aria-hidden="true" className="h-4 w-4 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1.04-.1Z" /></svg>
+                    <span>TikTok · @pelindo_dumai</span>
+                  </a>
+                </li>
+                <li>
+                  <a className="inline-flex min-h-11 items-center gap-2.5 transition hover:text-[#155779]" href="https://x.com/pelindo_dumai" rel="noopener noreferrer" target="_blank">
+                    <svg aria-hidden="true" className="h-4 w-4 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg>
+                    <span>X · @pelindo_dumai</span>
+                  </a>
+                </li>
+                <li>
+                  <a className="inline-flex min-h-11 items-center gap-2.5 transition hover:text-[#155779]" href="https://www.youtube.com/@pelindo_dumai" rel="noopener noreferrer" target="_blank">
+                    <svg aria-hidden="true" className="h-4 w-4 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.38.55A3.02 3.02 0 0 0 .5 6.19 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.81 3.02 3.02 0 0 0 2.12 2.14c1.88.55 9.38.55 9.38.55s7.5 0 9.38-.55a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.81ZM9.55 15.57V8.43L15.82 12l-6.27 3.57Z" /></svg>
+                    <span>YouTube · @pelindo_dumai</span>
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="mt-8 border-t border-[#c9dff0] pt-5 text-xs font-medium text-[#526779]">
+            <span>© {new Date().getFullYear()} PINTAR — Pelindo Regional 1 Dumai.</span>
+          </div>
         </div>
       </footer> : page !== 'participant-login' && page !== 'participant-register' && page !== 'participant-activation' && page !== 'participant-profile' && <footer className="mx-auto flex w-full max-w-7xl justify-between border-t border-[#dbdfe3] px-6 py-5 text-xs text-[#626c75] lg:px-10" id="kontak">
         <span>© 2024 Pelindo Internship</span>

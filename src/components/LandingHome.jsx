@@ -1,6 +1,6 @@
 import { AnimatePresence, motion, useInView, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
-import { ArrowRight, Building2, CalendarDays, ImageOff, Users } from 'lucide-react'
+import { ArrowRight, Building2, CalendarDays, ChevronDown, ImageOff, Users } from 'lucide-react'
 import { QrPanel } from './QrPanel'
 
 const heroSlides = ['/pelindo-port-background.webp']
@@ -73,7 +73,7 @@ function DataEmptyState({ label }) {
   return <div className="flex min-h-28 flex-col items-center justify-center rounded-xl border border-dashed border-[#d2d8dd] bg-[#f9fbfc] px-5 text-center"><ImageOff className="text-[#8a969f]" size={20} /><p className="mt-2 text-sm text-[#626c75]">Belum ada {label} tersimpan.</p></div>
 }
 
-export function LandingHome({ participants = [], onStart, onPortal, onAdmin }) {
+export function LandingHome({ participants = [], onStart, onPortal, onAttendance }) {
   const heroRef = useRef(null)
   const reduceMotion = useReducedMotion()
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] })
@@ -110,25 +110,43 @@ export function LandingHome({ participants = [], onStart, onPortal, onAdmin }) {
 
   return (
     <div>
-      <section className="relative isolate mx-auto mt-20 min-h-[620px] w-[calc(100%-1.5rem)] max-w-7xl overflow-hidden rounded-2xl border border-[#dfe3e7] bg-[#12384f] shadow-[0_8px_28px_rgba(34,44,53,0.08)] sm:mt-24 sm:w-[calc(100%-3rem)] sm:rounded-3xl lg:mt-28" id="beranda" ref={heroRef}>
+      <section className="relative isolate min-h-screen min-h-[100svh] w-full overflow-hidden bg-[#071c2c]" id="beranda" ref={heroRef}>
         <div aria-hidden="true" className="absolute inset-0 overflow-hidden">
           <AnimatePresence initial={false}>
-            <motion.img alt="" animate={{ opacity: 1 }} className="absolute inset-x-0 -top-[14%] h-[128%] w-full object-cover object-[center_68%]" exit={{ opacity: 0 }} fetchPriority="high" height={768} initial={{ opacity: 1 }} key={heroCycle} loading="eager" src={heroSlides[activeHeroSlide]} style={{ y: parallaxY, scale: reduceMotion ? 1 : 1.06 }} transition={{ duration: 0.9, ease: 'easeInOut' }} width={1152} />
+            <motion.img alt="" animate={{ opacity: 1 }} className="absolute inset-x-0 -top-[10%] h-[120%] w-full object-cover object-[center_65%]" exit={{ opacity: 0 }} fetchPriority="high" height={768} initial={{ opacity: 1 }} key={heroCycle} loading="eager" src={heroSlides[activeHeroSlide]} style={{ y: parallaxY, scale: reduceMotion ? 1 : 1.04 }} transition={{ duration: 0.9, ease: 'easeInOut' }} width={1152} />
           </AnimatePresence>
-          <div className="absolute inset-0 bg-gradient-to-b from-white/75 via-white/45 to-[#102d42]/35" />
+          <div
+            className="absolute inset-0"
+            style={{
+              background: 'linear-gradient(90deg, rgba(8, 48, 76, 0.72) 0%, rgba(15, 76, 115, 0.48) 38%, rgba(28, 111, 163, 0.18) 70%, rgba(28, 111, 163, 0.06) 100%)',
+            }}
+          />
         </div>
 
-        <div className="relative z-10 mx-auto flex min-h-[620px] w-full max-w-7xl flex-col items-center justify-center gap-9 px-4 pb-12 pt-20 sm:px-8 sm:pt-24 lg:px-10">
-          <header className="mx-auto flex w-full max-w-[1400px] flex-col items-center px-1 text-center sm:px-6">
-            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#435b6e] sm:text-xs">Pelindo Internship &amp; Talent Administration Resource</p>
-            <motion.h1 animate={{ opacity: 1, y: 0 }} className="mt-5 max-w-4xl text-balance font-sans text-[clamp(2rem,5vw,3.25rem)] font-extrabold leading-[1.08] tracking-[-0.045em] text-[#222c35]" initial={reduceMotion ? false : { opacity: 0, y: 14 }} transition={{ duration: reduceMotion ? 0 : 0.42 }}>
-              Pendataan peserta<br className="hidden sm:block" /> magang, lebih tertata.
-            </motion.h1>
-            <motion.p animate={{ opacity: 1, y: 0 }} className="mt-5 max-w-2xl text-sm leading-6 text-[#435b6e] sm:text-base sm:leading-7" initial={reduceMotion ? false : { opacity: 0, y: 10 }} transition={{ delay: reduceMotion ? 0 : 0.08, duration: reduceMotion ? 0 : 0.38 }}>
-              Pencatatan peserta yang telah ditetapkan, penerbitan ID Card, dan pemantauan kehadiran dalam satu layanan.
+        <div className="relative z-10 mx-auto flex min-h-screen min-h-[100svh] w-full max-w-[1440px] flex-col justify-center px-5 pb-[max(4.75rem,env(safe-area-inset-bottom))] pt-24 sm:px-8 sm:pt-28 lg:px-10 lg:pt-32">
+          <header className="max-w-2xl text-left">
+            <motion.p animate={{ opacity: 1, y: 0 }} className="text-[11px] font-bold uppercase tracking-[0.2em] text-sky-200/90 sm:text-xs" initial={reduceMotion ? false : { opacity: 0, y: 10 }} transition={{ duration: reduceMotion ? 0 : 0.35 }}>
+              PELINDO INTERNSHIP &amp; TALENT ADMINISTRATION RESOURCE
             </motion.p>
+            <motion.h1 animate={{ opacity: 1, y: 0 }} className="landing-hero-title mt-4 text-balance text-[clamp(2rem,4.6vw,3.85rem)] leading-[1.06] tracking-[-0.025em] text-white [text-shadow:0_2px_16px_rgba(7,28,44,0.35)]" initial={reduceMotion ? false : { opacity: 0, y: 14 }} transition={{ delay: reduceMotion ? 0 : 0.05, duration: reduceMotion ? 0 : 0.42 }}>
+              Administrasi magang,<br />lebih mudah dan tertata.
+            </motion.h1>
+            <motion.p animate={{ opacity: 1, y: 0 }} className="mt-5 max-w-xl text-sm leading-relaxed text-white/85 sm:text-base sm:leading-7" initial={reduceMotion ? false : { opacity: 0, y: 10 }} transition={{ delay: reduceMotion ? 0 : 0.1, duration: reduceMotion ? 0 : 0.38 }}>
+              Sistem administrasi terpadu untuk pendataan peserta magang, penerbitan ID Card, dan pemantauan kehadiran di Pelindo Regional 1 Dumai.
+            </motion.p>
+            <motion.div animate={{ opacity: 1, y: 0 }} className="mt-7 flex flex-wrap items-center gap-3.5" initial={reduceMotion ? false : { opacity: 0, y: 10 }} transition={{ delay: reduceMotion ? 0 : 0.15, duration: reduceMotion ? 0 : 0.38 }}>
+              <button className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-white px-6 text-sm font-bold text-[#0f3654] shadow-[0_8px_24px_rgba(7,28,44,0.28)] transition hover:bg-sky-50" onClick={onPortal} type="button">
+                Portal Peserta <ArrowRight size={16} />
+              </button>
+              <button className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/35 bg-white/10 px-6 text-sm font-bold text-white backdrop-blur-sm transition hover:bg-white/20" onClick={onStart} type="button">
+                Buat Akun Peserta
+              </button>
+            </motion.div>
           </header>
-          <p className="absolute bottom-5 left-1/2 -translate-x-1/2 text-center text-[10px] font-semibold uppercase tracking-[0.14em] text-white/90 sm:bottom-7 sm:text-xs">Gulir untuk melihat informasi peserta</p>
+          <a className="absolute bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-5 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-white/80 transition hover:text-white sm:bottom-7 sm:left-8 lg:left-10" href="#akses-cepat">
+            <span>Gulir untuk melihat informasi peserta</span>
+            <ChevronDown size={14} />
+          </a>
         </div>
       </section>
 
@@ -175,7 +193,7 @@ export function LandingHome({ participants = [], onStart, onPortal, onAdmin }) {
 
       <Reveal className="mx-auto w-full max-w-7xl scroll-mt-24 px-4 pb-20 sm:px-8 lg:px-10" id="informasi">
         <div className="grid gap-8 rounded-[2rem] border border-[#dfe3e7] bg-[#f9fbfc] p-6 sm:p-8 lg:grid-cols-[0.72fr_1.28fr] lg:gap-12 lg:p-10">
-          <div className="flex flex-col justify-between"><div><p className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-[#315e8b]">Informasi peserta</p><h2 className="max-w-sm text-3xl font-extrabold leading-tight tracking-[-0.05em] text-[#222c35] sm:text-4xl">Informasi &amp; Aturan Magang</h2><p className="mt-4 max-w-sm text-base leading-7 text-[#526779]">Perhatikan beberapa ketentuan berikut selama mengikuti kegiatan magang.</p></div><div className="mt-8 rounded-xl border border-[#dfe3e7] bg-white p-4 text-sm text-[#526779] lg:mt-12"><p className="font-extrabold text-[#222c35]">Catatan</p><p className="mt-2 leading-6">Ketentuan dapat disesuaikan dengan kebijakan dan arahan yang berlaku di lingkungan PT Pelindo Regional 1 Dumai.</p></div><div className="mt-4 flex flex-wrap gap-3"><button className="min-h-10 rounded-full bg-[#16466b] px-4 text-xs font-bold text-white transition hover:bg-[#103b5b]" onClick={onPortal} type="button">Portal Peserta</button><button className="min-h-10 rounded-full border border-[#dfe3e7] bg-white px-4 text-xs font-bold text-[#16466b] transition hover:bg-[#f3f7fa]" onClick={onAdmin} type="button">Admin</button></div></div>
+          <div className="flex flex-col justify-between"><div><p className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-[#315e8b]">Informasi peserta</p><h2 className="max-w-sm text-3xl font-extrabold leading-tight tracking-[-0.05em] text-[#222c35] sm:text-4xl">Informasi &amp; Aturan Magang</h2><p className="mt-4 max-w-sm text-base leading-7 text-[#526779]">Perhatikan beberapa ketentuan berikut selama mengikuti kegiatan magang.</p></div><div className="mt-8 rounded-xl border border-[#dfe3e7] bg-white p-4 text-sm text-[#526779] lg:mt-12"><p className="font-extrabold text-[#222c35]">Catatan</p><p className="mt-2 leading-6">Ketentuan dapat disesuaikan dengan kebijakan dan arahan yang berlaku di lingkungan PT Pelindo Regional 1 Dumai.</p></div><div className="mt-4 flex flex-wrap gap-3"><button className="min-h-10 rounded-full bg-[#16466b] px-4 text-xs font-bold text-white transition hover:bg-[#103b5b]" onClick={onPortal} type="button">Portal Peserta</button><button className="min-h-10 rounded-full border border-[#dfe3e7] bg-white px-4 text-xs font-bold text-[#16466b] transition hover:bg-[#f3f7fa]" onClick={onAttendance} type="button">Absensi</button></div></div>
           <div className="divide-y divide-[#e2e5e9] overflow-hidden rounded-2xl border border-[#dfe3e7] bg-white">{internshipRules.map((rule, index) => { const isOpen = openRule === index; return <div className="transition-colors hover:bg-[#f8fafc]" key={rule.title}><button aria-expanded={isOpen} className="flex w-full items-center gap-4 px-4 py-4 text-left sm:px-5" onClick={() => setOpenRule(isOpen ? null : index)} type="button"><span className="w-8 shrink-0 font-mono text-xs text-[#84919d]">{String(index + 1).padStart(2, '0')}</span><span className="flex-1 text-sm font-extrabold text-[#303e4c] sm:text-base">{rule.title}</span><span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full border text-lg font-medium leading-none ${isOpen ? 'border-[#b4c7d7] bg-[#e8f1ff] text-[#16466b]' : 'border-[#dfe3e7] text-[#315e8b]'}`}>{isOpen ? '−' : '+'}</span></button><AnimatePresence initial={false}>{isOpen && <motion.div animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} initial={{ height: 0, opacity: 0 }} transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}><p className="px-4 pb-5 pl-16 text-sm leading-6 text-[#526779] sm:px-5 sm:pl-[4.75rem]">{rule.content}</p></motion.div>}</AnimatePresence></div> })}</div>
         </div>
       </Reveal>

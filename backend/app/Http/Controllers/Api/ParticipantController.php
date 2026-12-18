@@ -8,6 +8,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use App\Rules\Base64DataUri;
 use Illuminate\Validation\Rule;
 
 class ParticipantController extends Controller
@@ -38,7 +39,18 @@ class ParticipantController extends Controller
         }
 
         $data = $this->validatedParticipant($request, $participant);
-        if ($data['id'] !== $participantId) {
+        if ($request->user()->role === 'participant') {
+            $submitted = $request->input('participant', []);
+            $storedCode = $participant->participant_code;
+            if (array_key_exists('id', $submitted) && (string) $submitted['id'] !== (string) $participant->id) {
+                return response()->json(['message' => 'ID data peserta tidak dapat diubah.', 'reason' => 'protected-field'], 403);
+            }
+            if (array_key_exists('participantCode', $submitted) && $submitted['participantCode'] !== $storedCode) {
+                return response()->json(['message' => 'Kode peserta hanya dapat diubah oleh administrator.', 'reason' => 'protected-field'], 403);
+            }
+            $data['id'] = $participant->id;
+            $data['participantCode'] = $storedCode;
+        } elseif ($data['id'] !== $participantId) {
             return response()->json([
                 'message' => 'ID pada data peserta tidak sesuai dengan alamat API.',
                 'reason' => 'id-mismatch',
@@ -80,7 +92,7 @@ class ParticipantController extends Controller
             'participant.id' => ['required', 'string', 'max:64'],
             'participant.name' => ['required', 'string', 'max:255'],
             'participant.email' => ['required', 'email', 'max:255', Rule::unique('participants', 'email')->ignore($existing->id), Rule::unique('users', 'email')->ignore($linkedUserId)],
-            'participant.participantCode' => ['nullable', 'string', 'max:160', Rule::unique('participants', 'participant_code')->ignore($existing->id)],
+            'participant.participantCode' => ['nullable', 'string', 'max:160'],
             'participant.phone' => ['nullable', 'string', 'max:40'],
             'participant.institution' => ['nullable', 'string', 'max:255'],
             'participant.education' => ['nullable', 'string', 'max:255'],
@@ -88,10 +100,13 @@ class ParticipantController extends Controller
             'participant.division' => ['nullable', 'string', 'max:255'],
             'participant.startDate' => ['nullable', 'string', 'max:32'],
             'participant.endDate' => ['nullable', 'string', 'max:32'],
-            'participant.photo' => ['nullable', 'string', 'max:8000000'],
+            'participant.photo' => ['nullable', 'string', 'max:8000000', new Base64DataUri(['image/jpeg', 'image/png'], 3000000)],
             'participant.photoBackground' => ['nullable', 'string', 'max:32'],
         ]);
 
-        return Arr::except($request->input('participant'), ['studentNumber']);
+        $data = Arr::except($validated['participant'], ['studentNumber', 'role', 'userId', 'user_id']);
+        $data['email'] = mb_strtolower(trim($data['email']));
+
+        return $data;
     }
 }

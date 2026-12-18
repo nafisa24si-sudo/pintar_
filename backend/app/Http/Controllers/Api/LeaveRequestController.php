@@ -5,10 +5,12 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\LeaveRequest;
 use App\Models\Participant;
+use App\Models\SecurityAuditEvent;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use App\Rules\Base64DataUri;
 
 class LeaveRequestController extends Controller
 {
@@ -35,7 +37,7 @@ class LeaveRequestController extends Controller
             'endDate' => ['required', 'date_format:Y-m-d', 'after_or_equal:date'],
             'type' => ['required', 'in:izin,sakit'],
             'reason' => ['required', 'string', 'max:2000'],
-            'evidence' => ['nullable', 'string', 'max:1400000'],
+            'evidence' => ['nullable', 'string', 'max:1400000', new Base64DataUri(['image/jpeg', 'image/png', 'application/pdf'], 1000000)],
         ]);
 
         $leave = DB::transaction(function () use ($participant, $data): ?LeaveRequest {
@@ -87,6 +89,16 @@ class LeaveRequestController extends Controller
             $leave->review_note = trim($data['reviewNote'] ?? '');
             $leave->reviewed_at = now('Asia/Jakarta');
             $leave->save();
+
+            $actor = request()->user();
+            SecurityAuditEvent::record([
+                'actor_user_id' => $actor?->id,
+                'event' => 'leave_request.reviewed',
+                'subject_type' => 'leave_request',
+                'subject_id' => (string) $leave->id,
+                'ip_address' => request()->ip(),
+                'user_agent' => mb_substr((string) request()->userAgent(), 0, 500),
+            ]);
 
             return $leave->load('participant');
         });

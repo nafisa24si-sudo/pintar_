@@ -1,6 +1,6 @@
-# PINTAR — AI AGENT CHANGELOG
+# PINTAR ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â AI AGENT CHANGELOG
 
-## Previous Agent — GitHub Copilot
+## Previous Agent ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â GitHub Copilot
 
 ### Performance
 
@@ -71,7 +71,7 @@ Tambahkan perubahan baru di bawah entry ini.
 
 ---
 
-## 2026-12-03 — Landing page takeover verification
+## 2026-12-03 ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â Landing page takeover verification
 
 ### Files changed
 
@@ -85,7 +85,7 @@ Tambahkan perubahan baru di bawah entry ini.
 
 - Hero now loads `public/pelindo-port-background.webp` directly, avoiding the 1.86 MB PNG being emitted as an unused bundled asset.
 - Hero stays in a deliberate single-column composition through tablet widths and switches to two columns at desktop (`lg`).
-- QR panel wording now says “Administrasi peserta magang”.
+- QR panel wording now says ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“Administrasi peserta magangÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â.
 
 ### Verification
 
@@ -97,7 +97,7 @@ Tambahkan perubahan baru di bawah entry ini.
 
 ---
 
-## 2026-12-03 — Landing composition and participant field removal
+## 2026-12-03 ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â Landing composition and participant field removal
 
 ### Files changed
 
@@ -129,7 +129,7 @@ Tambahkan perubahan baru di bawah entry ini.
 
 ---
 
-## 2026-12-03 — Final pre-commit verification
+## 2026-12-03 ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â Final pre-commit verification
 
 - Re-read repository instructions and handoff documents; reviewed Git status/stat/check and requested source diffs.
 - Re-ran `npm run build` (passed), `npm run lint` (no errors; same three warnings in `AttendancePage.jsx`), and `git diff --check` (passed with the known CRLF notice on `index.html`).
@@ -137,7 +137,7 @@ Tambahkan perubahan baru di bawah entry ini.
 - Browser host remained unavailable. Completed code-level responsive checks for image ratio, breakpoints, max widths, hero positioning, and overflow containment; no screenshot verification is claimed.
 - Confirmed `studentNumber` remains only in the localStorage legacy-property filter in `App.jsx`; storage key and all other participant fields remain unchanged.
 
-## 2026-12-03 — Google Stitch UI implementation
+## 2026-12-03 ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â Google Stitch UI implementation
 
 ### Files changed
 
@@ -170,36 +170,36 @@ Tambahkan perubahan baru di bawah entry ini.
 - Production preview HTTP checks: `/`, `/aktivasi`, and `/pelindo-port-background.webp` returned 200.
 - Browser host unavailable; direct visual/responsive screenshots were not available.
 
-## 2026-12-03 � Landing updated from pasted Stitch export
+## 2026-12-03 ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â Landing updated from pasted Stitch export
 
 - Files: `src/App.jsx`, `src/components/LandingHome.jsx`, `src/components/QrPanel.jsx`.
 - Adapted the Stitch landing composition to PINTAR React components: compact pill navigation, responsive mobile menu, editorial hero, dynamic participant summary, QR/process panel, actual-data participant directory, period accordion, information/rules section, and footer.
 - Kept local hero asset, existing participant data, QRCodeSVG and form URL, and existing participant/admin/attendance route handlers. The landing remains free of the export's demo identities, fixed statistics/periods/quota, static QR, external photo hotlinks, and Tailwind CDN.
 - Build passed; lint passed with three pre-existing AttendancePage warnings; diff check passed. Browser visual verification could not run because the browser host is unavailable.
 
-## 2026-12-03 � Full-screen hero composition
+## 2026-12-03 ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â Full-screen hero composition
 
 - Updated `src/App.jsx` and `src/components/LandingHome.jsx` to follow the supplied full-screen hero screenshot: overlay navigation, edge-to-edge port image, centered display headline, and lower participant/QR panels.
 - `src/components/QrPanel.jsx` remains the live QR panel; data and button actions continue using PINTAR state and routes. Kept the existing local WebP and responsive stacked layout below desktop.
 - Build passed; lint passed with three existing AttendancePage warnings; `git diff --check` passed. Browser host unavailable, so visual screenshot QA remains outstanding.
 
-## 2026-12-03 � Parallax hero and persistent glass navigation
+## 2026-12-03 ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â Parallax hero and persistent glass navigation
 
 - Updated `src/components/LandingHome.jsx` with scroll-linked parallax on the current Pelindo port WebP, low-motion handling, and a full-screen composition.
 - Updated `src/App.jsx` with a fixed floating translucent navbar, mobile menu, and no overflow clipping on the landing shell so the fixed bar remains visible.
 - Updated participant Login/Activation presentation in `src/components/LoginVisual.jsx`, `src/components/ParticipantLogin.jsx`, and `src/index.css` to follow the supplied split-panel HTML structure. Real participant records feed the proof/count row; business logic remains in the existing auth module.
 - Build passed, lint passed with the same three pre-existing AttendancePage warnings. Browser host unavailable, so live visual checks remain outstanding.
 
-## 2026-12-03 � Clean first screen and account flow
+## 2026-12-03 ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â Clean first screen and account flow
 
 - `src/components/LandingHome.jsx`: removed the participant and QR panels from the first desktop viewport; they now appear in the next section with the existing scroll reveal. Kept the hero parallax/reduced-motion behavior.
 - `src/components/ParticipantLogin.jsx`: added a clear activation prerequisite for an email already present in participant data.
 - `src/components/AdminLogin.jsx`: username matching is now case-insensitive and trims surrounding whitespace; added password reveal and disclosed the existing local demo credentials.
 - Participant auth smoke check passed for activation, successful login, normalized email, and wrong-password rejection. Build passed; lint retains three existing AttendancePage warnings. Browser visual/interactive QA remains unavailable because the host is unavailable.
 
-Correction � Admin login reveals the password field and explains its local-demo status; credential values are not rendered in the public UI.
+Correction ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â Admin login reveals the password field and explains its local-demo status; credential values are not rendered in the public UI.
 
-## Admin UI consistency and action feedback � 2026-12-03
+## Admin UI consistency and action feedback ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â 2026-12-03
 
 - Replaced the landing nav's fixed first-item highlight with a section-aware active state and animated blue indicator. Added the nested frosted navigation surface requested for the floating navbar.
 - Restyled shared Admin and Data Peserta surfaces around Manrope, neutral background, white surfaces, thin borders, and restrained shadows; removed the former purple/blue gradient wash and heavy glass treatment.
@@ -207,14 +207,14 @@ Correction � Admin login reveals the password field and explains its local-demo 
 - Kept existing routes, participant storage, authentication handlers, forms, attendance operations, and Admin navigation callbacks intact. No dependency or data model changes.
 - `npm run build` passed. `npm run lint` passed with 3 pre-existing warnings in `AttendancePage.jsx`. `git diff --check` passed (only Git line-ending notices). Browser access host was unavailable, so visual verification remains unperformed.
 
-## Navbar bubble and scroll animation correction � 2026-12-03
+## Navbar bubble and scroll animation correction ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â 2026-12-03
 
 - Removed the nested capsule inside the landing navbar. It now has one glass surface and one animated active blue pill.
 - Replaced intersection-ratio-based active section selection with a stable scroll-position threshold, coalesced through `requestAnimationFrame`. A clicked destination remains selected during smooth scrolling; manual wheel/touch scrolling cancels that pending destination and resumes scroll tracking.
 - Tuned the indicator spring and made it immediate when reduced motion is enabled.
 - Build passed; lint remains at the same three warnings in `AttendancePage.jsx`; diff check passed. Browser host unavailable, so visual animation verification remains pending.
 
-## 2026-12-05 — WIB check-in/check-out workflow
+## 2026-12-05 ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â WIB check-in/check-out workflow
 
 - Updated `attendanceUtils.js` with shared WIB work schedules, exact check-in/check-out boundaries, duplicate protection, separate final status, and idempotent midnight Cabut evaluation. Existing attendance records and storage keys remain compatible.
 - Added participant-portal check-in/out controls with location verification using the existing 50-meter office radius, a work-in-progress warning/countdown, and completed/Cabut states. The QR flow uses the same location helper and rejects early check-out.
@@ -224,29 +224,29 @@ Correction � Admin login reveals the password field and explains its local-demo 
 - Preview/browser check: HTTP 200; participant flow verified at the 17:02 and 17:03 WIB boundary and at five viewport sizes without horizontal overflow. Preview-only synthetic participant data was cleaned up.
 - Limitation: local device time and localStorage are not authoritative; server-side time validation remains future work.
 
-## 2026-12-06 — Participant Portal glassmorphism
+## 2026-12-06 ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â Participant Portal glassmorphism
 
 - Added restrained glass styling to the participant portal shell, topbar, welcome banner, attendance panel, shortcut tiles, history/leave/certificate/profile surfaces, and bottom navigation.
 - Kept the styling scoped to participant portal classes; no attendance rules, QR/GPS, authentication, routing, or localStorage behavior changed.
 - Added opaque fallbacks for browsers without `backdrop-filter`.
 - `npm run build` passed. `npm run lint` has no errors and retains two existing `AttendancePage.jsx` warnings.
-- Verified the portal in-browser at 375×812, 390×844, 768×1024, 1280×800, and 1440×900. No horizontal overflow; Beranda/Profile navigation works. Temporary synthetic data was removed.
+- Verified the portal in-browser at 375ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â812, 390ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â844, 768ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â1024, 1280ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â800, and 1440ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â900. No horizontal overflow; Beranda/Profile navigation works. Temporary synthetic data was removed.
 
-## 2026-12-07 — QR-only participant attendance capture
+## 2026-12-07 ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â QR-only participant attendance capture
 
 - Removed direct attendance writes from Portal buttons. The check-in/check-out actions now open the participant ID Card QR for scanning.
 - `AttendancePage` remains the only UI caller that writes records through `recordAttendance`; its GPS and schedule validation are unchanged.
 - Actual-time fields remain empty until their corresponding scan record exists.
 - `npm test` (16 tests) and `npm run build` passed. Lint has no errors and retains four warnings. Browser QA confirmed opening the QR does not create an attendance record.
 
-## 2026-12-07 — Laragon local database setup
+## 2026-12-07 ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â Laragon local database setup
 
 - Reused the existing Laragon-bundled MySQL Community Server 8.0.30; no additional database engine or package was installed.
 - Created and verified an empty `pintar_db` schema using `utf8mb4` and `utf8mb4_unicode_ci`. Existing schemas were not modified.
 - Configured `my.ini` to bind MySQL to `127.0.0.1`; started the server only for setup and then shut it down normally.
 - No PINTAR source, storage format, or localStorage behavior was changed. The application is still not connected to SQL.
 
-## 2026-12-07 — Laravel API and MySQL synchronization
+## 2026-12-07 ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â Laravel API and MySQL synchronization
 
 ### Changes
 
@@ -271,7 +271,7 @@ Correction � Admin login reveals the password field and explains its local-demo 
 - Attendance time is based on the development machine's server clock, and GPS distance still comes from the browser.
 - Login credentials/sessions, leave requests, and reminders are not synchronized to MySQL.
 
-## 2026-12-07 — Repair active Laragon database connection
+## 2026-12-07 ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â Repair active Laragon database connection
 
 - Diagnosed `SQLSTATE[HY000] [1045] Access denied`: Laravel was configured for `pintar_api_c4f65c8c`, but that account did not exist on the active MySQL instance. The active instance also had no `pintar_db`; the previously configured Laragon directory was not the one running.
 - Created `pintar_db` on the active MySQL server, recreated the dedicated app account with schema-scoped privileges for both `localhost` and `127.0.0.1`, and updated its local secret in ignored `backend/.env`.
@@ -279,7 +279,7 @@ Correction � Admin login reveals the password field and explains its local-demo 
 - Ran and verified all migrations using Laravel's configured account. API health, participant list, and attendance list returned HTTP 200.
 - Reloaded the existing PINTAR browser origin; the cache imported successfully. MySQL now contains 1 participant and 2 attendance scan records. UI rendered the synced participant data. Private record fields were not logged.
 
-## 2026-12-07 — Account-first participant onboarding
+## 2026-12-07 ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â Account-first participant onboarding
 
 ### Changes
 
@@ -295,7 +295,7 @@ Correction � Admin login reveals the password field and explains its local-demo 
 - `php artisan test` with Laragon PHP 8.4.12: 11 passed, 68 assertions.
 - `npm run build`: passed.
 - `npm run lint`: no errors; four warnings remain in `AttendancePage.jsx` and `ParticipantPage.jsx`.
-- Browser: onboarding route visually checked; no horizontal overflow at 375×812, 390×844, 768×1024, 1280×800, or 1440×900. A short navigation recording and its script are stored in the Copilot session folder.
+- Browser: onboarding route visually checked; no horizontal overflow at 375ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â812, 390ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â844, 768ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â1024, 1280ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â800, or 1440ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â900. A short navigation recording and its script are stored in the Copilot session folder.
 - Local migration applied; participant/attendance counts remained 2/2. Unauthenticated JSON session route returns 401; API health returns 200.
 - Account registration is open and email verification is not configured; legacy migration and existing participant/admin/attendance APIs still have server-side authorization gaps. Keep the API loopback-only; do not treat as production-ready.
 
@@ -313,7 +313,7 @@ Correction � Admin login reveals the password field and explains its local-demo 
 - Fixed relative imports in the reorganized feature folders so the application builds again; no route or business logic changed.
 - Verification: build passed, lint passed, and `git diff --check` passed (Git reports LF/CRLF normalization for `LandingHome.jsx`). Browser visual QA was unavailable.
 
-## 2026-12-17 — New Laragon database and single-source backend
+## 2026-12-17 ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â New Laragon database and single-source backend
 
 - Verified new Laragon at `D:\laragon`, MySQL 8.4.3 on new datadir `D:\laragon\data\mysql-8.4`, and installed PHP 8.4.28 to satisfy Composer's platform lock. MySQL binds only to 127.0.0.1.
 - Created only `pintar_db` with utf8mb4 collation, limited `pintar_runtime` to CRUD on that schema, applied 9 migrations, and kept all business tables empty. No seeder or old data import was run; old Laragon/SQLite files remain untouched.
@@ -322,3 +322,73 @@ Correction � Admin login reveals the password field and explains its local-demo 
 - Added interactive `pintar:admin`, least-privilege schema constraints, backup script/docs, local setup notes, and production readiness caveats. No test user or admin was inserted into `pintar_db`.
 - Verification: Node 22/22, Laravel 17 tests / 91 assertions, lint/build/platform checks passed. API health/bootstrap and CORS preflight passed. Backup script created an ACL-restricted empty-schema snapshot under `D:\pintar-backups`; restore remains untested pending a separate MySQL test instance.
 - Outstanding: Machine PATH still references old PHP and needs Administrator rights to change; local MySQL root remains at its initial empty password because command policy rejected changing it; no admin account exists until the user runs the interactive command. Public-use blockers are listed in `NEXT_TASK.md`.
+## 2026-12-17 - Security hardening and local backup schedule
+
+- Kept participant self-registration open and immediate; normalized email and handled duplicate email conflicts while preserving server-assigned participant role, Laravel password hashing, and rate limits.
+- Blocked participants from changing server-assigned participant ID/code and role/account-link fields. Existing profile fields and attendance flow were preserved.
+- Added audit event source for registration, authentication, attendance, and leave review. Until the additive audit migration is applied, minimal event metadata is written to Laravel logs; runtime database privileges remain unchanged.
+- Session cookie Secure defaults on for production.
+- Registered Windows Task Scheduler task PINTAR-MySQL-Backup daily at 22:00 using the existing ACL-restricted script. Direct task run succeeded (LastTaskResult=0) and created a timestamped dump. No automatic pruning is enabled.
+- Snapshot before migration attempt: D:\pintar-backups\pintar_db-20261217-134658.sql. Migration was denied by runtime DDL privileges; empty-password root login was also denied. Active schema/data remained unchanged.
+- Verification: Laravel 22 tests / 124 assertions, Node 24 tests, lint/build, npm audit (0 advisories), Composer audit (no advisories), API and Vite HTTP 200, diff check passed.
+- Not production-ready: identity/email verification, MFA/password recovery, trusted QR/GPS, audit DB migration, backup retention/off-device copy, browser E2E, and MySQL concurrency/load tests remain.
+## 2026-12-17 - Audit migration finalized
+
+- Created a pre-migration backup at `D:\pintar-backups\pintar_db-20261217-140535.sql`.
+- Ran `2026_12_17_000003_create_security_audit_events_table` using the existing MySQL administrator only through process-scoped environment variables. No migration account was created and Laravel `.env` was not changed.
+- Verified all migrations are `Ran`, `security_audit_events` exists, and one non-sensitive technical audit event was persisted.
+- Verified Laravel uses `pintar_runtime` after migration; runtime grants remain CRUD-only on `pintar_db`.
+- Verified backup task remains scheduled daily at 22:00 with successful prior run. Root still accepts blank password on TCP loopback and must be secured manually; no forced reset was performed.
+- Laravel tests: 22/124 assertions. UI/design/ID Card/attendance flow unchanged.
+## 2026-12-17 ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â Final database security verification
+
+- Passwordless `root` login rejected by MySQL with `ERROR 1045 (28000)`.
+- Laravel still uses `pintar_runtime@127.0.0.1` and the single active schema `pintar_db`; runtime grants remain CRUD-only.
+- All 10 migrations are `Ran`; `security_audit_events` remains available.
+- Backup succeeded after the root password change: `D:\pintar-backups\pintar_db-20261217-230134.sql`.
+- Frontend build/lint passed; Laravel tests passed: 22 tests, 124 assertions.
+- No UI, ID Card, registration, attendance mechanism, or business logic was changed.
+## 2026-12-17 ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Phase 2 authentication foundation
+
+- Added authenticated change-password endpoint and participant profile UI.
+- Added generic forgot-password and one-time reset-password flow using Laravel password broker.
+- Added throttling and audit events for password change/reset activity; no plaintext password or reset token is logged or persisted.
+- Added 2 backend feature tests; total backend result is 24 tests/139 assertions, frontend remains 24 tests with lint/build passing.
+- SMTP, email verification, MFA, server-side GPS, upload hardening, E2E, and concurrency work remain open.
+## 2026-12-17 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Phase 2B security hardening
+
+- Added signed email verification and throttled resend without changing self-service registration.
+- Added TOTP admin MFA using pragmarx/google2fa, encrypted secret storage, hashed one-time recovery codes, pending login challenge, and enforcement middleware.
+- Backend attendance now validates coordinates and recomputes Haversine distance from server configuration, including internship-period validation.
+- Added decoded MIME/content and byte-size validation for Base64 participant photos and leave evidence.
+- Verification: Laravel 27 tests/163 assertions; frontend 24 tests; lint/build pass.
+- Migration 2026_12_17_000004 is pending active-database execution. Physical device, SMTP, E2E, concurrency, and production checks remain open.
+## 2026-12-17 Ã¢â‚¬â€ Phase 2C MFA UI and migration preparation
+
+- Added Admin Panel MFA security section with status, QR enrollment, OTP confirmation, and one-time recovery-code display.
+- Added MFA login challenge UI for administrators.
+- Added latest pre-migration backup at D:\pintar-backups\pintar_db-20261217-234156.sql.
+- Migration 2026_12_17_000004 remains pending; no active schema change was made without administrator input.
+- Frontend lint/build and 24 frontend tests pass; backend remains 27 tests/163 assertions from the latest backend run.
+## 2026-12-17 â€” Phase 3 QA and stabilization
+
+- Verified MFA migration 000004 on the active database: all 11 migrations Ran and MFA columns exist.
+- Created post-migration backup: D:\pintar-backups\pintar_db-20261217-235207.sql.
+- Added recovery-code regeneration with password + current OTP re-authentication and completed MFA disable UI flow.
+- Verification: backend 27 tests/165 assertions, frontend 24 tests, lint/build, HTTP smoke, Composer audit, and npm audit passed.
+- Measured bundle: main JS 402,985 bytes, ESM chunk 367,903 bytes, CSS 136,801 bytes.
+- Browser visual artifact, Playwright E2E, MySQL concurrency, physical GPS/camera, and SMTP production remain open.
+## 2026-12-18 — Phase 3B E2E and release validation
+
+- Added Playwright test configuration using installed Microsoft Edge and isolated mocked API fixtures.
+- E2E result: 8/8 passed on desktop 1366x768 and mobile 390x844.
+- Screenshot artifacts: test-results/*/landing-desktop.png and landing-mobile.png.
+- Added RELEASE-CHECKLIST.md and PHYSICAL-QA-CHECKLIST.md.
+- MySQL concurrency remains pending because a disposable isolated MySQL instance was not available without touching pintar_db.
+
+
+## 2026-12-18 — Phase 4A Cloud Deployment Preparation
+- Added Render Docker setup (`backend/Dockerfile`, `backend/docker-entrypoint.sh`, `backend/.dockerignore`, `backend/.env.render.example`).
+- Added Brevo HTTPS mail transport (`backend/app/Mail/Transport/BrevoApiTransport.php`, `backend/config/mail.php`, `backend/app/Providers/AppServiceProvider.php`).
+- Added Vercel SPA + API proxy config (`vercel.json`) and PWA assets (`public/manifest.webmanifest`, `public/sw.js`, icons, `index.html`, `src/main.jsx`).
+- Added `backend/docs/CLOUD-DEPLOYMENT.md`.

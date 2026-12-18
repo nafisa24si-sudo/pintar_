@@ -3,8 +3,15 @@
 .landing-app-shell {
   position: relative;
   min-height: 100vh;
-  background: #f3f4f6;
-  color: #222c35;
+  background: linear-gradient(135deg, #D9EBF8 0%, #F7FBFF 45%, #EAF4FC 75%, #E2F0FA 100%);
+  color: #123D58;
+}
+
+.landing-hero-title {
+  font-family: 'Times New Roman', Times, serif;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  text-shadow: 0 2px 18px rgba(255, 255, 255, 0.42);
 }
 
 .initial-splash {
@@ -834,24 +841,74 @@ button { cursor: pointer; }
   body:has(.certificate-print-scope) .certificate-print-scope { display: block !important; }
 }
 
-/* Calm, consistent admin surfaces: retain current layouts while removing the heavy glass wash. */
-.admin-area-shell { background: #f3f4f6 !important; }
-.admin-glass { border: 1px solid #e2e7eb; border-radius: 28px; background: #f3f4f6 !important; }
-.admin-glass::before, .admin-glass::after { display: none; }
-.admin-glass > aside, .admin-glass [class*="rounded-2xl"] {
-  border-color: #dfe3e7 !important; background: #fff !important;
-  box-shadow: 0 8px 24px rgba(34,44,53,.055), inset 0 1px 0 rgba(255,255,255,.9) !important;
-  backdrop-filter: none; -webkit-backdrop-filter: none;
+/* Blue gradient glassmorphism for admin surfaces */
+.admin-area-shell {
+  background:
+    radial-gradient(circle at 12% 14%, rgba(56, 189, 248, 0.24), transparent 28rem),
+    radial-gradient(circle at 88% 18%, rgba(37, 99, 235, 0.18), transparent 30rem),
+    radial-gradient(circle at 75% 84%, rgba(14, 165, 233, 0.18), transparent 26rem),
+    linear-gradient(135deg, #cfe3f7 0%, #e6f0fa 48%, #d4e7f8 100%) !important;
 }
-.admin-glass [class*="rounded-xl"] { border-color: #e3e8ec !important; backdrop-filter: none; -webkit-backdrop-filter: none; }
-.admin-glass input, .admin-glass select { border-color: #dfe3e7 !important; background: #fff !important; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.admin-glass {
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at 86% 10%, rgba(56, 189, 248, 0.22), transparent 22rem),
+    radial-gradient(circle at 10% 78%, rgba(37, 99, 235, 0.14), transparent 24rem),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.36), rgba(219, 234, 254, 0.28)) !important;
+  box-shadow: 0 20px 50px rgba(22, 70, 107, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+}
+.admin-glass::before, .admin-glass::after { display: none; }
+.admin-glass > aside,
+.admin-glass [class*="rounded-2xl"]:not(.admin-hero-banner) {
+  border-color: rgba(255, 255, 255, 0.82) !important;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.76), rgba(239, 246, 255, 0.54)) !important;
+  box-shadow: 0 12px 32px rgba(22, 70, 107, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+}
+.admin-glass .admin-hero-banner {
+  border: 1px solid rgba(255, 255, 255, 0.45) !important;
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.85) 0%, rgba(59, 130, 246, 0.82) 55%, rgba(56, 189, 248, 0.82) 100%) !important;
+  box-shadow: 0 14px 32px rgba(37, 99, 235, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+}
+.admin-glass .admin-hero-banner h1 {
+  color: #ffffff !important;
+}
+.admin-glass [class*="rounded-xl"] {
+  border-color: rgba(255, 255, 255, 0.72) !important;
+  backdrop-filter: blur(12px) saturate(135%);
+  -webkit-backdrop-filter: blur(12px) saturate(135%);
+}
+.admin-glass input, .admin-glass select, .admin-glass textarea {
+  border-color: rgba(22, 70, 107, 0.16) !important;
+  background: rgba(255, 255, 255, 0.82) !important;
+  box-shadow: inset 0 1px 2px rgba(22, 70, 107, 0.04);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
 .admin-area-shell .admin-participants-filter, .admin-area-shell .admin-participants-count,
 .admin-area-shell .admin-participants-empty, .admin-area-shell .admin-participants-table {
-  border-color: #dfe3e7 !important; background: #fff !important;
-  box-shadow: 0 8px 24px rgba(34,44,53,.055) !important; backdrop-filter: none; -webkit-backdrop-filter: none;
+  border-color: rgba(255, 255, 255, 0.82) !important;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.76), rgba(239, 246, 255, 0.56)) !important;
+  box-shadow: 0 12px 32px rgba(22, 70, 107, 0.08) !important;
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
 }
-.admin-area-shell .admin-participants-count { background: #edf3f7 !important; }
-.admin-area-header { border-color: #dfe3e7; background: rgba(255,255,255,.92); box-shadow: 0 8px 22px rgba(34,44,53,.07); backdrop-filter: blur(14px) saturate(120%); -webkit-backdrop-filter: blur(14px) saturate(120%); }
+.admin-area-shell .admin-participants-count {
+  background: rgba(224, 242, 254, 0.72) !important;
+}
+.admin-area-header {
+  border-color: rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 8px 24px rgba(22, 70, 107, 0.08);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+}
 
 /* Small tactile response shared by controls, with reduced-motion support below. */
 button { transition-duration: 180ms; }
@@ -1057,7 +1114,7 @@ button { transition-duration: 180ms; }
   flex: 0 0 118px;
   justify-content: center;
   overflow: hidden;
-  background: linear-gradient(132deg, #003b80 0%, #004c99 32%, #0065c5 68%, #0085db 100%);
+  background: linear-gradient(132deg, #031c3d 0%, #062b5c 36%, #0a3d7a 72%, #0e529e 100%);
 }
 .id-card-portrait-zone::before,
 .id-card-portrait-zone::after { position: absolute; content: ''; pointer-events: none; }
@@ -1100,7 +1157,7 @@ button { transition-duration: 180ms; }
   max-width: 100%;
   overflow: hidden;
   color: #07356d;
-  font-size: clamp(17px, 6.1vw, 25px);
+  font-size: clamp(14px, 4.6vw, 19px);
   font-weight: 900;
   line-height: 1.08;
   letter-spacing: .01em;
@@ -1128,13 +1185,14 @@ button { transition-duration: 180ms; }
   position: relative;
   z-index: 1;
   display: grid;
-  width: 180px;
-  height: 180px;
-  flex: 0 0 180px;
+  width: 156px;
+  height: 156px;
+  flex: 0 0 156px;
   place-items: center;
   align-self: center;
+  margin-bottom: 8px;
   border: 1px solid #fff;
-  border-radius: 18px;
+  border-radius: 16px;
   background: #fff;
   padding: 8px;
   box-shadow: 0 8px 20px rgba(0,45,100,.18), inset 0 0 0 2px #00a9ed, inset 0 0 0 5px #fff;
@@ -1143,11 +1201,10 @@ button { transition-duration: 180ms; }
 .id-card-qr-empty { color: #526779; font-size: 10px; }
 .id-card-footer-waves { position: absolute; z-index: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 42px; }
 .id-card-footer {
-  position: absolute;
+  position: relative;
   z-index: 1;
-  right: 0;
-  bottom: 48px;
-  left: 0;
+  margin-top: auto;
+  margin-bottom: 44px;
   display: flex;
   align-items: center;
   justify-content: center;

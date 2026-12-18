@@ -6,6 +6,9 @@ use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\URL;
+use PragmaRX\Google2FA\Google2FA;
 use App\Models\Participant;
 use App\Models\User;
 use Tests\TestCase;
@@ -115,6 +118,54 @@ class PintarApiTest extends TestCase
             ->assertJsonPath('reason', 'profile-already-complete');
     }
 
+    public function test_registration_normalizes_email_and_never_accepts_a_role_override(): void
+    {
+        $this->postJson('/api/auth/register', [
+            'email' => '  Peserta@Example.Test ',
+            'password' => 'SandiPeserta123!',
+            'password_confirmation' => 'SandiPeserta123!',
+            'role' => 'admin',
+        ])->assertCreated()->assertJsonPath('user.role', 'participant')->assertJsonPath('user.email', 'peserta@example.test');
+
+        $this->assertDatabaseHas('users', ['email' => 'peserta@example.test', 'role' => 'participant']);
+        $this->assertDatabaseCount('users', 1);
+        $this->assertDatabaseHas('security_audit_events', [
+            'event' => 'participant.registered',
+            'subject_type' => 'user',
+        ]);
+    }
+
+    public function test_participant_cannot_change_their_server_assigned_code(): void
+    {
+        $user = User::factory()->create(['email' => 'peserta@example.test', 'role' => 'participant']);
+        $participant = $this->createParticipant($user->id);
+        $data = $participant->data;
+        $data['participantCode'] = 'MAGANG-2099-999';
+
+        $this->actingAs($user)->putJson('/api/participants/'.$participant->id, ['participant' => $data])
+            ->assertForbidden()
+            ->assertJsonPath('reason', 'protected-field');
+
+        $this->assertDatabaseHas('participants', ['id' => $participant->id, 'participant_code' => 'MAGANG-001']);
+    }
+
+    public function test_email_uniqueness_conflict_returns_conflict_and_keeps_registration_open(): void
+    {
+        $this->postJson('/api/auth/register', [
+            'email' => 'duplikat@example.test',
+            'password' => 'SandiPeserta123!',
+            'password_confirmation' => 'SandiPeserta123!',
+        ])->assertCreated();
+
+        $this->postJson('/api/auth/register', [
+            'email' => ' DUPLIKAT@example.test ',
+            'password' => 'SandiPeserta123!',
+            'password_confirmation' => 'SandiPeserta123!',
+        ])->assertStatus(409)->assertJsonPath('reason', 'email-taken');
+
+        $this->assertDatabaseCount('users', 1);
+    }
+
     public function test_profile_cannot_be_completed_without_a_server_account(): void
     {
         $this->postJson('/api/auth/profile', ['participant' => $this->participant()])
@@ -150,7 +201,8 @@ class PintarApiTest extends TestCase
         $this->get('/api/leave-requests')->assertUnauthorized();
         $this->postJson('/api/attendance/scan', [
             'participantIdentifier' => 'MAGANG-001',
-            'distanceMeters' => 1,
+            'latitude' => 1.6776728,
+            'longitude' => 101.4551129,
         ])->assertUnauthorized();
     }
 
@@ -166,7 +218,8 @@ class PintarApiTest extends TestCase
 
         $this->postJson('/api/attendance/scan', [
             'participantIdentifier' => $participant->participant_code,
-            'distanceMeters' => 1,
+            'latitude' => 1.6776728,
+            'longitude' => 101.4551129,
         ])->assertForbidden();
 
         $this->getJson('/api/participants')->assertExactJson(['participants' => []]);
@@ -276,7 +329,8 @@ class PintarApiTest extends TestCase
         Carbon::setTestNow(Carbon::parse('2026-02-02 07:46:00', 'Asia/Jakarta'));
         $this->postJson('/api/attendance/scan', [
             'participantIdentifier' => 'MAGANG-001',
-            'distanceMeters' => 12,
+            'latitude' => 1.6776728,
+            'longitude' => 101.4551129,
         ])
             ->assertCreated()
             ->assertJsonPath('record.type', 'check-in')
@@ -285,7 +339,8 @@ class PintarApiTest extends TestCase
         Carbon::setTestNow(Carbon::parse('2026-02-02 17:02:00', 'Asia/Jakarta'));
         $this->postJson('/api/attendance/scan', [
             'participantIdentifier' => 'MAGANG-001',
-            'distanceMeters' => 12,
+            'latitude' => 1.6776728,
+            'longitude' => 101.4551129,
         ])
             ->assertUnprocessable()
             ->assertJsonPath('reason', 'checkout-not-open');
@@ -293,7 +348,8 @@ class PintarApiTest extends TestCase
         Carbon::setTestNow(Carbon::parse('2026-02-02 17:03:00', 'Asia/Jakarta'));
         $this->postJson('/api/attendance/scan', [
             'participantIdentifier' => 'MAGANG-001',
-            'distanceMeters' => 12,
+            'latitude' => 1.6776728,
+            'longitude' => 101.4551129,
         ])
             ->assertCreated()
             ->assertJsonPath('record.type', 'check-out')
@@ -307,7 +363,8 @@ class PintarApiTest extends TestCase
         Carbon::setTestNow(Carbon::parse('2026-02-02 17:04:00', 'Asia/Jakarta'));
         $this->postJson('/api/attendance/scan', [
             'participantIdentifier' => 'MAGANG-001',
-            'distanceMeters' => 12,
+            'latitude' => 1.6776728,
+            'longitude' => 101.4551129,
         ])
             ->assertStatus(409)
             ->assertJsonPath('reason', 'duplicate');
@@ -321,19 +378,22 @@ class PintarApiTest extends TestCase
         Carbon::setTestNow(Carbon::parse('2026-02-06 07:30:00', 'Asia/Jakarta'));
         $this->postJson('/api/attendance/scan', [
             'participantIdentifier' => 'MAGANG-001',
-            'distanceMeters' => 12,
+            'latitude' => 1.6776728,
+            'longitude' => 101.4551129,
         ])->assertCreated()->assertJsonPath('record.status', 'on-time');
 
         Carbon::setTestNow(Carbon::parse('2026-02-06 16:29:00', 'Asia/Jakarta'));
         $this->postJson('/api/attendance/scan', [
             'participantIdentifier' => 'MAGANG-001',
-            'distanceMeters' => 12,
+            'latitude' => 1.6776728,
+            'longitude' => 101.4551129,
         ])->assertUnprocessable()->assertJsonPath('reason', 'checkout-not-open');
 
         Carbon::setTestNow(Carbon::parse('2026-02-07 08:00:00', 'Asia/Jakarta'));
         $this->postJson('/api/attendance/scan', [
             'participantIdentifier' => 'MAGANG-001',
-            'distanceMeters' => 12,
+            'latitude' => 1.6776728,
+            'longitude' => 101.4551129,
         ])->assertUnprocessable()->assertJsonPath('reason', 'non-working-day');
     }
 
@@ -369,6 +429,140 @@ class PintarApiTest extends TestCase
         ]);
     }
 
+    public function test_attendance_recalculates_server_distance_and_rejects_invalid_coordinates(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        $this->createParticipant();
+        Carbon::setTestNow(Carbon::parse('2026-01-05 07:30:00', 'Asia/Jakarta'));
+
+        $this->postJson('/api/attendance/scan', [
+            'participantIdentifier' => 'MAGANG-001',
+            'latitude' => 1.6776728,
+            'longitude' => 101.4551129,
+            'distanceMeters' => 999999,
+        ])->assertCreated()->assertJsonPath('record.distanceMeters', 0);
+
+        $this->postJson('/api/attendance/scan', [
+            'participantIdentifier' => 'MAGANG-001',
+            'latitude' => 91,
+            'longitude' => 101.4551129,
+        ])->assertUnprocessable()->assertJsonValidationErrors(['latitude']);
+    }
+
+    public function test_authenticated_user_can_change_password_without_storing_plaintext_and_audits_it(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'peserta@example.test',
+            'password' => 'SandiLama123!',
+            'role' => 'participant',
+        ]);
+
+        $this->actingAs($user)->postJson('/api/auth/password', [
+            'current_password' => 'SandiLama123!',
+            'password' => 'SandiBaru456!',
+            'password_confirmation' => 'SandiBaru456!',
+        ])->assertOk();
+
+        $this->assertTrue(Hash::check('SandiBaru456!', $user->fresh()->password));
+        $this->assertDatabaseHas('security_audit_events', ['event' => 'auth.password_changed', 'actor_user_id' => $user->id]);
+        $this->assertDatabaseMissing('security_audit_events', ['event' => 'SandiBaru456!']);
+    }
+
+    public function test_password_reset_request_is_generic_and_reset_token_is_one_time(): void
+    {
+        Notification::fake();
+        $user = User::factory()->create(['email' => 'peserta@example.test', 'role' => 'participant']);
+
+        $this->postJson('/api/auth/forgot-password', ['email' => 'unknown@example.test'])
+            ->assertOk()
+            ->assertJsonPath('message', 'Jika email tersebut terdaftar, instruksi pemulihan akan dikirimkan.');
+        $this->postJson('/api/auth/forgot-password', ['email' => $user->email])
+            ->assertOk()
+            ->assertJsonPath('message', 'Jika email tersebut terdaftar, instruksi pemulihan akan dikirimkan.');
+
+        $token = null;
+        Notification::assertSentTo($user, \Illuminate\Auth\Notifications\ResetPassword::class, function ($notification) use (&$token): bool {
+            $token = $notification->token;
+
+            return true;
+        });
+        $this->assertNotEmpty($token);
+
+        $this->postJson('/api/auth/reset-password', [
+            'email' => $user->email,
+            'token' => $token,
+            'password' => 'SandiReset789!',
+            'password_confirmation' => 'SandiReset789!',
+        ])->assertOk();
+
+        $this->assertTrue(Hash::check('SandiReset789!', $user->fresh()->password));
+        $this->assertDatabaseHas('security_audit_events', ['event' => 'auth.password_reset_completed', 'actor_user_id' => $user->id]);
+        $this->postJson('/api/auth/reset-password', [
+            'email' => $user->email,
+            'token' => $token,
+            'password' => 'SandiReset990!',
+            'password_confirmation' => 'SandiReset990!',
+        ])->assertStatus(422)->assertJsonPath('reason', 'invalid-reset-token');
+    }
+
+    public function test_email_verification_is_sent_resendable_and_signed_for_the_same_user_only(): void
+    {
+        Notification::fake();
+        $user = User::factory()->create([
+            'email' => 'peserta@example.test',
+            'role' => 'participant',
+            'email_verified_at' => null,
+        ]);
+
+        $this->actingAs($user)->postJson('/api/auth/email/resend')
+            ->assertOk()
+            ->assertJsonPath('message', 'Jika email belum terverifikasi, tautan verifikasi akan dikirimkan.');
+        Notification::assertSentTo($user, \Illuminate\Auth\Notifications\VerifyEmail::class);
+
+        $url = URL::temporarySignedRoute('verification.verify', now()->addMinutes(10), [
+            'id' => $user->id,
+            'hash' => sha1($user->getEmailForVerification()),
+        ]);
+        $this->actingAs($user)->get($url)->assertRedirect();
+        $this->assertNotNull($user->fresh()->email_verified_at);
+        $this->assertDatabaseHas('security_audit_events', ['event' => 'auth.email_verified', 'actor_user_id' => $user->id]);
+
+        $other = User::factory()->create(['email' => 'other@example.test', 'email_verified_at' => null]);
+        $this->actingAs($other)->get($url)->assertForbidden();
+        $this->assertNull($other->fresh()->email_verified_at);
+    }
+
+    public function test_admin_mfa_requires_enrollment_confirmation_and_second_factor_at_login(): void
+    {
+        $admin = User::factory()->create([
+            'email' => 'admin@example.test',
+            'password' => 'AdminLama123!',
+            'role' => 'admin',
+        ]);
+        $this->actingAs($admin)->postJson('/api/auth/mfa/enroll/start')
+            ->assertOk()
+            ->assertJsonStructure(['otpauthUrl']);
+        $secret = session('mfa_enrollment_secret');
+        $code = (new Google2FA())->getCurrentOtp($secret);
+        $this->postJson('/api/auth/mfa/enroll/confirm', ['code' => $code])
+            ->assertOk()
+            ->assertJsonCount(8, 'recoveryCodes');
+        $this->assertNotNull($admin->fresh()->mfa_enabled_at);
+
+        $this->postJson('/api/auth/logout')->assertOk();
+        $this->postJson('/api/auth/admin-login', ['email' => $admin->email, 'password' => 'AdminLama123!'])
+            ->assertStatus(202)
+            ->assertJsonPath('reason', 'mfa-required');
+        $this->postJson('/api/auth/mfa/login', ['code' => (new Google2FA())->getCurrentOtp($admin->fresh()->mfa_secret)])
+            ->assertOk()
+            ->assertJsonPath('user.role', 'admin');
+        $this->postJson('/api/auth/mfa/recovery-codes', [
+            'current_password' => 'AdminLama123!',
+            'code' => (new Google2FA())->getCurrentOtp($admin->fresh()->mfa_secret),
+        ])->assertOk()->assertJsonCount(8, 'recoveryCodes');
+        $this->assertDatabaseHas('security_audit_events', ['event' => 'auth.mfa_enabled', 'actor_user_id' => $admin->id]);
+    }
+
     private function participant(): array
     {
         return [
@@ -382,8 +576,8 @@ class PintarApiTest extends TestCase
             'major' => 'Sistem Informasi',
             'division' => 'Administrasi',
             'startDate' => '2026-01-01',
-            'endDate' => '2026-02-01',
-            'photo' => 'data:image/png;base64,AA==',
+            'endDate' => '2026-12-31',
+            'photo' => 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
             'photoBackground' => 'biru',
         ];
     }

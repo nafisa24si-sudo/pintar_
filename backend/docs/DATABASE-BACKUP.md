@@ -29,8 +29,25 @@ File opsi MySQL harus dilindungi ACL Windows; jangan menaruh password dalam bari
 
 ## Jadwal dan retensi yang disarankan
 
+### Jadwal otomatis lokal
+
+- Task Scheduler `PINTAR-MySQL-Backup` dipasang pada 2026-12-17 untuk menjalankan `backend/scripts/backup-mysql.ps1` setiap hari pukul 22.00 WIB sebagai akun Windows aktif dengan privilege terbatas. Jika jadwal terlewat saat laptop mati atau pengguna belum login, task berjalan setelah pengguna login kembali (`StartWhenAvailable`).
+- Task diuji langsung: `LastTaskResult=0`; dump baru bertimestamp berhasil dibuat di folder ACL-terbatas. Ini backup lokal, bukan salinan off-device atau pengganti media perusahaan.
+- Retensi otomatis tidak menghapus file lama. Folder akan bertambah sampai kebijakan retensi disepakati dan proses prune diuji aman.
+
 - Lokal selama pengembangan aktif: backup harian setelah perubahan data yang bermakna dan sebelum perubahan skema.
 - Salin backup terenkripsi ke media perusahaan terpisah secara berkala sesuai kebijakan IT perusahaan.
 - Simpan backup harian 14 hari, mingguan 8 minggu, dan bulanan 12 bulan hanya jika disetujui kebijakan retensi perusahaan.
 - Lakukan uji restore terisolasi per kuartal dan sebelum rilis besar; catat waktu pemulihan serta hasil pemeriksaan.
 - Untuk production, atur backup otomatis pada host/database production, bukan pada laptop Laragon.
+
+## Migration dengan akun administrator sementara
+
+Migration schema tidak boleh dijalankan memakai `pintar_runtime`. Gunakan akun administrator MySQL yang sudah tersedia hanya melalui prompt interaktif, lalu jalankan dari PowerShell lokal:
+
+```powershell
+Set-Location D:\pintar\backend
+.\scripts\run-migrations-with-admin.ps1 -MigrationUser root
+```
+
+Script meminta password secara interaktif, tidak menulisnya ke repository, lalu menghapus environment variable setelah selesai. Laravel tetap memakai `pintar_runtime`; kredensial administrator tidak masuk `.env`, command history, atau Git. Jangan reset password root secara paksa.

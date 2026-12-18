@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\AttendanceRecord;
 use App\Models\Participant;
+use App\Models\SecurityAuditEvent;
 use App\Services\AttendanceStatusService;
 use Carbon\Carbon;
 use Illuminate\Database\QueryException;
@@ -18,6 +19,10 @@ class AttendanceController extends Controller
     private const TIME_ZONE = 'Asia/Jakarta';
 
     private const OFFICE_RADIUS_METERS = 50;
+
+    private const OFFICE_LATITUDE = 1.6776728;
+
+    private const OFFICE_LONGITUDE = 101.4551129;
 
     public function index(Request $request, AttendanceStatusService $attendanceStatus): JsonResponse
     {
@@ -39,10 +44,13 @@ class AttendanceController extends Controller
         abort_unless($request->user()?->role === 'admin', 403);
         $validated = $request->validate([
             'participantIdentifier' => ['required', 'string', 'min:1', 'max:160'],
-            'distanceMeters' => ['required', 'numeric', 'min:0'],
+            'latitude' => ['required', 'numeric', 'between:-90,90'],
+            'longitude' => ['required', 'numeric', 'between:-180,180'],
+            'accuracyMeters' => ['nullable', 'numeric', 'min:0', 'max:10000'],
         ]);
 
-        if ((float) $validated['distanceMeters'] > self::OFFICE_RADIUS_METERS) {
+        $distanceMeters = $this->distanceFromOffice((float) $validated['latitude'], (float) $validated['longitude']);
+        if ($distanceMeters > self::OFFICE_RADIUS_METERS) {
             return $this->problem(
                 'outside-radius',
                 'Lokasi berada di luar radius absensi kantor.',
@@ -51,7 +59,7 @@ class AttendanceController extends Controller
         }
 
         try {
-            return DB::transaction(function () use ($validated, $attendanceStatus): JsonResponse {
+            return DB::transaction(function () use ($validated, $attendanceStatus, $distanceMeters): JsonResponse {
                 $attendanceStatus->evaluateFinalStatuses();
                 $identifier = trim($validated['participantIdentifier']);
                 $participant = Participant::query()
@@ -64,6 +72,11 @@ class AttendanceController extends Controller
                 }
 
                 $now = Carbon::now(self::TIME_ZONE);
+                $startDate = $participant->start_date ? Carbon::parse($participant->start_date)->toDateString() : null;
+                $endDate = $participant->end_date ? Carbon::parse($participant->end_date)->toDateString() : null;
+                if (($startDate && $now->toDateString() < $startDate) || ($endDate && $now->toDateString() > $endDate)) {
+                    return $this->problem('outside-internship-period', 'Absensi hanya tersedia selama periode magang peserta.', 422);
+                }
                 $weekday = $now->dayOfWeekIso;
                 if ($weekday >= 6) {
                     return $this->problem('non-working-day', 'Absensi tidak tersedia pada akhir pekan.', 422);
@@ -113,7 +126,7 @@ class AttendanceController extends Controller
                     'type' => $scanType,
                     'status' => $status,
                     'source' => 'qr',
-                    'distanceMeters' => (int) ceil((float) $validated['distanceMeters']),
+                    'distanceMeters' => (int) ceil($distanceMeters),
                     'workMinutes' => $workMinutes,
                 ];
                 $record['participantIdentifier'] = $participantData['participantCode'] ?? $participant->id;
@@ -140,6 +153,16 @@ class AttendanceController extends Controller
                     'distance_meters' => $record['distanceMeters'],
                     'work_minutes' => $record['workMinutes'],
                     'data' => $record,
+                ]);
+
+                $actor = request()->user();
+                SecurityAuditEvent::record([
+                    'actor_user_id' => $actor?->id,
+                    'event' => 'attendance.recorded',
+                    'subject_type' => 'participant',
+                    'subject_id' => (string) $participant->id,
+                    'ip_address' => request()->ip(),
+                    'user_agent' => mb_substr((string) request()->userAgent(), 0, 500),
                 ]);
 
                 $attendanceStatus->evaluateFinalStatuses();
@@ -197,5 +220,18 @@ class AttendanceController extends Controller
     private function problem(string $reason, string $message, int $status): JsonResponse
     {
         return response()->json(compact('reason', 'message'), $status);
+    }
+
+    private function distanceFromOffice(float $latitude, float $longitude): float
+    {
+        $earthRadius = 6_371_000;
+        $latitudeDelta = deg2rad($latitude - self::OFFICE_LATITUDE);
+        $longitudeDelta = deg2rad($longitude - self::OFFICE_LONGITUDE);
+        $officeLatitude = deg2rad(self::OFFICE_LATITUDE);
+        $candidateLatitude = deg2rad($latitude);
+        $haversine = sin($latitudeDelta / 2) ** 2
+            + cos($officeLatitude) * cos($candidateLatitude) * sin($longitudeDelta / 2) ** 2;
+
+        return 2 * $earthRadius * asin(min(1, sqrt($haversine)));
     }
 }

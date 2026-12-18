@@ -30,13 +30,29 @@ Project sudah memiliki fitur utama:
 
 ## Storage
 
-Saat ini menggunakan:
-
-localStorage / browser
-
-Tidak menggunakan Supabase/database.
+Data bisnis aktif menggunakan MySQL pintar_db melalui Laravel API. Browser hanya menyimpan preferensi tertentu; bukan sumber data bisnis.
 
 ---
+
+# Database verification update — 2026-12-17
+
+Data bisnis aktif menggunakan MySQL `pintar_db` melalui Laravel API. Runtime memakai `pintar_runtime@127.0.0.1` dengan hak CRUD terbatas. Seluruh 10 migration berstatus `Ran` dan audit trail tersedia.
+
+Login root tanpa password ditolak (`ERROR 1045`), backup berhasil setelah perubahan password root, frontend build/lint lulus, dan backend lulus 22 test/124 assertion.
+
+# Phase 2 update — 2026-12-17
+
+Ubah password dan lupa/reset password sudah tersedia pada Laravel API dan UI participant. Password baru divalidasi minimum 8/common-password, sesi perangkat lain dihentikan, rate limit aktif, reset memakai broker/token sekali pakai, dan aktivitas dicatat tanpa password/token. Verifikasi terbaru: backend 24 test/139 assertion, frontend 24 test, lint, dan build lulus.
+
+Email verification, MFA admin, server-side GPS, upload hardening, browser E2E, concurrency test, dan deployment production belum selesai.
+
+## Phase 2B update — 2026-12-17
+
+Email verification, TOTP MFA admin, server-side Haversine GPS validation, internship-period attendance validation, and decoded MIME/size checks for Base64 uploads are implemented. Backend verification is 27 tests/163 assertions; frontend 24 tests, lint, and build pass.
+
+Migration 000004 adds encrypted MFA fields but is still pending on the active database and must be run through the approved administrator migration process. Physical GPS/camera, SMTP delivery, browser E2E, concurrency, and production deployment remain open.
+
+Admin Panel now includes MFA status, QR enrollment, OTP confirmation, and one-time recovery-code display. Latest pre-migration backup: D:\pintar-backups\pintar_db-20261217-234156.sql.
 
 # PERFORMANCE
 
@@ -336,9 +352,24 @@ Correction � the Admin login panel explains that credentials are local demo cr
 - Laravel defaults to MySQL. SQLite is configured only by `phpunit.xml` as `:memory:`. Bootstrap is read-only and no longer accepts browser data. Participant/admin/attendance/leave APIs use Laravel session and role access; leave requests are in MySQL. Browser business data is kept in session memory, not localStorage. Notification preferences remain browser-local.
 - Initial administrator command is `php artisan pintar:admin`; it validates strong interactive password input, hashes it, refuses duplicate email, and creates no default account. The command was not run against the application database; no admin credentials were supplied.
 - Verification: `npm test` 22/22; `npm run lint` passed; `npm run build` passed; `php artisan test --compact` 17 tests / 91 assertions using PHP 8.4.28; Composer non-dev platform check passed; migrations all `Ran`; API health and anonymous bootstrap passed; CORS `PATCH` preflight passed; backup script produced a timestamped, ACL-restricted SQL snapshot outside the repo/datadir; `git diff --check` passed. Vite stopped during final recheck and the attempt to relaunch it was rejected by command policy; Laravel API and MySQL remain running.
-- Remaining: root MySQL account has its initialization-time empty password; a password change attempt was rejected by the command policy and remains undone. MySQL is loopback-only. Full restore test needs a separate isolated MySQL instance and was not run. Production blockers include open unverified registration, static QR/GPS trust, retention/audit, and deployment controls.
+- Remaining: browser E2E, MySQL concurrency, physical GPS/camera, SMTP production, and multi-viewport visual review remain open. MySQL is loopback-only and server-side GPS cannot prove physical location against fake GPS.
+
+## Phase 3 current status — 2026-12-17
+
+The user confirmed MFA migration completion. Local verification confirms 11/11 migrations Ran, MFA columns exist, runtime is pintar_runtime on pintar_db, and post-migration backup succeeded. Backend is 27 tests/165 assertions; frontend is 24 tests with lint/build passing.
 
 ## QA dan stabilisasi menyeluruh — 2026-12-17 (status terbaru)
+
+## Security hardening follow-up — 2026-12-17
+
+- Registrasi mandiri tetap langsung aktif tanpa approval/pending; role selalu participant. Email case-insensitive dinormalisasi; duplikasi ditolak dengan unique DB sebagai backstop. Rate limit, hashing, minimum 8, dan common-password block tetap berlaku.
+- Peserta tidak dapat mengubah ID/kode peserta atau menyisipkan role/user link pada update. Field divisi/periode masih dapat diedit mengikuti alur saat ini; sumber resmi/kelayakan peserta belum terintegrasi.
+- Session cookie Secure default aktif saat APP_ENV=production.
+- Task Scheduler Windows `PINTAR-MySQL-Backup` terpasang harian pukul 22.00 untuk akun interaktif terbatas; test run sukses, LastTaskResult=0, dump ACL-restricted dibuat. Retensi/prune belum dikonfigurasi.
+- Source model/migration audit event ditambahkan dan migration sudah `Ran` memakai root hanya pada proses migration. Runtime user tetap tidak diberi DDL privilege; audit write teknis berhasil. Root masih menerima password kosong melalui TCP loopback dan perlu diamankan manual. Snapshot pra-migration: `D:\pintar-backups\pintar_db-20261217-140535.sql`.
+- Verifikasi: backend 22 tests/123 assertions, frontend 24 tests, lint/build, npm audit 0 vulnerabilities, Composer audit no advisories. Test Laravel memakai SQLite memory.
+- Aktif database ketika diverifikasi: `pintar_db`, MySQL 8.4.3, 2 users, 1 participant, 0 attendance. Tidak ada pengujian yang mengubah record aktif.
+- Production blockers: root password, identity/email verification, QR/GPS spoofing, MFA/recovery, browser E2E/concurrency/load, policy foto/retensi, production HTTPS/CORS/debug.
 
 - Kondisi aktual mengoreksi catatan sebelumnya: database aktif `pintar_db` memiliki 1 akun admin, 0 peserta, 0 absensi, 0 izin, dan 9 migration; terdapat 25 baris sesi. Probe GET anonim selama QA menambah 18 sesi melalui middleware web; tidak ada akun/data peserta/absensi/izin uji yang ditambahkan dan sesi tersebut tidak dihapus.
 - Satu MySQL Laragon 8.4.3 aktif pada datadir baru `D:\laragon\data\mysql-8.4`, loopback port 3306. PHP 8.4.28, Laravel 13.48.0, Node 24.14.1, npm 11.11.0, Vite 8.4.4. Machine PATH masih menemukan PHP/MySQL lama; proses aplikasi menggunakan instalasi baru.
@@ -346,4 +377,12 @@ Correction � the Admin login panel explains that credentials are local demo cr
 - Dependency keamanan diperbarui dalam batas versi proyek: Laravel 13.45.0 → 13.48.0, Vite 8.2.2 → 8.4.4, plus transitive package patches. npm audit: 0 vulnerability. Composer audit tidak menampilkan advisory setelah update, tetapi Packagist timeout membuat metadata hasil audit perlu diverifikasi ulang.
 - Backup terbaru `D:\pintar-backups\pintar_db-20261217-100440.sql` (17,371 bytes) berhasil dipulihkan pada instance MySQL uji terpisah. Verifikasi: 12 tabel InnoDB, 9 migration, foreign-key checks aktif, counts match. Instance uji telah berhenti dan port 33317 tertutup; datadir sementara tetap ada karena penghapusan ditolak kebijakan tool.
 - Verifikasi: `npm test` 24/24, `npm run lint` pass, `npm run build` pass pada Vite 8.4.4, Laravel 19 tes / 111 assertions pada SQLite in-memory, migration status 9/9 Ran, MySQL/API health 200, Vite 200, guest private API 401, `git diff --check` pass.
-- Temuan publik: root MySQL masih bisa login tanpa password (loopback saja); registrasi belum diverifikasi; QR statis dan jarak GPS berasal dari client; admin MFA, reset/ubah password, dan audit actor belum ada; batas field edit profil peserta perlu persetujuan; APP_DEBUG development aktif; endpoint admin mengembalikan list data tanpa pagination; GET anonim membuat session database; belum ada browser E2E runner, load test, atau backup otomatis.
+- Temuan publik dari QA sebelumnya (lihat hardening follow-up untuk update): status password root belum dipastikan (login kosong ditolak); registrasi belum memverifikasi peserta resmi; QR statis dan GPS client dapat dimanipulasi; MFA dan pemulihan akun belum ada; audit table migration pending tetapi fallback log aktif; field divisi/periode masih editable; APP_DEBUG development aktif; endpoint list belum dipaginasi; guest GET membuat session; belum ada browser E2E, load test, atau backup otomatis.
+
+
+# Phase 4A update — 2026-12-18
+
+Persiapan deployment cloud (Vercel Hobby + Render Free Docker + Aiven PostgreSQL + PWA):
+- Backend: `backend/Dockerfile`, `backend/docker-entrypoint.sh`, `backend/.dockerignore`, `backend/.env.render.example`, `trustProxies(at: '*')` di `backend/bootstrap/app.php`, `sslrootcert` di `backend/config/database.php`, serta `BrevoApiTransport` (`MAIL_MAILER=brevo`) untuk pengiriman email via HTTPS API.
+- Frontend & Vercel: `vercel.json` (same-origin `/api/*` proxy + SPA fallback), PWA (`public/manifest.webmanifest`, `public/sw.js`, `pwa-192x192.png`, `pwa-512x512.png`, `apple-touch-icon.png`, meta tags di `index.html`, registrasi SW di `src/main.jsx`).
+- Database operasional lokal `pintar_db` dan `.env` tidak diubah.

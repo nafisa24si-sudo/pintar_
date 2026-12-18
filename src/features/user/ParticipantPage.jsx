@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Activity, ArrowLeft, Award, CalendarDays, CheckCircle2, ClipboardList, Clock3, FileText, IdCard, LogIn, LogOut, UserRound } from 'lucide-react'
+import { Activity, ArrowLeft, Award, CheckCircle2, ClipboardList, Clock3, FileText, IdCard, LogIn, LogOut, UserRound } from 'lucide-react'
 import { IdCardPage } from '../../components/IdCardPage'
 import { CertificatePage } from '../../components/CertificatePage'
 import { AttendanceReminder } from '../../components/AttendanceReminder'
@@ -11,9 +11,10 @@ import {
   getParticipantIdentifier,
 } from '../../components/attendanceUtils'
 import { ATTENDANCE_OFFICE } from '../../components/attendanceLocationUtils'
-import { getAttendanceRecords, getLeaveRequests, submitLeaveRequest as submitLeaveRequestApi } from '../../services/pintarApi'
+import { changePassword, getAttendanceRecords, getLeaveRequests, submitLeaveRequest as submitLeaveRequestApi } from '../../services/pintarApi'
+import { computeParticipantStats, getLatestLeaveRequest, getRecentAttendance } from './participantDashboardUtils'
 
-const fieldClass = 'mt-1.5 w-full rounded-xl border border-[#dce4eb] bg-[#f9fbfc] px-3 py-3 text-sm text-[#20354a] outline-none focus:border-[#4f7dab] focus:ring-4 focus:ring-[#659fd8]/20'
+const fieldClass = 'mt-1.5 w-full rounded-xl border border-[#dce4eb] bg-[#f9fbfc] px-3 py-3 text-base text-[#20354a] outline-none focus:border-[#4f7dab] focus:ring-4 focus:ring-[#659fd8]/20 sm:text-sm'
 
 function formatClock(value) {
   const date = new Date(value)
@@ -74,6 +75,8 @@ export function ParticipantPage({ participant, participantId, onLogout }) {
   const [selectedDay, setSelectedDay] = useState(() => formatLocalDate(new Date()))
   const [records, setRecords] = useState([])
   const [requests, setRequests] = useState([])
+  const [dashboardLoading, setDashboardLoading] = useState(true)
+  const [dashboardError, setDashboardError] = useState('')
   const [clock, setClock] = useState(() => new Date())
   const [leaveType, setLeaveType] = useState('izin')
   const [startDate, setStartDate] = useState(formatLocalDate(new Date()))
@@ -82,6 +85,36 @@ export function ParticipantPage({ participant, participantId, onLogout }) {
   const [evidence, setEvidence] = useState('')
   const [feedback, setFeedback] = useState('')
   const [successNotice, setSuccessNotice] = useState('')
+  const [currentPassword, setCurrentPassword] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [newPasswordConfirmation, setNewPasswordConfirmation] = useState('')
+  const [passwordFeedback, setPasswordFeedback] = useState('')
+  const [passwordBusy, setPasswordBusy] = useState(false)
+
+  const submitPasswordChange = async (event) => {
+    event.preventDefault()
+    setPasswordFeedback('')
+    if (newPassword.length < 8) {
+      setPasswordFeedback('Kata sandi minimal 8 karakter.')
+      return
+    }
+    if (newPassword !== newPasswordConfirmation) {
+      setPasswordFeedback('Konfirmasi kata sandi tidak sama.')
+      return
+    }
+    setPasswordBusy(true)
+    try {
+      const result = await changePassword({ currentPassword, password: newPassword, passwordConfirmation: newPasswordConfirmation })
+      setPasswordFeedback(result.message)
+      setCurrentPassword('')
+      setNewPassword('')
+      setNewPasswordConfirmation('')
+    } catch (error) {
+      setPasswordFeedback(error instanceof Error ? error.message : 'Kata sandi gagal diubah.')
+    } finally {
+      setPasswordBusy(false)
+    }
+  }
 
   useEffect(() => {
     let cancelled = false
@@ -96,8 +129,14 @@ export function ParticipantPage({ participant, participantId, onLogout }) {
       if (cancelled) return
       setRecords(attendance.records)
       setRequests(leave.requests)
+      setDashboardError('')
     }).catch(() => {
-      if (!cancelled) setAttendanceFeedback({ kind: 'error', text: 'Data absensi atau izin gagal dimuat dari server.' })
+      if (!cancelled) {
+        setDashboardError('Data dashboard gagal dimuat dari server. Periksa koneksi lalu coba lagi.')
+        setAttendanceFeedback({ kind: 'error', text: 'Data absensi atau izin gagal dimuat dari server.' })
+      }
+    }).finally(() => {
+      if (!cancelled) setDashboardLoading(false)
     })
     window.addEventListener('pintar-attendance-updated', refresh)
     window.addEventListener('storage', refresh)
@@ -237,6 +276,23 @@ export function ParticipantPage({ participant, participantId, onLogout }) {
     .filter((value) => value !== '-')
     .join(' – ') || 'Periode belum tersedia'
 
+  const dashboardStats = useMemo(
+    () => computeParticipantStats({ participant, records, requests, now: clock }),
+    [participant, records, requests, clock],
+  )
+  const recentAttendance = useMemo(
+    () => getRecentAttendance(records, participant, 5),
+    [records, participant],
+  )
+  const latestLeaveRequest = useMemo(
+    () => getLatestLeaveRequest(requests, participant),
+    [requests, participant],
+  )
+  const todayFormatted = useMemo(
+    () => new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' }).format(clock),
+    [clock],
+  )
+
   if (!participant?.id || participant.id !== participantId) {
     return (
       <div className="participant-portal participant-portal-shell min-h-screen">
@@ -298,8 +354,20 @@ export function ParticipantPage({ participant, participantId, onLogout }) {
     }[tab])
   }
 
+  const retryDashboardLoad = () => {
+    setDashboardLoading(true)
+    setDashboardError('')
+    Promise.all([getAttendanceRecords(), getLeaveRequests()])
+      .then(([attendance, leave]) => {
+        setRecords(attendance.records)
+        setRequests(leave.requests)
+      })
+      .catch(() => setDashboardError('Data dashboard masih gagal dimuat. Server mungkin sedang memulai ulang, silakan coba lagi.'))
+      .finally(() => setDashboardLoading(false))
+  }
+
   return (
-    <div className="participant-portal participant-portal-shell min-h-screen pb-24">
+    <div className="participant-portal participant-portal-shell min-h-screen min-h-[100dvh] pb-[calc(5.5rem+env(safe-area-inset-bottom))]">
       {successNotice && (
         <div className="fixed left-1/2 top-5 z-50 flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 items-start gap-3 rounded-2xl border border-[#b9ddc7] bg-white/95 px-4 py-3.5 text-[#276344] shadow-[0_16px_40px_rgba(27,65,96,0.18)] backdrop-blur-md" role="status">
           <CheckCircle2 className="mt-0.5 shrink-0" size={20} />
@@ -391,39 +459,148 @@ export function ParticipantPage({ participant, participantId, onLogout }) {
               </div>
             </section>
 
-            <nav aria-label="Menu cepat peserta" className="grid grid-cols-3 gap-3 sm:gap-5">
+            {dashboardError && (
+              <div className="flex flex-col justify-between gap-3 rounded-2xl border border-[#f2c7bd] bg-[#fff1ed] p-4 text-sm text-[#a74636] sm:flex-row sm:items-center" role="alert">
+                <p className="font-semibold">{dashboardError}</p>
+                <button className="min-h-10 shrink-0 rounded-xl bg-[#a74636] px-4 text-xs font-bold text-white transition hover:bg-[#8d382a]" onClick={retryDashboardLoad} type="button">Coba Lagi</button>
+              </div>
+            )}
+
+            <section className="rounded-2xl border border-[#dfe3e7] bg-white p-5 shadow-sm sm:p-6">
+              <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#497aa2]">Portal Peserta · {todayFormatted}</p>
+                  <h1 className="mt-1.5 text-xl font-extrabold tracking-[-0.03em] text-[#183b5b] sm:text-2xl">Selamat datang, {participant?.name || 'Peserta'}!</h1>
+                  <p className="mt-1 text-sm text-[#64748b]">Pantau informasi dan aktivitas magang Anda dalam satu halaman.</p>
+                </div>
+                <span className="inline-flex w-fit items-center gap-2 rounded-full border border-[#d6e4f0] bg-[#eff6ff] px-3.5 py-1.5 text-xs font-bold text-[#16466b]">
+                  <span className="h-2 w-2 rounded-full bg-[#22c55e]" /> {dashboardStats.progress.label}
+                </span>
+              </div>
+            </section>
+
+            {dashboardLoading ? (
+              <div aria-busy="true" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {[0, 1, 2, 3].map((item) => (
+                  <div className="h-28 animate-pulse rounded-2xl border border-[#dfe3e7] bg-white/80 p-5" key={item} />
+                ))}
+              </div>
+            ) : (
+              <section aria-label="Statistik ringkas peserta" className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+                {[
+                  { label: 'Total Hadir', value: dashboardStats.totalHadir, unit: 'hari', icon: CheckCircle2, tone: 'bg-[#ecfdf5] text-[#047857]' },
+                  { label: 'Total Izin', value: dashboardStats.totalIzin, unit: 'pengajuan', icon: FileText, tone: 'bg-[#fff7ed] text-[#c2410c]' },
+                  { label: 'Total Sakit', value: dashboardStats.totalSakit, unit: 'pengajuan', icon: Activity, tone: 'bg-[#fef2f2] text-[#b91c1c]' },
+                  { label: 'Sisa Masa Magang', value: dashboardStats.remainingDays === null ? '-' : dashboardStats.remainingDays, unit: dashboardStats.remainingDays === null ? 'belum tersedia' : 'hari kalender', icon: Clock3, tone: 'bg-[#eff6ff] text-[#1d4ed8]' },
+                ].map(({ label, value, unit, icon: Icon, tone }) => (
+                  <div className="rounded-2xl border border-[#dfe3e7] bg-white p-4 shadow-sm sm:p-5" key={label}>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-[#526779]">{label}</span>
+                      <span className={`grid h-9 w-9 place-items-center rounded-xl ${tone}`}><Icon size={17} /></span>
+                    </div>
+                    <p className="mt-3 text-2xl font-extrabold tracking-[-0.03em] text-[#183b5b] sm:text-3xl">{value}</p>
+                    <p className="mt-0.5 text-[11px] font-medium text-[#718293]">{unit}</p>
+                  </div>
+                ))}
+              </section>
+            )}
+
+            <section className="rounded-2xl border border-[#dfe3e7] bg-white p-5 shadow-sm sm:p-6">
+              <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#497aa2]">Informasi Magang</p>
+                  <h2 className="mt-1 text-lg font-extrabold text-[#183b5b]">PT Pelabuhan Indonesia (Persero) Regional 1 Dumai</h2>
+                </div>
+                <span className="w-fit rounded-full bg-[#eff4fa] px-3 py-1 text-xs font-bold text-[#16466b]">Progress {dashboardStats.progress.percent}%</span>
+              </div>
+              <div className="mt-4 grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
+                <div className="rounded-xl bg-[#f8fafc] p-3">
+                  <p className="text-[11px] font-bold uppercase text-[#718293]">Bagian / Divisi</p>
+                  <p className="mt-1 font-bold text-[#183b5b]">{participant?.division || '-'}</p>
+                </div>
+                <div className="rounded-xl bg-[#f8fafc] p-3">
+                  <p className="text-[11px] font-bold uppercase text-[#718293]">Institusi</p>
+                  <p className="mt-1 font-bold text-[#183b5b]">{participant?.institution || '-'}</p>
+                </div>
+                <div className="rounded-xl bg-[#f8fafc] p-3">
+                  <p className="text-[11px] font-bold uppercase text-[#718293]">Nomor Peserta</p>
+                  <p className="mt-1 font-bold text-[#183b5b]">{participant?.participantCode || participant?.id || '-'}</p>
+                </div>
+                <div className="rounded-xl bg-[#f8fafc] p-3">
+                  <p className="text-[11px] font-bold uppercase text-[#718293]">Periode Magang</p>
+                  <p className="mt-1 font-bold text-[#183b5b]">{participant?.startDate && participant?.endDate ? `${formatDate(participant.startDate)} – ${formatDate(participant.endDate)}` : '-'}</p>
+                </div>
+              </div>
+              <div className="mt-4">
+                <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#e2e8f0]">
+                  <div className="h-full rounded-full bg-[#16466b] transition-all duration-500" style={{ width: `${dashboardStats.progress.percent}%` }} />
+                </div>
+                <p className="mt-2 text-xs text-[#64748b]">Progress menunjukkan periode magang yang telah berjalan, bukan persentase kehadiran atau penilaian kinerja.</p>
+              </div>
+            </section>
+
+            <nav aria-label="Akses cepat peserta" className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:grid-cols-4 sm:gap-4">
               {[
-                { id: 'history', label: 'Riwayat', icon: ClipboardList, color: 'bg-[#e4f1fb] text-[#2690d3] ring-[#b5d8ef]' },
-                { id: 'leave', label: 'Buat Izin', icon: FileText, color: 'bg-[#fff2df] text-[#e59712] ring-[#f1d29c]' },
-                { id: 'leave-history', label: 'Riwayat Izin', icon: CalendarDays, color: 'bg-[#f3e8f5] text-[#963da7] ring-[#d8b8df]' },
-              ].map(({ id, label, icon: Icon, color }) => (
-                <button className="flex flex-col items-center gap-2 text-center" key={id} onClick={() => setActivePanel(id)} type="button">
-                  <span className={`participant-glass-icon grid h-[76px] w-[76px] place-items-center rounded-[22px] ring-1 sm:h-[88px] sm:w-[88px] ${color}`}><Icon size={30} strokeWidth={2.2} /></span>
-                  <span className="text-xs font-extrabold text-[#30343a] sm:text-sm">{label}</span>
+                { label: 'ID Card Digital', icon: IdCard, onClick: () => selectTab('id-card'), tone: 'bg-[#eff6ff] text-[#16466b]' },
+                { label: 'Riwayat Kehadiran', icon: ClipboardList, onClick: () => setActivePanel('history'), tone: 'bg-[#ecfdf5] text-[#047857]' },
+                { label: 'Ajukan Izin / Sakit', icon: FileText, onClick: () => setActivePanel('leave'), tone: 'bg-[#fff7ed] text-[#c2410c]' },
+                { label: 'Profil Saya', icon: UserRound, onClick: () => selectTab('profil'), tone: 'bg-[#f1f5f9] text-[#334155]' },
+              ].map(({ label, icon: Icon, onClick, tone }) => (
+                <button className="flex min-h-14 items-center gap-3 rounded-2xl border border-[#dfe3e7] bg-white p-3.5 text-left shadow-sm transition hover:border-[#b8ccdd] hover:bg-[#f8fafc]" key={label} onClick={onClick} type="button">
+                  <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${tone}`}><Icon size={18} /></span>
+                  <span className="text-xs font-extrabold text-[#183b5b] sm:text-sm">{label}</span>
                 </button>
               ))}
             </nav>
 
-            <section>
-              <SectionTitle eyebrow="" title="Profil Perusahaan" />
-              <article className="relative flex h-48 items-end overflow-hidden rounded-[24px] bg-cover bg-center p-5 text-white sm:h-60 sm:p-7" style={{ backgroundImage: "linear-gradient(0deg, rgba(14, 53, 105, .82), rgba(14, 53, 105, .04) 72%), url('/pelindo-port-background.webp')" }}>
-                <div>
-                  <p className="text-xs font-semibold text-white/80">Pelindo</p>
-                  <h3 className="mt-1 text-xl font-extrabold sm:text-2xl">Pelindo Regional 1 Dumai</h3>
+            <div className="grid gap-5 lg:grid-cols-[1.35fr_0.65fr]">
+              <section className="rounded-2xl border border-[#dfe3e7] bg-white p-5 shadow-sm sm:p-6">
+                <div className="mb-4 flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#497aa2]">Aktivitas</p>
+                    <h2 className="mt-0.5 text-lg font-extrabold text-[#183b5b]">Riwayat Kehadiran Terbaru</h2>
+                  </div>
+                  <button className="min-h-10 rounded-full border border-[#dfe3e7] px-3.5 text-xs font-bold text-[#16466b] transition hover:bg-[#f3f7fa]" onClick={() => setActivePanel('history')} type="button">Lihat Semua</button>
                 </div>
-              </article>
-            </section>
+                {recentAttendance.length ? (
+                  <div className="divide-y divide-[#eef2f6]">
+                    {recentAttendance.map((item) => (
+                      <div className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm" key={item.date}>
+                        <div>
+                          <p className="font-bold text-[#183b5b]">{formatDate(item.date)}</p>
+                          <p className="text-xs text-[#64748b]">Masuk: {item.checkInAt ? formatClock(item.checkInAt) : '-'} · Pulang: {item.checkOutAt ? formatClock(item.checkOutAt) : '-'}</p>
+                        </div>
+                        {item.status && <span className="rounded-full bg-[#eff4fa] px-2.5 py-1 text-[11px] font-bold text-[#16466b]">{statusLabel(item.status)}</span>}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="rounded-xl border border-dashed border-[#dce4eb] bg-[#f8fafc] p-4 text-center text-sm text-[#64748b]">Belum ada catatan kehadiran.</p>
+                )}
+              </section>
 
-            <section>
-              <SectionTitle eyebrow="" title="Panduan Magang" />
-              <div className="participant-glass-surface flex items-center justify-between gap-4 rounded-2xl border border-[#dfe3e7] bg-white p-4 shadow-sm sm:p-5">
-                <div>
-                  <h3 className="text-sm font-extrabold text-[#27445d]">ID Card &amp; QR Absensi</h3>
-                  <p className="mt-1 text-xs leading-5 text-[#718293]">Buka ID Card digital untuk mengakses QR absensi dan gunakan riwayat untuk memantau kehadiran.</p>
+              <section className="rounded-2xl border border-[#dfe3e7] bg-white p-5 shadow-sm sm:p-6">
+                <div className="mb-4 flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#497aa2]">Pengajuan</p>
+                    <h2 className="mt-0.5 text-lg font-extrabold text-[#183b5b]">Izin &amp; Sakit Terbaru</h2>
+                  </div>
+                  <button className="min-h-10 rounded-full border border-[#dfe3e7] px-3 text-xs font-bold text-[#16466b] transition hover:bg-[#f3f7fa]" onClick={() => setActivePanel('leave-history')} type="button">Detail</button>
                 </div>
-                <button aria-label="Buka ID Card" className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#e8f1f8] text-[#24567f]" onClick={() => selectTab('id-card')} type="button"><IdCard size={20} /></button>
-              </div>
-            </section>
+                {latestLeaveRequest ? (
+                  <div className="rounded-xl border border-[#e2e8f0] bg-[#f8fafc] p-4 text-sm">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-extrabold capitalize text-[#183b5b]">{latestLeaveRequest.type || 'Izin'}</span>
+                      <span className="rounded-full bg-[#eff4fa] px-2.5 py-0.5 text-[11px] font-bold capitalize text-[#16466b]">{latestLeaveRequest.status || 'pending'}</span>
+                    </div>
+                    <p className="mt-2 text-xs font-semibold text-[#526779]">{latestLeaveRequest.date ? formatDate(latestLeaveRequest.date) : '-'}</p>
+                    {latestLeaveRequest.reason && <p className="mt-1.5 line-clamp-2 text-xs text-[#64748b]">{latestLeaveRequest.reason}</p>}
+                  </div>
+                ) : (
+                  <p className="rounded-xl border border-dashed border-[#dce4eb] bg-[#f8fafc] p-4 text-center text-sm text-[#64748b]">Belum ada pengajuan izin atau sakit.</p>
+                )}
+              </section>
+            </div>
           </div>
         )}
 
@@ -677,6 +854,19 @@ export function ParticipantPage({ participant, participantId, onLogout }) {
               <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#e8f1f8] text-[#2c5e85]"><Award size={20} /></span>
               <span><strong className="block text-sm text-[#27445d]">Sertifikat Magang</strong><span className="mt-1 block text-xs text-[#82909c]">Lihat status dan dokumen sertifikat kamu.</span></span>
             </button>
+            <form className="participant-glass-surface mb-4 space-y-4 rounded-2xl border border-[#dce5ec] bg-white p-5 shadow-sm" onSubmit={submitPasswordChange}>
+              <div>
+                <h3 className="text-base font-extrabold text-[#27445d]">Keamanan akun</h3>
+                <p className="mt-1 text-xs leading-5 text-[#718293]">Gunakan kata sandi baru minimal 8 karakter. Sesi perangkat lain akan dihentikan setelah berhasil.</p>
+              </div>
+              <label className="block text-sm font-bold text-[#405a70]">Kata sandi saat ini<input className={fieldClass} onChange={(event) => setCurrentPassword(event.target.value)} required type="password" value={currentPassword} /></label>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="block text-sm font-bold text-[#405a70]">Kata sandi baru<input className={fieldClass} minLength={8} onChange={(event) => setNewPassword(event.target.value)} required type="password" value={newPassword} /></label>
+                <label className="block text-sm font-bold text-[#405a70]">Ulangi kata sandi baru<input className={fieldClass} minLength={8} onChange={(event) => setNewPasswordConfirmation(event.target.value)} required type="password" value={newPasswordConfirmation} /></label>
+              </div>
+              {passwordFeedback && <p className="rounded-xl bg-[#edf5fa] px-3 py-2.5 text-sm font-semibold text-[#2c5e85]" role="status">{passwordFeedback}</p>}
+              <button className="rounded-xl bg-[#173f64] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#24567f]" disabled={passwordBusy} type="submit">{passwordBusy ? 'Menyimpan...' : 'Ubah kata sandi'}</button>
+            </form>
             <div className="participant-glass-surface overflow-hidden rounded-2xl border border-[#dce5ec] bg-white shadow-sm">
               <div className="flex items-center gap-4 bg-[#eaf2f8] p-5">
                 {participant.photo ? <img alt={`Foto ${participant.name}`} className="h-16 w-16 rounded-2xl object-cover" height={64} src={participant.photo} width={64} /> : <span className="grid h-16 w-16 place-items-center rounded-2xl bg-white text-[#2c5e85]"><UserRound size={28} /></span>}
@@ -708,7 +898,7 @@ export function ParticipantPage({ participant, participantId, onLogout }) {
             ['id-card', 'ID Card', IdCard],
             ['profil', 'Profil', UserRound],
           ].map(([tab, label, Icon]) => (
-            <button aria-current={activeTab === tab ? 'page' : undefined} className={`flex flex-col items-center gap-1 rounded-xl py-1.5 text-[11px] font-bold ${activeTab === tab ? 'text-[#24567f]' : 'text-[#84919b]'}`} key={tab} onClick={() => selectTab(tab)} type="button"><Icon size={19} />{label}</button>
+            <button aria-current={activeTab === tab ? 'page' : undefined} className={`flex min-h-11 min-w-11 flex-col items-center justify-center gap-1 rounded-xl px-2 py-1.5 text-[11px] font-bold ${activeTab === tab ? 'text-[#24567f]' : 'text-[#84919b]'}`} key={tab} onClick={() => selectTab(tab)} type="button"><Icon size={19} />{label}</button>
           ))}
         </div>
       </nav>
