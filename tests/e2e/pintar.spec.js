@@ -22,7 +22,7 @@ test.describe('PINTAR browser smoke and visual regression', () => {
 
   test('landing page renders without horizontal overflow', async ({ page }) => {
     await page.goto('/')
-    await expect(page.getByRole('heading', { name: /Pendataan peserta magang, lebih tertata/i })).toBeVisible()
+    await expect(page.getByRole('heading', { name: /Administrasi magang, lebih mudah dan tertata/i })).toBeVisible()
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)
     expect(overflow).toBe(false)
   })
@@ -43,7 +43,7 @@ test.describe('PINTAR browser smoke and visual regression', () => {
 
   test('captures landing visual artifact', async ({ page }, testInfo) => {
     await page.goto('/')
-    await expect(page.getByRole('heading', { name: /Pendataan peserta magang, lebih tertata/i })).toBeVisible()
+    await expect(page.getByRole('heading', { name: /Administrasi magang, lebih mudah dan tertata/i })).toBeVisible()
     await page.screenshot({
       path: testInfo.outputPath('landing-' + testInfo.project.name + '.png'),
       fullPage: true,

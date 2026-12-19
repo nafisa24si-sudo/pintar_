@@ -15,7 +15,7 @@ class LeaveRequest extends Model
 
     protected $fillable = [
         'id', 'participant_id', 'type', 'date', 'end_date', 'reason', 'evidence',
-        'status', 'submitted_at', 'reviewed_at', 'review_note',
+        'status', 'submitted_at', 'reviewed_at', 'review_note', 'planned_departure_time', 'admin_note', 'reviewed_by_user_id',
     ];
 
     protected function casts(): array

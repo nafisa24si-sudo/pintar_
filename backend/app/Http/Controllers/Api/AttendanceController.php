@@ -72,6 +72,7 @@ class AttendanceController extends Controller
                 }
 
                 $now = Carbon::now(self::TIME_ZONE);
+                $date = $now->toDateString();
                 $startDate = $participant->start_date ? Carbon::parse($participant->start_date)->toDateString() : null;
                 $endDate = $participant->end_date ? Carbon::parse($participant->end_date)->toDateString() : null;
                 if (($startDate && $now->toDateString() < $startDate) || ($endDate && $now->toDateString() > $endDate)) {
@@ -85,7 +86,7 @@ class AttendanceController extends Controller
                 $isFriday = $weekday === 5;
                 $checkInBoundary = $isFriday ? '07:30:00' : '07:45:00';
                 $checkOutBoundary = $isFriday ? '16:30:00' : '17:03:00';
-                $today = $now->toDateString();
+                $today = $date;
                 $records = AttendanceRecord::query()
                     ->where('participant_id', $participant->id)
                     ->where('date', $today)
@@ -100,12 +101,23 @@ class AttendanceController extends Controller
                 }
 
                 $scanType = $checkIn ? 'check-out' : 'check-in';
+                $approvedEarlyLeaveRequest = null;
                 if ($scanType === 'check-out' && $now->format('H:i:s') < $checkOutBoundary) {
-                    return $this->problem(
-                        'checkout-not-open',
-                        "Absensi pulang baru tersedia setelah pukul ".substr($checkOutBoundary, 0, 5).' WIB.',
-                        422,
-                    );
+                    $approvedEarlyLeaveRequest = \App\Models\LeaveRequest::query()
+                        ->where('participant_id', $participant->id)
+                        ->where('type', 'early_leave')
+                        ->where('status', 'approved')
+                        ->where('date', '<=', $date)
+                        ->where('end_date', '>=', $date)
+                        ->orderByDesc('reviewed_at')
+                        ->first();
+                    if (! $approvedEarlyLeaveRequest) {
+                        return $this->problem(
+                            'checkout-not-open',
+                            "Absensi pulang baru tersedia setelah pukul ".substr($checkOutBoundary, 0, 5).' WIB.',
+                            422,
+                        );
+                    }
                 }
 
                 $scannedAt = $now->copy()->utc()->toISOString();
@@ -129,13 +141,21 @@ class AttendanceController extends Controller
                     'distanceMeters' => (int) ceil($distanceMeters),
                     'workMinutes' => $workMinutes,
                 ];
+                if ($approvedEarlyLeaveRequest) {
+                    $record['leaveReason'] = $approvedEarlyLeaveRequest->reason;
+                    $record['plannedDepartureTime'] = $approvedEarlyLeaveRequest->planned_departure_time;
+                }
                 $record['participantIdentifier'] = $participantData['participantCode'] ?? $participant->id;
 
                 if ($scanType === 'check-out' && $checkIn) {
                     $checkInData = $checkIn->data ?? [];
-                    $checkInData['finalStatus'] = 'selesai';
+                    $checkInData['finalStatus'] = $approvedEarlyLeaveRequest ? 'izin-pulang-cepat' : 'selesai';
+                    if ($approvedEarlyLeaveRequest) {
+                        $checkInData['leaveReason'] = $approvedEarlyLeaveRequest->reason;
+                        $checkInData['plannedDepartureTime'] = $approvedEarlyLeaveRequest->planned_departure_time;
+                    }
                     $checkIn->data = $checkInData;
-                    $checkIn->final_status = 'selesai';
+                    $checkIn->final_status = $now->format('H:i:s') < $checkOutBoundary ? 'izin-pulang-cepat' : 'selesai';
                     $checkIn->save();
                 }
 

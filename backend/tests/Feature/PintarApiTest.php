@@ -563,6 +563,105 @@ class PintarApiTest extends TestCase
         $this->assertDatabaseHas('security_audit_events', ['event' => 'auth.mfa_enabled', 'actor_user_id' => $admin->id]);
     }
 
+    public function test_early_leave_request_requires_reason_and_planned_time_and_is_private(): void
+    {
+        $participantUser = User::factory()->create(['email' => 'peserta@example.test', 'role' => 'participant']);
+        $participant = $this->createParticipant($participantUser->id);
+        $otherUser = User::factory()->create(['email' => 'other@example.test', 'role' => 'participant']);
+
+        $this->actingAs($participantUser)->postJson('/api/leave-requests', [
+            'date' => '2026-02-02',
+            'endDate' => '2026-02-02',
+            'type' => 'early_leave',
+            'reason' => '',
+            'plannedDepartureTime' => '15:00',
+        ])->assertUnprocessable()->assertJsonValidationErrors(['reason']);
+
+        $created = $this->postJson('/api/leave-requests', [
+            'date' => '2026-02-02',
+            'endDate' => '2026-02-02',
+            'type' => 'early_leave',
+            'reason' => 'Keperluan keluarga',
+            'plannedDepartureTime' => '15:00',
+        ])->assertCreated()
+            ->assertJsonPath('request.type', 'early_leave')
+            ->assertJsonPath('request.plannedDepartureTime', '15:00');
+
+        $this->actingAs($otherUser)->getJson('/api/leave-requests')
+            ->assertOk()
+            ->assertJsonCount(0, 'requests');
+        $this->assertDatabaseHas('leave_requests', [
+            'id' => $created->json('request.id'),
+            'participant_id' => $participant->id,
+            'reason' => 'Keperluan keluarga',
+            'planned_departure_time' => '15:00',
+        ]);
+    }
+
+    public function test_approved_early_leave_allows_early_checkout_and_preserves_checkin(): void
+    {
+        $participantUser = User::factory()->create(['email' => 'peserta@example.test', 'role' => 'participant']);
+        $participant = $this->createParticipant($participantUser->id);
+        $admin = User::factory()->create(['email' => 'admin@example.test', 'role' => 'admin']);
+
+        $this->actingAs($participantUser)->postJson('/api/leave-requests', [
+            'date' => '2026-02-02',
+            'endDate' => '2026-02-02',
+            'type' => 'early_leave',
+            'reason' => 'Keperluan keluarga',
+            'plannedDepartureTime' => '15:00',
+        ])->assertCreated();
+        $requestId = DB::table('leave_requests')->value('id');
+
+        $this->actingAs($admin)->patchJson('/api/leave-requests/'.$requestId, [
+            'status' => 'approved',
+            'reviewNote' => 'Disetujui',
+        ])->assertOk()->assertJsonPath('request.status', 'approved');
+
+        Carbon::setTestNow(Carbon::parse('2026-02-02 07:45:00', 'Asia/Jakarta'));
+        $this->postJson('/api/attendance/scan', [
+            'participantIdentifier' => $participant->participant_code,
+            'latitude' => 1.6776728,
+            'longitude' => 101.4551129,
+        ])->assertCreated()->assertJsonPath('record.type', 'check-in');
+
+        Carbon::setTestNow(Carbon::parse('2026-02-02 15:30:00', 'Asia/Jakarta'));
+        $checkout = $this->postJson('/api/attendance/scan', [
+            'participantIdentifier' => $participant->participant_code,
+            'latitude' => 1.6776728,
+            'longitude' => 101.4551129,
+        ])->assertCreated()
+            ->assertJsonPath('record.type', 'check-out')
+            ->assertJsonPath('record.leaveReason', 'Keperluan keluarga');
+
+        $this->assertDatabaseHas('attendance_records', ['participant_id' => $participant->id, 'type' => 'check-out']);
+        $this->assertSame(2, DB::table('attendance_records')->where('participant_id', $participant->id)->count());
+        $this->assertSame('izin-pulang-cepat', DB::table('attendance_records')->where('participant_id', $participant->id)->where('type', 'check-in')->value('final_status'));
+        $this->assertSame('izin-pulang-cepat', $checkout->json('records.0.finalStatus'));
+        $this->assertNotNull(DB::table('attendance_records')->where('participant_id', $participant->id)->where('type', 'check-out')->value('scanned_at'));
+
+        $this->actingAs($admin)->postJson('/api/attendance/scan', [
+            'participantIdentifier' => $participant->participant_code,
+            'latitude' => 1.6776728,
+            'longitude' => 101.4551129,
+        ])->assertConflict()->assertJsonPath('reason', 'duplicate');
+    }
+
+    public function test_early_checkout_without_approval_is_rejected_and_duplicate_leave_is_blocked(): void
+    {
+        $participantUser = User::factory()->create(['email' => 'peserta@example.test', 'role' => 'participant']);
+        $participant = $this->createParticipant($participantUser->id);
+        $admin = User::factory()->create(['email' => 'admin@example.test', 'role' => 'admin']);
+        $this->actingAs($admin);
+        Carbon::setTestNow(Carbon::parse('2026-02-02 07:45:00', 'Asia/Jakarta'));
+        $this->postJson('/api/attendance/scan', ['participantIdentifier' => $participant->participant_code, 'latitude' => 1.6776728, 'longitude' => 101.4551129])->assertCreated();
+        Carbon::setTestNow(Carbon::parse('2026-02-02 15:30:00', 'Asia/Jakarta'));
+        $this->postJson('/api/attendance/scan', ['participantIdentifier' => $participant->participant_code, 'latitude' => 1.6776728, 'longitude' => 101.4551129])->assertUnprocessable()->assertJsonPath('reason', 'checkout-not-open');
+
+        $this->actingAs($participantUser)->postJson('/api/leave-requests', ['date' => '2026-02-02', 'endDate' => '2026-02-02', 'type' => 'early_leave', 'reason' => 'Keperluan', 'plannedDepartureTime' => '15:00'])->assertCreated();
+        $this->postJson('/api/leave-requests', ['date' => '2026-02-02', 'endDate' => '2026-02-02', 'type' => 'early_leave', 'reason' => 'Duplikat', 'plannedDepartureTime' => '15:30'])->assertConflict()->assertJsonPath('reason', 'duplicate');
+    }
+
     private function participant(): array
     {
         return [

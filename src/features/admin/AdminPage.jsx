@@ -898,8 +898,8 @@ export function AdminPage({ participants, onBack, onOpenParticipants, onUpdatePa
                             <div className="min-w-0 flex-1">
                               <div className="flex flex-wrap items-center gap-2">
                                 <p className="font-extrabold text-[#222c35]">{request.participantName || request.participantCode || '-'}</p>
-                                <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold capitalize ${request.type === 'sakit' ? 'bg-[#fce8e3] text-[#8a4030]' : 'bg-[#dbe7f3] text-[#2d4f70]'}`}>
-                                  {request.type === 'sakit' ? 'Sakit' : 'Izin'}
+                                <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold capitalize ${request.type === 'sakit' ? 'bg-[#fce8e3] text-[#8a4030]' : request.type === 'early_leave' ? 'border border-[#DDD0F1] bg-[#EEE5FA] text-[#7850A5]' : 'bg-[#dbe7f3] text-[#2d4f70]'}`}>
+                                  {request.type === 'sakit' ? 'Sakit' : request.type === 'early_leave' ? 'Izin Pulang Cepat' : 'Izin'}
                                 </span>
                                 <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${statusCls}`}>{statusLabel}</span>
                               </div>
@@ -1459,6 +1459,7 @@ export function AdminPage({ participants, onBack, onOpenParticipants, onUpdatePa
                     ['Terlambat', selectedAttendanceEntry.terlambat, 'bg-[#fff1ed] text-[#a74636]'],
                     ['Izin', selectedAttendanceEntry.izin, 'bg-[#dbe7f3] text-[#2d4f70]'],
                     ['Sakit', selectedAttendanceEntry.sakit, 'bg-[#fce8e3] text-[#8a4030]'],
+                    ['Izin Pulang Cepat', selectedAttendanceEntry.izinPulangCepat || 0, 'border border-[#DDD0F1] bg-[#EEE5FA] text-[#7850A5]'],
                     ['Tidak Hadir', selectedAttendanceEntry.absen, 'bg-[#f1f3f4] text-[#555]'],
                   ].map(([label, value, cls]) => (
                     <div className={`rounded-xl px-3 py-3 ${cls}`} key={label}>

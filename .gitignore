@@ -10,6 +10,9 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+test-results
+artifacts/playwright-report/index.html
+.restore-mysql-*/
 *.local
 
 # Editor directories and files

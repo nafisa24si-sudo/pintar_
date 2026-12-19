@@ -1,7 +1,13 @@
-const apiHost = typeof window !== 'undefined' && window.location.hostname
-  ? window.location.hostname
-  : '127.0.0.1'
-const apiBaseUrl = (import.meta.env?.VITE_API_BASE_URL || `http://${apiHost}:8000/api`).replace(/\/+$/, '')
+const isLocalBrowser = typeof window !== 'undefined'
+  && ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname)
+const defaultApiBaseUrl = isLocalBrowser
+  ? `http://${window.location.hostname}:8000/api`
+  : (typeof window !== 'undefined' ? `${window.location.origin}/api` : 'http://127.0.0.1:8000/api')
+const apiBaseUrl = (import.meta.env?.VITE_API_BASE_URL || defaultApiBaseUrl).replace(/\/+$/, '')
+const READ_RETRY_LIMIT = 2
+const REQUEST_TIMEOUT_MS = 15_000
+const runtimeSetTimeout = typeof window !== 'undefined' ? window.setTimeout.bind(window) : setTimeout
+const runtimeClearTimeout = typeof window !== 'undefined' ? window.clearTimeout.bind(window) : clearTimeout
 let csrfCookieRequest
 
 export class PintarApiError extends Error {
@@ -37,22 +43,37 @@ async function ensureCsrfCookie() {
 }
 
 async function request(path, { method = 'GET', body, csrf = false } = {}) {
+  const canRetry = method === 'GET'
   let response
-  try {
-    if (csrf) await ensureCsrfCookie()
-    response = await fetch(`${apiBaseUrl}${path}`, {
-      method,
-      headers: {
-        Accept: 'application/json',
-        ...(csrf && readXsrfToken() ? { 'X-XSRF-TOKEN': readXsrfToken() } : {}),
-        ...(body ? { 'Content-Type': 'application/json' } : {}),
-      },
-      credentials: 'include',
-      ...(body ? { body: JSON.stringify(body) } : {}),
-    })
-  } catch (error) {
+  let lastError
+  for (let attempt = 0; attempt < (canRetry ? READ_RETRY_LIMIT : 1); attempt += 1) {
+    const controller = new AbortController()
+    const timeoutId = runtimeSetTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
+    try {
+      if (csrf) await ensureCsrfCookie()
+      response = await fetch(`${apiBaseUrl}${path}`, {
+        method,
+        headers: {
+          Accept: 'application/json',
+          ...(csrf && readXsrfToken() ? { 'X-XSRF-TOKEN': readXsrfToken() } : {}),
+          ...(body ? { 'Content-Type': 'application/json' } : {}),
+        },
+        credentials: 'include',
+        signal: controller.signal,
+        ...(body ? { body: JSON.stringify(body) } : {}),
+      })
+      if (response.ok || !canRetry || ![408, 425, 429, 500, 502, 503, 504].includes(response.status)) break
+    } catch (error) {
+      lastError = error
+      if (!canRetry || attempt === READ_RETRY_LIMIT - 1) break
+    } finally {
+      runtimeClearTimeout(timeoutId)
+    }
+    await new Promise((resolve) => runtimeSetTimeout(resolve, 400 * (attempt + 1)))
+  }
+  if (!response) {
     throw new PintarApiError(
-      `API PINTAR tidak dapat dihubungi. Pastikan MySQL dan Laravel API berjalan. ${error instanceof Error ? error.message : String(error)}`,
+      `API PINTAR tidak dapat dihubungi. Pastikan MySQL dan Laravel API berjalan. ${lastError instanceof Error ? lastError.message : String(lastError || '')}`,
     )
   }
 
@@ -171,6 +192,7 @@ export function completeParticipantProfile(participant) {
 export async function updateParticipant(participant) {
   const result = await request(`/participants/${encodeURIComponent(participant.id)}`, {
     method: 'PUT',
+    csrf: true,
     body: { participant },
   })
   return result.participant

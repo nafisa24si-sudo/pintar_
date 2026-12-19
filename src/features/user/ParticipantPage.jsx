@@ -48,6 +48,7 @@ function statusLabel(status) {
     terlambat: 'Terlambat',
     'belum-absen': 'Belum Absen',
     selesai: 'Selesai',
+    'izin-pulang-cepat': 'Izin Pulang Cepat',
     cabut: 'Cabut',
     izin: 'Izin',
     sakit: 'Sakit',
@@ -79,6 +80,7 @@ export function ParticipantPage({ participant, participantId, onLogout }) {
   const [dashboardError, setDashboardError] = useState('')
   const [clock, setClock] = useState(() => new Date())
   const [leaveType, setLeaveType] = useState('izin')
+  const [plannedDepartureTime, setPlannedDepartureTime] = useState('15:00')
   const [startDate, setStartDate] = useState(formatLocalDate(new Date()))
   const [endDate, setEndDate] = useState(formatLocalDate(new Date()))
   const [reason, setReason] = useState('')
@@ -330,7 +332,14 @@ export function ParticipantPage({ participant, participantId, onLogout }) {
   const submitLeaveRequest = async (event) => {
     event.preventDefault()
     try {
-      const { request } = await submitLeaveRequestApi({ date: startDate, endDate, type: leaveType, reason, evidence })
+      const { request } = await submitLeaveRequestApi({
+        date: leaveType === 'early_leave' ? formatLocalDate(clock) : startDate,
+        endDate: leaveType === 'early_leave' ? formatLocalDate(clock) : endDate,
+        type: leaveType,
+        plannedDepartureTime: leaveType === 'early_leave' ? plannedDepartureTime : undefined,
+        reason,
+        evidence,
+      })
       setRequests((current) => [request, ...current])
       setReason('')
       setEvidence('')
@@ -759,8 +768,14 @@ export function ParticipantPage({ participant, participantId, onLogout }) {
             <SectionTitle eyebrow="Permohonan" title="Ajukan izin atau sakit" description="Pengajuan akan berstatus Menunggu sampai diperiksa Admin." />
             <form className="participant-glass-surface space-y-4 rounded-2xl border border-[#dce5ec] bg-white p-4 shadow-sm sm:p-6" onSubmit={submitLeaveRequest}>
               <label className="block text-sm font-bold text-[#405a70]">Jenis
-                <select className={fieldClass} onChange={(event) => setLeaveType(event.target.value)} value={leaveType}><option value="izin">Izin</option><option value="sakit">Sakit</option></select>
+                <select className={fieldClass} onChange={(event) => setLeaveType(event.target.value)} value={leaveType}><option value="izin">Izin</option><option value="sakit">Sakit</option><option value="early_leave">Izin Pulang Cepat</option></select>
               </label>
+              {leaveType === 'early_leave' && (
+                <label className="block text-xs font-bold uppercase tracking-[0.12em] text-[#526779]">
+                  Rencana Jam Pulang (WIB)
+                  <input className={fieldClass} onChange={(event) => setPlannedDepartureTime(event.target.value)} required type="time" value={plannedDepartureTime} />
+                </label>
+              )}
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block text-sm font-bold text-[#405a70]">Tanggal mulai
                   <input className={fieldClass} min={today} onChange={(event) => { setStartDate(event.target.value); if (endDate < event.target.value) setEndDate(event.target.value) }} required type="date" value={startDate} />

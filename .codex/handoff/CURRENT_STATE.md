@@ -1,5 +1,9 @@
 # PINTAR — CURRENT STATE
 
+## 2026-12-20 GitHub/cloud preparation
+
+GitHub/cloud preparation is independent of the local MySQL restore blocker. Staging will use an empty Aiven PostgreSQL database and dummy data only. Local restore remains BLOCKED and the operational early-leave migration remains Pending; no operational database or test datadir was changed in this phase.
+
 ## Project
 
 PINTAR — Pelindo Internship & Talent Administration Resource
@@ -386,3 +390,20 @@ Persiapan deployment cloud (Vercel Hobby + Render Free Docker + Aiven PostgreSQL
 - Backend: `backend/Dockerfile`, `backend/docker-entrypoint.sh`, `backend/.dockerignore`, `backend/.env.render.example`, `trustProxies(at: '*')` di `backend/bootstrap/app.php`, `sslrootcert` di `backend/config/database.php`, serta `BrevoApiTransport` (`MAIL_MAILER=brevo`) untuk pengiriman email via HTTPS API.
 - Frontend & Vercel: `vercel.json` (same-origin `/api/*` proxy + SPA fallback), PWA (`public/manifest.webmanifest`, `public/sw.js`, `pwa-192x192.png`, `pwa-512x512.png`, `apple-touch-icon.png`, meta tags di `index.html`, registrasi SW di `src/main.jsx`).
 - Database operasional lokal `pintar_db` dan `.env` tidak diubah.
+
+
+# Early Leave (Izin Pulang Cepat) — 2026-12-18
+
+- Migration `2026_12_18_000001_add_early_leave_fields_to_leave_requests_table.php` ditambahkan (belum dijalankan ke `pintar_db` operasional).
+- `LeaveRequestController` mendukung `type: early_leave` + `plannedDepartureTime`.
+- `AttendanceController` mengizinkan check-out lebih awal jika ada `early_leave` berstatus `approved` dan menetapkan `final_status = 'izin-pulang-cepat'`.
+- `ParticipantPage.jsx` memiliki opsi `Izin Pulang Cepat` dan input `Rencana Jam Pulang (WIB)`.
+- `AdminPage.jsx` menampilkan badge `Izin Pulang Cepat` (`#EEE5FA`/`#7850A5`/`#DDD0F1`) serta card statistik keenam pada modal detail absensi.
+- Frontend `npm run lint`, `npm test` (27/27), `npm run build`, dan `git diff --check` lulus.
+- Public-readiness audit 2026-12-19: fixed undefined `$date` in early check-out validation, persisted `plannedDepartureTime`, and exposed it in the leave API payload. PHP syntax checks passed; Laravel tests require PHP >= 8.4.1 while this shell uses 8.2.23. `vercel.json` still contains a placeholder backend URL, so public deployment is not ready.
+- Cloud staging preparation: API client now uses same-origin `/api` on hosted domains, has a 15-second timeout and bounded retries for GET only, and sends CSRF setup for participant updates and attendance scans. Added `DEPLOYMENT-CHECKLIST.md`. Docker build is not tested because Docker CLI is unavailable in this environment.
+- Final validation 2026-12-19: fixed early checkout payload inconsistency so approved early leave records `izin-pulang-cepat`, preserves check-in, and includes leave reason/planned departure. Added 3 backend early-leave tests. PHP 8.4.28 backend: 30/30 tests, 195 assertions; frontend: 27/27; Playwright: 8/8. Migration `2026_12_18_000001` remains Pending on `pintar_db` and was not executed. Composer/npm audits were blocked by registry network access.
+- Audit update: owner verified `npm audit` with 0 vulnerabilities and `composer audit` with no security vulnerability advisories. These are now PASS; no audit command was rerun in this turn. Backup and migration procedures are documented in `backend/docs/CLOUD-DEPLOYMENT.md`; migration remains intentionally pending.
+- Backup restore verification 2026-12-20: `D:\pintar-backups\pintar_db-20261220-000236.sql` exists, is 276192 bytes, timestamped 2026-12-20 00:02:37, SHA256 `9EB035CD974DB0DC89A242B30D20569B2FC370F12BC2630C1B665A69C3D7AB9C`. Isolated restore was BLOCKED by MySQL 8.4.3 test startup/grant issues; no import was sent to `pintar_db` and test processes were stopped.
+- Restore blocker follow-up 2026-12-20: confirmed Laragon operational processes use `D:\laragon\data\mysql-8.4` and were not touched. New isolated datadirs fail MySQL 8.4.3 startup at undo tablespace initialization; old isolated datadir starts but its test account rejects the TCP host. No valid isolated credential was available, so restore/import and isolated migration remain BLOCKED.
+- Init-file authentication follow-up: clean datadir initialization and normal startup were successful on port 3307, but init-file bootstrap remained blocked by an existing test account/process lifecycle and subsequent `ibdata1 must be writable` when a second test process started. All test processes were stopped and the temporary init-file was removed; operational MySQL remains untouched.

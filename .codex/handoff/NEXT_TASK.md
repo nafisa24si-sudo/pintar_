@@ -1,5 +1,9 @@
 # PINTAR — NEXT TASKS
 
+## Current priority
+
+Do not resume isolated MySQL restore in this phase. Finalize GitHub review first; cloud staging must use a new empty Aiven PostgreSQL database and dummy data, with PostgreSQL migration tested before staging is declared ready. Local operational migration remains Pending.
+
 ## Required local follow-up
 
 1. From a Windows Administrator terminal, remove this stale Machine PATH entry: `D:\NafisaTahera2sia\laragon-6.0-minimal\bin\php\php-8.2.23-nts-Win32-vs16-x64`. Keep the old installation files untouched. Add/select the new PHP 8.4.28 path: `D:\laragon\bin\php\php-8.4.28-nts-Win32-vs17-x64`.
@@ -35,6 +39,15 @@ Pengamanan password root selesai dan terverifikasi: login TCP tanpa password dit
 - Isolated MySQL concurrency testing remains blocked until a disposable MySQL instance with permitted datadir/ACL is available. Do not use pintar_db.
 
 ## Before public use
+
+- Replace the placeholder backend destination in `vercel.json` and configure/verify real production environment values.
+- Re-run Laravel tests and migration smoke checks under PHP >= 8.4.1.
+- Execute the staging checklist with real Aiven, Render, Brevo, and Vercel values after owner approval; do not use `pintar_db` for PostgreSQL migration testing.
+- Before staging migration, take an approved backup, apply migration `2026_12_18_000001` to the cloud database only, then verify status and early-leave workflow.
+- Local early-leave migration is still Pending on `pintar_db`; after backup verification and explicit approval, run `backend/scripts/run-migrations-with-admin.ps1` with PHP 8.4.28 and a temporary administrator account.
+- Resolve isolated MySQL restore, verify the 2026-12-20 dump, then test the early-leave migration in isolation before approving any operational migration.
+- Manual blocker: provide a credential for the existing isolated MySQL datadir that is allowed from `127.0.0.1`, or recreate that isolated test instance using the previously approved MySQL 8.4.3 procedure outside the operational datadir. Do not alter Laragon accounts.
+- Init-file bootstrap also requires a controlled single-process session; do not start a second mysqld while the first test PID remains alive. Restore and isolated migration remain pending.
 
 - Close and verify email/identity provisioning and account recovery.
 - Add administrator MFA and safe password change/reset flows.

@@ -35,7 +35,8 @@ class LeaveRequestController extends Controller
         $data = $request->validate([
             'date' => ['required', 'date_format:Y-m-d'],
             'endDate' => ['required', 'date_format:Y-m-d', 'after_or_equal:date'],
-            'type' => ['required', 'in:izin,sakit'],
+            'type' => ['required', 'in:izin,sakit,early_leave'],
+            'plannedDepartureTime' => ['nullable', 'required_if:type,early_leave', 'regex:/^\d{2}:\d{2}$/'],
             'reason' => ['required', 'string', 'max:2000'],
             'evidence' => ['nullable', 'string', 'max:1400000', new Base64DataUri(['image/jpeg', 'image/png', 'application/pdf'], 1000000)],
         ]);
@@ -60,6 +61,7 @@ class LeaveRequestController extends Controller
                 'end_date' => $data['endDate'],
                 'reason' => trim($data['reason']),
                 'evidence' => $data['evidence'] ?? null,
+                'planned_departure_time' => $data['plannedDepartureTime'] ?? null,
                 'status' => 'pending',
                 'submitted_at' => now('Asia/Jakarta'),
             ]);
@@ -117,6 +119,7 @@ class LeaveRequestController extends Controller
             'participantCode' => $participant?->participant_code ?? '',
             'participantName' => $participant?->name ?? '',
             'type' => $leave->type,
+            'plannedDepartureTime' => $leave->planned_departure_time,
             'date' => $leave->date->format('Y-m-d'),
             'endDate' => $leave->end_date->format('Y-m-d'),
             'reason' => $leave->reason,

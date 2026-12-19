@@ -392,3 +392,17 @@ Correction ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢�
 - Added Brevo HTTPS mail transport (`backend/app/Mail/Transport/BrevoApiTransport.php`, `backend/config/mail.php`, `backend/app/Providers/AppServiceProvider.php`).
 - Added Vercel SPA + API proxy config (`vercel.json`) and PWA assets (`public/manifest.webmanifest`, `public/sw.js`, icons, `index.html`, `src/main.jsx`).
 - Added `backend/docs/CLOUD-DEPLOYMENT.md`.
+
+
+## 2026-12-18 — Early Leave Permission & Verification
+- Added `2026_12_18_000001_add_early_leave_fields_to_leave_requests_table.php`.
+- Updated `LeaveRequestController.php` and `AttendanceController.php` for `early_leave` and `izin-pulang-cepat`.
+- Updated `ParticipantPage.jsx` and `AdminPage.jsx` with Early Leave form, badges, and 6th stat card.
+- 2026-12-19 audit: fixed undefined `$date`, persisted `planned_departure_time`, and verified frontend tests 27/27, build/lint, and PHP syntax. Laravel tests remain blocked by PHP 8.2.23 vs required >= 8.4.1.
+- Cloud staging preparation: fixed hosted API base URL, added bounded read-only retry/timeout behavior, enabled CSRF setup for all relevant mutations, and added the root deployment checklist. Docker remains untested because Docker is not installed.
+- Final validation: early-leave status/reason/check-in consistency fixed; 3 focused backend tests added. PHP 8.4.28 Laravel tests 30/30 (195 assertions), frontend 27/27, Playwright 8/8. Operational migration remains pending and untouched.
+- Owner-provided dependency audit results recorded: npm audit 0 vulnerabilities and Composer audit no advisories. Added safe backup, isolated restore, and approved-admin migration procedures to cloud deployment documentation.
+- Latest backup metadata/hash passed; isolated MySQL restore was BLOCKED by test-instance startup/grant issues. Operational database was unchanged.
+- Follow-up diagnosed the blocker: new datadirs fail undo-tablespace startup; the old isolated datadir has an unusable TCP grant. Laragon operational datadir/processes were verified and left untouched.
+- Init-file option attempted on clean test datadir. Initialization/startup passed, but authentication was not established due existing test-account/process state and a subsequent test-process `ibdata1 must be writable` conflict. Test processes and init-file were cleaned up.
+- GitHub/cloud preparation is decoupled from the local restore blocker. Staging will use an empty Aiven PostgreSQL database and dummy data; local restore and operational migration remain pending.
