@@ -38,6 +38,14 @@ function formatWorkDuration(minutes) {
   return `${h} jam ${m} menit`
 }
 
+function formatLateDuration(minutes) {
+  if (minutes <= 60) return `${minutes} menit`
+  const hours = Math.floor(minutes / 60)
+  const remainingMinutes = minutes % 60
+  if (remainingMinutes === 0) return `${hours} jam`
+  return `${hours} jam ${remainingMinutes} menit`
+}
+
 /**
  * Returns how many minutes late the check-in is (0 if on time).
  * Uses Jakarta time.
@@ -56,10 +64,12 @@ function getLateMinutes(timestamp) {
 
 // ─── Camera scanner ────────────────────────────────────────────────────────
 
-function CameraScanner({ onRead }) {
+function CameraScanner({ onRead, result, clearResult, onCameraStateChange }) {
   const scannerRef = useRef(null)
   const onReadRef = useRef(onRead)
   const processedRef = useRef(false)
+  const cooldownRef = useRef(false)
+  const resumeTimerRef = useRef(null)
   const [cameraState, setCameraState] = useState('idle')
   const [cameraError, setCameraError] = useState('')
 
@@ -67,7 +77,13 @@ function CameraScanner({ onRead }) {
     onReadRef.current = onRead
   }, [onRead])
 
+  useEffect(() => {
+    onCameraStateChange(cameraState === 'active')
+  }, [cameraState, onCameraStateChange])
+
   const stopCamera = async () => {
+    window.clearTimeout(resumeTimerRef.current)
+    resumeTimerRef.current = null
     const scanner = scannerRef.current
     if (scanner?.isScanning) {
       try { await scanner.stop() } catch { /* ignore */ }
@@ -102,9 +118,8 @@ function CameraScanner({ onRead }) {
         { facingMode: 'environment' },
         { fps: 10, qrbox: { width: 260, height: 260 }, aspectRatio: 1.4 },
         async (decodedText) => {
-          if (processedRef.current) return
+          if (processedRef.current || cooldownRef.current) return
           processedRef.current = true
-          await stopCamera()
           onReadRef.current(decodedText)
         },
         () => {},
@@ -124,6 +139,29 @@ function CameraScanner({ onRead }) {
       setCameraState('error')
     }
   }
+
+  const continueScanning = () => {
+    if (!scannerRef.current?.isScanning) return
+    processedRef.current = false
+    cooldownRef.current = true
+    window.setTimeout(() => { cooldownRef.current = false }, 1200)
+  }
+
+  useEffect(() => () => {
+    window.clearTimeout(resumeTimerRef.current)
+    const scanner = scannerRef.current
+    if (scanner?.isScanning) scanner.stop().catch(() => {})
+  }, [])
+
+  useEffect(() => {
+    if (cameraState !== 'active' || !result || result.kind === 'loading') return undefined
+    window.clearTimeout(resumeTimerRef.current)
+    resumeTimerRef.current = window.setTimeout(() => {
+      clearResult()
+      continueScanning()
+    }, 2200)
+    return () => window.clearTimeout(resumeTimerRef.current)
+  }, [cameraState, clearResult, result])
 
   return (
     <div>
@@ -173,7 +211,7 @@ function CameraScanner({ onRead }) {
 
 // ─── Result card ───────────────────────────────────────────────────────────
 
-function ResultCard({ result, onDismiss }) {
+function ResultCard({ result, cameraActive, onDismiss }) {
   if (!result) return null
 
   const isError = result.kind === 'error'
@@ -198,13 +236,11 @@ function ResultCard({ result, onDismiss }) {
             <p className="mt-1 text-sm text-[#8a4030]">{result.text}</p>
           </div>
         </div>
-        <button
-          className="mt-4 w-full rounded-xl border border-[#f0c0b4] px-4 py-2.5 text-sm font-bold text-[#8a4030] transition hover:bg-[#fce8e3]"
-          onClick={onDismiss}
-          type="button"
-        >
-          Coba lagi
-        </button>
+        {cameraActive ? (
+          <p className="mt-4 text-xs font-semibold text-[#8a4030]">Silakan scan ulang setelah pesan ini ditutup otomatis.</p>
+        ) : (
+          <button className="mt-4 w-full rounded-xl border border-[#f0c0b4] px-4 py-2.5 text-sm font-bold text-[#8a4030] transition hover:bg-[#fce8e3]" onClick={onDismiss} type="button">Coba lagi</button>
+        )}
       </div>
     )
   }
@@ -263,13 +299,11 @@ function ResultCard({ result, onDismiss }) {
           </div>
         </div>
 
-        <button
-          className={`mt-4 w-full rounded-xl px-4 py-2.5 text-sm font-bold text-white transition ${isCheckIn ? 'bg-[#1a4f7a] hover:bg-[#2a6a9a]' : 'bg-[#1a5c3a] hover:bg-[#2a7a50]'}`}
-          onClick={onDismiss}
-          type="button"
-        >
-          Scan berikutnya
-        </button>
+        {cameraActive ? (
+          <p aria-live="polite" className="mt-4 text-center text-xs font-semibold text-[#526779]">Kamera siap menerima scan peserta berikutnya.</p>
+        ) : (
+          <button className={`mt-4 w-full rounded-xl px-4 py-2.5 text-sm font-bold text-white transition ${isCheckIn ? 'bg-[#1a4f7a] hover:bg-[#2a6a9a]' : 'bg-[#1a5c3a] hover:bg-[#2a7a50]'}`} onClick={onDismiss} type="button">Scan berikutnya</button>
+        )}
       </div>
     </div>
   )
@@ -281,6 +315,7 @@ export function AttendancePage({ participants, onBack }) {
   const [manualCode, setManualCode] = useState('')
   const [result, setResult] = useState(null)
   const [isProcessing, setIsProcessing] = useState(false)
+  const [cameraActive, setCameraActive] = useState(false)
   const [clock, setClock] = useState(() => new Date())
 
   useEffect(() => {
@@ -357,7 +392,7 @@ export function AttendancePage({ participants, onBack }) {
       const lateMin = getLateMinutes(now)
       const isLate = lateMin > 0
       const greeting = isLate
-        ? `Selamat Datang, ${participant.name} (Terlambat ${lateMin} menit)`
+        ? `Selamat Datang, ${participant.name} (Terlambat ${formatLateDuration(lateMin)})`
         : `Selamat Datang, ${participant.name}`
       const sub = isLate
         ? `Jam masuk: ${timeLabel} · Batas: ${scanSchedule?.time || '07:45'} WIB`
@@ -408,8 +443,6 @@ export function AttendancePage({ participants, onBack }) {
     processIdentifier(code)
   }
 
-  const dismiss = () => setResult(null)
-
   return (
     <section className="space-y-6">
       {onBack && <button className="inline-flex items-center gap-2 text-sm font-bold text-[#526779] transition hover:text-[#16466b]" onClick={onBack} type="button"><ArrowLeft size={16} /> Kembali ke beranda</button>}
@@ -436,7 +469,7 @@ export function AttendancePage({ participants, onBack }) {
           </div>
 
           {/* Camera scanner — wider viewport */}
-          <CameraScanner onRead={handleQrRead} />
+          <CameraScanner clearResult={setResult} onCameraStateChange={setCameraActive} onRead={handleQrRead} result={result} />
 
           <div className="my-5 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.12em] text-[#9aa0a6]">
             <span className="h-px flex-1 bg-[#e2e6ea]" /> atau masukkan kode <span className="h-px flex-1 bg-[#e2e6ea]" />
@@ -465,7 +498,7 @@ export function AttendancePage({ participants, onBack }) {
 
         {/* Result panel — below camera */}
         {result ? (
-          <ResultCard result={result} onDismiss={dismiss} />
+          <ResultCard cameraActive={cameraActive} onDismiss={() => setResult(null)} result={result} />
         ) : (
           <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-[#c8d0d7] bg-white px-5 py-8 text-center">
             <div className="grid h-12 w-12 place-items-center rounded-2xl bg-[#e8f1f8] text-[#2f5a84]">

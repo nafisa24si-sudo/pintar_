@@ -397,6 +397,20 @@ export function ParticipantPage({ participant, participantId, onLogout }) {
       </header>
 
       <main className="participant-portal-main mx-auto flex w-full max-w-7xl flex-col gap-5 px-4 py-4 sm:px-6 sm:py-6 lg:gap-6 lg:px-8">
+        {activePanel === 'home' && (
+          <section aria-label="Ringkasan portal peserta" className="rounded-2xl border border-[#dfe3e7] bg-white p-5 shadow-sm sm:p-6">
+            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#497aa2]">Portal Peserta · {todayFormatted}</p>
+                <p className="mt-1 text-sm text-[#64748b]">Pantau informasi dan aktivitas magang Anda dalam satu halaman.</p>
+              </div>
+              <span className="inline-flex w-fit items-center gap-2 rounded-full border border-[#d6e4f0] bg-[#eff6ff] px-3.5 py-1.5 text-xs font-bold text-[#16466b]">
+                <span className="h-2 w-2 rounded-full bg-[#22c55e]" /> {dashboardStats.progress.label}
+              </span>
+            </div>
+          </section>
+        )}
+
         {activePanel === 'home' && <section className="participant-portal-welcome -mx-4 w-[calc(100%+2rem)] rounded-b-[30px] bg-[#174da3] px-5 py-6 text-white sm:-mx-6 sm:w-[calc(100%+3rem)] sm:px-8 sm:py-7 lg:mx-0 lg:w-full lg:rounded-2xl" id="ringkasan">
           <div className="flex items-center gap-4">
             {participant.photo
@@ -474,19 +488,6 @@ export function ParticipantPage({ participant, participantId, onLogout }) {
                 <button className="min-h-10 shrink-0 rounded-xl bg-[#a74636] px-4 text-xs font-bold text-white transition hover:bg-[#8d382a]" onClick={retryDashboardLoad} type="button">Coba Lagi</button>
               </div>
             )}
-
-            <section className="rounded-2xl border border-[#dfe3e7] bg-white p-5 shadow-sm sm:p-6">
-              <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-                <div>
-                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#497aa2]">Portal Peserta · {todayFormatted}</p>
-                  <h1 className="mt-1.5 text-xl font-extrabold tracking-[-0.03em] text-[#183b5b] sm:text-2xl">Selamat datang, {participant?.name || 'Peserta'}!</h1>
-                  <p className="mt-1 text-sm text-[#64748b]">Pantau informasi dan aktivitas magang Anda dalam satu halaman.</p>
-                </div>
-                <span className="inline-flex w-fit items-center gap-2 rounded-full border border-[#d6e4f0] bg-[#eff6ff] px-3.5 py-1.5 text-xs font-bold text-[#16466b]">
-                  <span className="h-2 w-2 rounded-full bg-[#22c55e]" /> {dashboardStats.progress.label}
-                </span>
-              </div>
-            </section>
 
             {dashboardLoading ? (
               <div aria-busy="true" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

@@ -201,6 +201,7 @@ export async function updateParticipant(participant) {
 export function submitAttendanceScan(participantIdentifier, location) {
   return request('/attendance/scan', {
     method: 'POST',
+    csrf: true,
     body: {
       participantIdentifier,
       latitude: location.latitude,

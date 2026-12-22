@@ -1,0 +1,18 @@
+ .codex/handoff/CHANGELOG.md                        | 14 [32m+++[m
+ .codex/handoff/CURRENT_STATE.md                    | 21 [32m+++++[m
+ .codex/handoff/NEXT_TASK.md                        | 13 [32m+++[m
+ .gitignore                                         |  3 [32m+[m
+ DEPLOYMENT-CHECKLIST.md                            | 80 [32m+++++++++++++++++[m
+ backend/.env.render.example                        |  2 [32m+[m
+ .../Http/Controllers/Api/AttendanceController.php  | 36 [32m++++++[m[31m--[m
+ .../Controllers/Api/LeaveRequestController.php     |  5 [32m+[m[31m-[m
+ backend/app/Models/LeaveRequest.php                |  2 [32m+[m[31m-[m
+ backend/config/cors.php                            |  5 [32m+[m[31m-[m
+ ..._early_leave_fields_to_leave_requests_table.php | 40 [32m+++++++++[m
+ backend/docs/CLOUD-DEPLOYMENT.md                   | 64 [32m++++++++++++++[m
+ backend/tests/Feature/PintarApiTest.php            | 99 [32m++++++++++++++++++++++[m
+ src/features/admin/AdminPage.jsx                   |  5 [32m+[m[31m-[m
+ src/features/user/ParticipantPage.jsx              | 19 [32m++++[m[31m-[m
+ src/services/pintarApi.js                          | 58 [32m+++++++++[m[31m----[m
+ tests/e2e/pintar.spec.js                           |  4 [32m+[m[31m-[m
+ 17 files changed, 435 insertions(+), 35 deletions(-)
