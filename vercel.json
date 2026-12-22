@@ -5,14 +5,14 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://YOUR_RENDER_BACKEND_URL.onrender.com/api/:path*"
+      "destination": "https://pintar.ethiodeploy.app/api/:path*"
     },
     {
       "source": "/up",
-      "destination": "https://YOUR_RENDER_BACKEND_URL.onrender.com/up"
+      "destination": "https://pintar.ethiodeploy.app/up"
     },
     {
-      "source": "/((?!api/|up|assets/|sw\\.js|manifest\\.webmanifest).*)",
+      "source": "/((?!api/|up|assets/|sw[.]js|manifest[.]webmanifest).*)",
       "destination": "/index.html"
     }
   ],
