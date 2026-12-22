@@ -90,7 +90,7 @@ export function IdCardPage({ participant, onBack, onFinish }) {
 
       <div className="mb-6 text-center print:hidden">
         <p className="text-[12px] font-bold uppercase tracking-[0.2em] text-[#657585]">ID Card Peserta</p>
-        <h1 className="mt-3 text-[clamp(1.9rem,4vw,3rem)] font-extrabold leading-[1] tracking-[-0.06em] text-[#1f2830]">Kartu identitas peserta magang</h1>
+        <h1 className="mt-3 text-[clamp(1.35rem,3.2vw,2.15rem)] font-extrabold uppercase leading-[1.08] tracking-[-0.045em] text-[#1f2830]">Kartu identitas peserta magang</h1>
       </div>
 
       <div className="flex flex-col items-center justify-center gap-6">

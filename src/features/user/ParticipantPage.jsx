@@ -10,7 +10,6 @@ import {
   getParticipantDayStatus,
   getParticipantIdentifier,
 } from '../../components/attendanceUtils'
-import { ATTENDANCE_OFFICE } from '../../components/attendanceLocationUtils'
 import { changePassword, getAttendanceRecords, getLeaveRequests, submitLeaveRequest as submitLeaveRequestApi } from '../../services/pintarApi'
 import { computeParticipantStats, getLatestLeaveRequest, getRecentAttendance } from './participantDashboardUtils'
 
@@ -28,18 +27,6 @@ function formatDate(value) {
   return Number.isNaN(date.getTime())
     ? value
     : new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' }).format(date)
-}
-
-function formatCountdown(milliseconds) {
-  const totalSeconds = Math.max(0, Math.ceil(milliseconds / 1000))
-  const hours = Math.floor(totalSeconds / 3600)
-  const minutes = Math.floor((totalSeconds % 3600) / 60)
-  const seconds = totalSeconds % 60
-  return [hours, minutes, seconds].map((value) => String(value).padStart(2, '0')).join(':')
-}
-
-function getCheckoutTime(schedule) {
-  return new Date(`${schedule.date}T${schedule.checkOutTime}:00+07:00`)
 }
 
 function statusLabel(status) {
@@ -290,11 +277,6 @@ export function ParticipantPage({ participant, participantId, onLogout }) {
     () => getLatestLeaveRequest(requests, participant),
     [requests, participant],
   )
-  const todayFormatted = useMemo(
-    () => new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' }).format(clock),
-    [clock],
-  )
-
   if (!participant?.id || participant.id !== participantId) {
     return (
       <div className="participant-portal participant-portal-shell min-h-screen">
@@ -376,7 +358,7 @@ export function ParticipantPage({ participant, participantId, onLogout }) {
   }
 
   return (
-    <div className="participant-portal participant-portal-shell min-h-screen min-h-[100dvh] pb-[calc(5.5rem+env(safe-area-inset-bottom))]">
+    <div className="participant-portal participant-portal-shell min-h-screen min-h-[100dvh] pb-[calc(6.5rem+env(safe-area-inset-bottom))]">
       {successNotice && (
         <div className="fixed left-1/2 top-5 z-50 flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 items-start gap-3 rounded-2xl border border-[#b9ddc7] bg-white/95 px-4 py-3.5 text-[#276344] shadow-[0_16px_40px_rgba(27,65,96,0.18)] backdrop-blur-md" role="status">
           <CheckCircle2 className="mt-0.5 shrink-0" size={20} />
@@ -397,20 +379,6 @@ export function ParticipantPage({ participant, participantId, onLogout }) {
       </header>
 
       <main className="participant-portal-main mx-auto flex w-full max-w-7xl flex-col gap-5 px-4 py-4 sm:px-6 sm:py-6 lg:gap-6 lg:px-8">
-        {activePanel === 'home' && (
-          <section aria-label="Ringkasan portal peserta" className="rounded-2xl border border-[#dfe3e7] bg-white p-5 shadow-sm sm:p-6">
-            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#497aa2]">Portal Peserta · {todayFormatted}</p>
-                <p className="mt-1 text-sm text-[#64748b]">Pantau informasi dan aktivitas magang Anda dalam satu halaman.</p>
-              </div>
-              <span className="inline-flex w-fit items-center gap-2 rounded-full border border-[#d6e4f0] bg-[#eff6ff] px-3.5 py-1.5 text-xs font-bold text-[#16466b]">
-                <span className="h-2 w-2 rounded-full bg-[#22c55e]" /> {dashboardStats.progress.label}
-              </span>
-            </div>
-          </section>
-        )}
-
         {activePanel === 'home' && <section className="participant-portal-welcome -mx-4 w-[calc(100%+2rem)] rounded-b-[30px] bg-[#174da3] px-5 py-6 text-white sm:-mx-6 sm:w-[calc(100%+3rem)] sm:px-8 sm:py-7 lg:mx-0 lg:w-full lg:rounded-2xl" id="ringkasan">
           <div className="flex items-center gap-4">
             {participant.photo
@@ -430,7 +398,7 @@ export function ParticipantPage({ participant, participantId, onLogout }) {
         </section>}
 
         {activePanel === 'home' && (
-          <div className="space-y-8">
+          <div className="space-y-5 sm:space-y-8">
             <section aria-label="Jam absensi" className="participant-glass-surface grid grid-cols-2 divide-x divide-[#e2e7eb] rounded-[26px] bg-white p-4 shadow-[0_8px_24px_rgba(27,56,82,0.07)] sm:p-5">
               <div className="flex min-w-0 items-center gap-3 pr-3 sm:gap-4 sm:pr-5">
                 <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#e8f5ed] text-[#3d9b61] sm:h-14 sm:w-14"><LogIn size={23} /></span>
@@ -447,13 +415,6 @@ export function ParticipantPage({ participant, participantId, onLogout }) {
               <div className="col-span-2 mt-3 border-t border-[#edf0f2] pt-4">
                 {!todaySchedule ? (
                   <p className="rounded-xl bg-[#f5f7f8] px-4 py-3 text-sm font-semibold text-[#596b79]">Hari libur, tidak ada jadwal absensi kerja hari ini.</p>
-                ) : !todayRecord ? (
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <p className="text-sm text-[#526779]">Jadwal masuk {todaySchedule.time} WIB · jadwal pulang {todaySchedule.checkOutTime} WIB.</p>
-                    <button className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#174da3] px-5 py-3 text-sm font-extrabold text-white transition hover:bg-[#103f88]" onClick={() => selectTab('id-card')} type="button">
-                      <IdCard size={17} /> Buka QR Absen Masuk
-                    </button>
-                  </div>
                 ) : todayAttendance.finalStatus === 'cabut' ? (
                   <div className="rounded-xl border border-[#f1c8c0] bg-[#fff5f3] px-4 py-3" role="status">
                     <p className="font-extrabold text-[#a74636]">Status akhir: Cabut</p>
@@ -471,14 +432,7 @@ export function ParticipantPage({ participant, participantId, onLogout }) {
                       <IdCard size={17} /> Buka QR Absen Pulang
                     </button>
                   </div>
-                ) : (
-                  <div className="rounded-xl border border-[#f0dfb8] bg-[#fffaf0] px-4 py-3" role="status">
-                    <p className="flex items-center gap-2 font-extrabold text-[#8a641c]"><Clock3 size={17} /> Jam Kerja Belum Selesai</p>
-                    <p className="mt-1 text-sm leading-5 text-[#705a2a]">Jam kerja Anda masih berlangsung. Absensi pulang baru dapat dilakukan setelah pukul {todaySchedule.checkOutTime} WIB. Mohon selesaikan jam kerja Anda terlebih dahulu.</p>
-                    <p className="mt-2 text-sm font-extrabold tabular-nums text-[#705a2a]">Check-out tersedia dalam {formatCountdown(getCheckoutTime(todaySchedule).getTime() - clock.getTime())}</p>
-                  </div>
-                )}
-                {todaySchedule && <p className="mt-3 text-xs text-[#8794a0]">Absensi memakai GPS kantor dengan radius {ATTENDANCE_OFFICE.radiusMeters} meter.</p>}
+                ) : null}
               </div>
             </section>
 
@@ -515,43 +469,8 @@ export function ParticipantPage({ participant, participantId, onLogout }) {
               </section>
             )}
 
-            <section className="rounded-2xl border border-[#dfe3e7] bg-white p-5 shadow-sm sm:p-6">
-              <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-                <div>
-                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#497aa2]">Informasi Magang</p>
-                  <h2 className="mt-1 text-lg font-extrabold text-[#183b5b]">PT Pelabuhan Indonesia (Persero) Regional 1 Dumai</h2>
-                </div>
-                <span className="w-fit rounded-full bg-[#eff4fa] px-3 py-1 text-xs font-bold text-[#16466b]">Progress {dashboardStats.progress.percent}%</span>
-              </div>
-              <div className="mt-4 grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
-                <div className="rounded-xl bg-[#f8fafc] p-3">
-                  <p className="text-[11px] font-bold uppercase text-[#718293]">Bagian / Divisi</p>
-                  <p className="mt-1 font-bold text-[#183b5b]">{participant?.division || '-'}</p>
-                </div>
-                <div className="rounded-xl bg-[#f8fafc] p-3">
-                  <p className="text-[11px] font-bold uppercase text-[#718293]">Institusi</p>
-                  <p className="mt-1 font-bold text-[#183b5b]">{participant?.institution || '-'}</p>
-                </div>
-                <div className="rounded-xl bg-[#f8fafc] p-3">
-                  <p className="text-[11px] font-bold uppercase text-[#718293]">Nomor Peserta</p>
-                  <p className="mt-1 font-bold text-[#183b5b]">{participant?.participantCode || participant?.id || '-'}</p>
-                </div>
-                <div className="rounded-xl bg-[#f8fafc] p-3">
-                  <p className="text-[11px] font-bold uppercase text-[#718293]">Periode Magang</p>
-                  <p className="mt-1 font-bold text-[#183b5b]">{participant?.startDate && participant?.endDate ? `${formatDate(participant.startDate)} – ${formatDate(participant.endDate)}` : '-'}</p>
-                </div>
-              </div>
-              <div className="mt-4">
-                <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#e2e8f0]">
-                  <div className="h-full rounded-full bg-[#16466b] transition-all duration-500" style={{ width: `${dashboardStats.progress.percent}%` }} />
-                </div>
-                <p className="mt-2 text-xs text-[#64748b]">Progress menunjukkan periode magang yang telah berjalan, bukan persentase kehadiran atau penilaian kinerja.</p>
-              </div>
-            </section>
-
             <nav aria-label="Akses cepat peserta" className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:grid-cols-4 sm:gap-4">
               {[
-                { label: 'ID Card Digital', icon: IdCard, onClick: () => selectTab('id-card'), tone: 'bg-[#eff6ff] text-[#16466b]' },
                 { label: 'Riwayat Kehadiran', icon: ClipboardList, onClick: () => setActivePanel('history'), tone: 'bg-[#ecfdf5] text-[#047857]' },
                 { label: 'Ajukan Izin / Sakit', icon: FileText, onClick: () => setActivePanel('leave'), tone: 'bg-[#fff7ed] text-[#c2410c]' },
                 { label: 'Profil Saya', icon: UserRound, onClick: () => selectTab('profil'), tone: 'bg-[#f1f5f9] text-[#334155]' },
@@ -812,7 +731,7 @@ export function ParticipantPage({ participant, participantId, onLogout }) {
           </section>
         )}
 
-        {activePanel === 'id-card' && <div className="mt-5"><IdCardPage onBack={() => selectTab('beranda')} onFinish={() => selectTab('beranda')} participant={participant} /></div>}
+        {activePanel === 'id-card' && <div className="participant-id-card-panel"><IdCardPage onBack={() => selectTab('beranda')} onFinish={() => selectTab('beranda')} participant={participant} /></div>}
 
         {activePanel === 'certificate' && (
           <section className="mt-6">
@@ -866,6 +785,19 @@ export function ParticipantPage({ participant, participantId, onLogout }) {
         {activePanel === 'profile' && (
           <section className="mt-6">
             <SectionTitle eyebrow="Akun peserta" title="Profil saya" description="Informasi profil berasal dari data peserta yang terdaftar." />
+            <section aria-label="Informasi magang" className="participant-glass-surface mb-4 rounded-2xl border border-[#dfe3e7] bg-white p-5 shadow-sm sm:p-6">
+              <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                <div><p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#497aa2]">Informasi Magang</p><h2 className="mt-1 text-lg font-extrabold text-[#183b5b]">PT Pelabuhan Indonesia (Persero) Regional 1 Dumai</h2></div>
+                <span className="w-fit rounded-full bg-[#eff4fa] px-3 py-1 text-xs font-bold text-[#16466b]">Progress {dashboardStats.progress.percent}%</span>
+              </div>
+              <div className="mt-4 grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
+                <div className="rounded-xl bg-[#f8fafc] p-3"><p className="text-[11px] font-bold uppercase text-[#718293]">Bagian / Divisi</p><p className="mt-1 font-bold text-[#183b5b]">{participant?.division || '-'}</p></div>
+                <div className="rounded-xl bg-[#f8fafc] p-3"><p className="text-[11px] font-bold uppercase text-[#718293]">Institusi</p><p className="mt-1 font-bold text-[#183b5b]">{participant?.institution || '-'}</p></div>
+                <div className="rounded-xl bg-[#f8fafc] p-3"><p className="text-[11px] font-bold uppercase text-[#718293]">Nomor Peserta</p><p className="mt-1 font-bold text-[#183b5b]">{participant?.participantCode || participant?.id || '-'}</p></div>
+                <div className="rounded-xl bg-[#f8fafc] p-3"><p className="text-[11px] font-bold uppercase text-[#718293]">Periode Magang</p><p className="mt-1 font-bold text-[#183b5b]">{participant?.startDate && participant?.endDate ? `${formatDate(participant.startDate)} – ${formatDate(participant.endDate)}` : '-'}</p></div>
+              </div>
+              <div className="mt-4"><div className="h-2.5 w-full overflow-hidden rounded-full bg-[#e2e8f0]"><div className="h-full rounded-full bg-[#16466b] transition-all duration-500" style={{ width: `${dashboardStats.progress.percent}%` }} /></div><p className="mt-2 text-xs text-[#64748b]">Progress menunjukkan periode magang yang telah berjalan, bukan persentase kehadiran atau penilaian kinerja.</p></div>
+            </section>
             <button className="participant-glass-surface mb-4 flex w-full items-center gap-3 rounded-2xl border border-[#dce5ec] bg-white p-4 text-left shadow-sm transition hover:border-[#9bbad2]" onClick={() => setActivePanel('certificate')} type="button">
               <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#e8f1f8] text-[#2c5e85]"><Award size={20} /></span>
               <span><strong className="block text-sm text-[#27445d]">Sertifikat Magang</strong><span className="mt-1 block text-xs text-[#82909c]">Lihat status dan dokumen sertifikat kamu.</span></span>
@@ -891,15 +823,10 @@ export function ParticipantPage({ participant, participantId, onLogout }) {
               <dl className="grid gap-px bg-[#edf1f4] sm:grid-cols-2">
                 {[
                   ['Nomor WhatsApp', participant.phone],
-                  ['Institusi', participant.institution],
                   ['Jenjang pendidikan', participant.education],
                   ['Program studi', participant.major],
                   ['Semester / tingkat', participant.semester || participant.grade],
                   ['Kelas', participant.className || participant.class],
-                  ['Bagian', participant.division],
-                  ['Tanggal mulai magang', participant.startDate],
-                  ['Tanggal selesai magang', participant.endDate],
-                  ['Kode peserta', participant.participantCode],
                 ].map(([label, value]) => <div className="bg-white px-4 py-3.5" key={label}><dt className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#84919b]">{label}</dt><dd className="mt-1 break-words text-sm font-bold text-[#344e64]">{value || '-'}</dd></div>)}
               </dl>
             </div>

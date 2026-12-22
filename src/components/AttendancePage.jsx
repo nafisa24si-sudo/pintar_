@@ -454,7 +454,7 @@ export function AttendancePage({ participants, onBack }) {
         <h1 className="text-3xl font-extrabold tracking-[-0.04em] text-[#1f2830] sm:text-4xl">Scan Absensi</h1>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-[#757c83]">
           Scan QR di ID Card peserta. Scan pertama mencatat jam masuk, scan kedua mencatat jam pulang.
-          Hari kerja Senin–Jumat · Masuk {schedule?.time || '07:45'} WIB · Pulang mulai {schedule?.checkOutTime || '17:03'} WIB.
+          Hari kerja Senin–Jumat · Masuk {schedule?.time || '07:45'} WIB · Pulang mulai {schedule?.checkOutTime || '17:00'} WIB.
         </p>
       </div>
 

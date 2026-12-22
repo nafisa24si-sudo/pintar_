@@ -50,11 +50,24 @@ class ParticipantController extends Controller
             }
             $data['id'] = $participant->id;
             $data['participantCode'] = $storedCode;
+            $storedData = $participant->data ?? [];
+            $data['supervisorName'] = $storedData['supervisorName'] ?? null;
+            $data['supervisorTitle'] = $storedData['supervisorTitle'] ?? null;
+            $data['certificateDesign'] = $storedData['certificateDesign'] ?? null;
         } elseif ($data['id'] !== $participantId) {
             return response()->json([
                 'message' => 'ID pada data peserta tidak sesuai dengan alamat API.',
                 'reason' => 'id-mismatch',
             ], 422);
+        }
+        if (! array_key_exists('certificateDesign', $data)) {
+            $data['certificateDesign'] = ($participant->data ?? [])['certificateDesign'] ?? null;
+        }
+        if (! array_key_exists('supervisorName', $data)) {
+            $data['supervisorName'] = ($participant->data ?? [])['supervisorName'] ?? null;
+        }
+        if (! array_key_exists('supervisorTitle', $data)) {
+            $data['supervisorTitle'] = ($participant->data ?? [])['supervisorTitle'] ?? null;
         }
 
         $data['email'] = mb_strtolower(trim($data['email']));
@@ -100,6 +113,30 @@ class ParticipantController extends Controller
             'participant.division' => ['nullable', 'string', 'max:255'],
             'participant.startDate' => ['nullable', 'string', 'max:32'],
             'participant.endDate' => ['nullable', 'string', 'max:32'],
+            'participant.supervisorName' => ['nullable', 'string', 'max:255'],
+            'participant.supervisorTitle' => ['nullable', 'string', 'max:255'],
+            'participant.certificateDesign' => ['nullable', 'array'],
+            'participant.certificateDesign.title' => ['required_with:participant.certificateDesign', 'string', 'max:120'],
+            'participant.certificateDesign.subtitle' => ['required_with:participant.certificateDesign', 'string', 'max:180'],
+            'participant.certificateDesign.certificateNumber' => ['required_with:participant.certificateDesign', 'string', 'max:160'],
+            'participant.certificateDesign.recipientLabel' => ['required_with:participant.certificateDesign', 'string', 'max:120'],
+            'participant.certificateDesign.bodyText' => ['required_with:participant.certificateDesign', 'string', 'max:1800'],
+            'participant.certificateDesign.detailsText' => ['required_with:participant.certificateDesign', 'string', 'max:255'],
+            'participant.certificateDesign.officeText' => ['required_with:participant.certificateDesign', 'string', 'max:255'],
+            'participant.certificateDesign.supervisorName' => ['nullable', 'string', 'max:255'],
+            'participant.certificateDesign.supervisorTitle' => ['nullable', 'string', 'max:255'],
+            'participant.certificateDesign.primaryColor' => ['required_with:participant.certificateDesign', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'participant.certificateDesign.accentColor' => ['required_with:participant.certificateDesign', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'participant.certificateDesign.textColor' => ['required_with:participant.certificateDesign', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'participant.certificateDesign.paperColor' => ['required_with:participant.certificateDesign', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'participant.certificateDesign.fontFamily' => ['required_with:participant.certificateDesign', Rule::in(['Georgia', 'Arial', 'Times New Roman', 'Verdana'])],
+            'participant.certificateDesign.titleSize' => ['required_with:participant.certificateDesign', 'integer', 'min:28', 'max:60'],
+            'participant.certificateDesign.nameSize' => ['required_with:participant.certificateDesign', 'integer', 'min:22', 'max:52'],
+            'participant.certificateDesign.bodySize' => ['required_with:participant.certificateDesign', 'integer', 'min:12', 'max:24'],
+            'participant.certificateDesign.backgroundOpacity' => ['required_with:participant.certificateDesign', 'integer', 'min:0', 'max:24'],
+            'participant.certificateDesign.institutionLogo' => ['nullable', 'string', 'max:2100000', new Base64DataUri(['image/jpeg', 'image/png', 'image/webp'], 1500000)],
+            'participant.certificateDesign.companyLogo' => ['nullable', 'string', 'max:2100000', new Base64DataUri(['image/jpeg', 'image/png', 'image/webp'], 1500000)],
+            'participant.certificateDesign.backgroundImage' => ['nullable', 'string', 'max:2100000', new Base64DataUri(['image/jpeg', 'image/png', 'image/webp'], 1500000)],
             'participant.photo' => ['nullable', 'string', 'max:8000000', new Base64DataUri(['image/jpeg', 'image/png'], 3000000)],
             'participant.photoBackground' => ['nullable', 'string', 'max:32'],
         ]);

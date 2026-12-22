@@ -143,12 +143,24 @@ button { cursor: pointer; }
   }
 
   .participant-portal-main {
-    gap: 1.125rem;
-    padding: 1rem 0.75rem 1.5rem;
+    gap: 0.875rem;
+    padding: 0.75rem 0.75rem 1.5rem;
   }
 
   .participant-portal-bottom-nav {
     min-height: 68px;
+  }
+
+  .participant-id-card-panel {
+    padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+  }
+
+  .participant-id-card-panel .page-shell {
+    padding: 0.75rem 0 0;
+  }
+
+  .participant-id-card-panel .id-card-face {
+    width: min(100%, 340px);
   }
 }
 

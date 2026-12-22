@@ -85,7 +85,7 @@ class AttendanceController extends Controller
 
                 $isFriday = $weekday === 5;
                 $checkInBoundary = $isFriday ? '07:30:00' : '07:45:00';
-                $checkOutBoundary = $isFriday ? '16:30:00' : '17:03:00';
+                $checkOutBoundary = $isFriday ? '16:30:00' : '17:00:00';
                 $today = $date;
                 $records = AttendanceRecord::query()
                     ->where('participant_id', $participant->id)

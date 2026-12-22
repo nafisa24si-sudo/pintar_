@@ -59,7 +59,7 @@ export function getAttendanceSchedule(date = new Date()) {
   const hour = 7
   const minute = isFriday ? 30 : 45
   const checkOutHour = isFriday ? 16 : 17
-  const checkOutMinute = isFriday ? 30 : 3
+  const checkOutMinute = isFriday ? 30 : 0
   return {
     date: `${parts.year}-${parts.month}-${parts.day}`,
     weekday: parts.weekday,

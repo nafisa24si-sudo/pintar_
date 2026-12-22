@@ -1213,7 +1213,18 @@ export function AdminPage({ participants, onBack, onOpenParticipants, onUpdatePa
 
         {activeSection === 'certificates' && (
           selectedCertificate ? (
-            <CertificatePage autoPrint={printCertificateOnOpen} onBack={() => { setSelectedCertificate(null); setPrintCertificateOnOpen(false) }} participant={selectedCertificate} />
+            <CertificatePage
+              autoPrint={printCertificateOnOpen}
+              editable
+              onBack={() => { setSelectedCertificate(null); setPrintCertificateOnOpen(false) }}
+              onSave={async (updated) => {
+                const saved = await onUpdateParticipant(updated)
+                if (!saved) throw new Error('Perubahan pembimbing gagal disimpan.')
+                setSelectedCertificate(saved)
+                return saved
+              }}
+              participant={selectedCertificate}
+            />
           ) : (
             <CertificateDirectory
               isAdmin

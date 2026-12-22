@@ -577,8 +577,10 @@ function App() {
       setParticipants((cur) => cur.map((p) => (p.id === participant.id ? participant : p)))
       setSelectedParticipant(participant)
       showToast('Perubahan data peserta berhasil disimpan ke database.', 'success')
+      return participant
     } catch (error) {
       showToast(`Perubahan data peserta gagal disimpan: ${error instanceof Error ? error.message : String(error)}`, 'error')
+      return null
     }
   }
 

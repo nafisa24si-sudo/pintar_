@@ -336,7 +336,7 @@ class PintarApiTest extends TestCase
             ->assertJsonPath('record.type', 'check-in')
             ->assertJsonPath('record.status', 'late');
 
-        Carbon::setTestNow(Carbon::parse('2026-02-02 17:02:00', 'Asia/Jakarta'));
+        Carbon::setTestNow(Carbon::parse('2026-02-02 16:59:00', 'Asia/Jakarta'));
         $this->postJson('/api/attendance/scan', [
             'participantIdentifier' => 'MAGANG-001',
             'latitude' => 1.6776728,
@@ -345,7 +345,7 @@ class PintarApiTest extends TestCase
             ->assertUnprocessable()
             ->assertJsonPath('reason', 'checkout-not-open');
 
-        Carbon::setTestNow(Carbon::parse('2026-02-02 17:03:00', 'Asia/Jakarta'));
+        Carbon::setTestNow(Carbon::parse('2026-02-02 17:00:00', 'Asia/Jakarta'));
         $this->postJson('/api/attendance/scan', [
             'participantIdentifier' => 'MAGANG-001',
             'latitude' => 1.6776728,
